@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+.vercel/
+# Audio sources are downloaded by the fetch scripts and rendered into public/audio.
+tools/audio/vsco/
+tools/audio/oga/
+tools/audio/out/
