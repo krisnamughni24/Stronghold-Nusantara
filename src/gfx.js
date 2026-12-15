@@ -73,6 +73,8 @@ class Batches {
     matrix.toArray(b.mesh.instanceMatrix.array, b.n++ * 16);
   }
   end() { for (const b of this.map.values()) if (b.mesh) { b.mesh.count = b.n; b.mesh.visible = b.n > 0; b.mesh.instanceMatrix.needsUpdate = true; } }
+  /** Forgets every model, so each is built again (after the model library changes). */
+  reset() { for (const b of this.map.values()) if (b.mesh) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.dispose(); } this.map.clear(); }
 }
 
 /** Flat translucent shapes: tiles, range rings, routes and health bars. */
@@ -160,6 +162,11 @@ class View {
 
   geometryFor(key) {
     const [type, a, b, c] = key.split(':');
+    // Models edited in Blender take the place of the built-in ones, key by key.
+    if (ModelLibrary.active) {
+      const ghost = (type === 'ok' || type === 'bad') && a !== 'moat', mesh = ModelLibrary.meshFor(ghost ? `s:${a}:${b}:0` : key);
+      if (mesh) return ghost ? toGeometry(mesh, type === 'ok' ? [.4, .9, .5] : [1, .25, .2], type === 'ok' ? .62 : .65) : toGeometry(mesh);
+    }
     switch (type) {
       case 's': return toGeometry(Models.Structure(a, +b, +c));
       case 'ok': return toGeometry(a === 'moat' ? Models.MoatMarker() : Models.Structure(a, +b, 0), [.4, .9, .5], .62);
@@ -737,6 +744,8 @@ class View {
     b.end();
   }
 
+  /** Builds every model again, from the library where it has them. */
+  resetModels() { this.scenery.reset(); this.actors.reset(); this.sceneryDirty = true; }
   /** A picture of one building for the menu, taken with the game's own light. */
   icons(kinds, size) {
     const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60), out = {};
@@ -747,7 +756,7 @@ class View {
     this.renderer.setSize(size, size, false);
     this.renderer.setClearColor(0, 0);
     for (const kind of kinds) {
-      const mesh = new THREE.Mesh(toGeometry(Models.Icon(kind)), this.material);
+      const mesh = new THREE.Mesh(toGeometry(ModelLibrary.icon(kind) || Models.Icon(kind)), this.material);
       if (kind.startsWith('troop:')) mesh.geometry.rotateY(-155 * RAD);
       scene.add(mesh);
       camera.position.set(20, 19, 20); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();

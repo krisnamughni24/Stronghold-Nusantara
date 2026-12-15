@@ -17,10 +17,12 @@ Not affiliated with FireFly Studios.
 public/            The deployable site (static files only)
   index.html       The whole game in one page, built from src/
   audio/           Music, ambience beds and sound effects (MP3)
+  models/          The Blender file of all models; put library.glb here to replace models
 src/               Game source: rules (core, world, village, nature, army, rivals, campaign, session),
                    rendering (models, gfx, minimap), sound, story art, UI (app.js, page.html)
 build.py           Joins src/ into public/index.html
 tools/audio/       How the audio was made (optional; see below)
+tools/models/      Exports the built-in models for Blender and builds the .blend
 vercel.json        Static hosting settings for Vercel
 ```
 
@@ -51,6 +53,26 @@ This rewrites `public/index.html`. If Node.js is installed, the script is also s
 1. Import this repository in Vercel (Add New → Project).
 2. Framework preset: **Other**. Leave the build command empty. `vercel.json` already sets the output directory to `public`.
 3. Deploy. Every push to the main branch deploys again.
+
+## Edit the models in Blender
+
+Every model the game draws (buildings, wall pieces, troops, attackers, villagers, animals, trees, props) is in `public/models/stronghold-nusantara-models.blend`. It has 289 objects in 12 collections. It was saved with Blender 5.3. For an older Blender, use File → Import → glTF 2.0 on a `library.glb` instead (in-game: Pengaturan → Model 3D → Unduh paket Blender).
+
+Rules, also in the Text Editor of the .blend (text `PANDUAN`):
+
+- **Object names are the keys.** Do not rename objects. For example, `s:house:0:0` is a building (kind : connection or state : damage 0–2), `s:wall:5:0` is a wall piece (connections north 1 + east 2 + south 4 + west 8), and `soldier:tombak`, `attacker:spear`, `villager:farm`, `carry:rice`, `tool:axe`, `tree:3` and `std` are other models.
+- **Units and orientation:** 1 Blender unit is 1 map cell. The object origin is the centre of the footprint on the ground. +Y is north, and fronts face −Y.
+- **Object position:** ignored, because it only lays the objects out in the file. Object rotation and scale are applied. Objects parented to a model are merged into it.
+- **Colour:** comes from the material name. A palette name (`Brick`, `Wood`, `Gold`, …) uses the game's palette colour. A new name uses its Base Color.
+- **Owner colours:** `Team_A` and `Team_B` (keraton pennants, standards) and `ClothRaider` and `RaiderRed` (attackers) are replaced by the owner's colours.
+- **Partial libraries are fine:** a model missing from the export keeps its built-in version.
+
+Export with File → Export → glTF 2.0, format **glTF Binary (.glb)**, default settings. Then do one of these:
+
+- **Try it at once:** in the game, open Pengaturan → Model 3D → Muat .glb dari Blender, or drop the file on the page. The file is kept in that browser until you choose "Pakai model bawaan".
+- **Ship it to everyone:** save it as `public/models/library.glb` and push. The game loads it at start when it is there.
+
+To rebuild the library from the code: `node tools/models/export_library.js library.glb`. Then build the .blend with `python3 tools/models/make_blend.py library.glb library.json out.blend` (needs the `bpy` module or Blender's Python).
 
 ## Saving progress and accounts
 

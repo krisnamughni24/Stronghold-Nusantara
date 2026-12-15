@@ -18,6 +18,8 @@ const PALETTE = {
 // Each rival lord's two banner colours, as palette entries named after the lord.
 for (const id in LORDS) LORDS[id].colors.forEach((hex, i) => { PALETTE[`Lord_${id}_${i}`] = parseInt(hex.slice(1), 16); });
 for (const id in SKINS) SKINS[id].colors.forEach((hex, i) => { PALETTE[`Lord_${id}_${i}`] = parseInt(hex.slice(1), 16); });
+// Team colours in the model library: the owner's two colours are filled in when a model is drawn.
+PALETTE.Team_A = PALETTE.Banner; PALETTE.Team_B = PALETTE.Gold;
 const RAD = Math.PI / 180;
 
 /**
@@ -25,10 +27,12 @@ const RAD = Math.PI / 180;
  * triangles are stored with z mirrored, which is three.js's convention.
  */
 class ModelBuilder {
-  constructor() { this.mesh = { p: [], n: [], c: [] }; this.offset = [0, 0, 0]; this.yaw = 0; }
+  /** mesh: p positions, n normals, c colours (three numbers per corner), m the palette name of each triangle. */
+  constructor() { this.mesh = { p: [], n: [], c: [], m: [] }; this.offset = [0, 0, 0]; this.yaw = 0; }
   At(x, y, z, yaw = 0) { this.offset = [x, y, z]; this.yaw = yaw; return this; }
   Append(other, dx) {
     for (let i = 0; i < other.p.length; i++) { this.mesh.p.push(other.p[i] + (i % 3 ? 0 : dx)); this.mesh.n.push(other.n[i]); this.mesh.c.push(other.c[i]); }
+    if (other.m) this.mesh.m.push(...other.m);
     return this;
   }
   Box(color, x, y, z, sx, height, sz, yaw = 0, tilt = 0) { return this.Taper(color, x, y, z, sx, sz, sx, sz, height, yaw, tilt); }
@@ -71,6 +75,7 @@ function pushTriangle(mesh, a, b, c, color) {
   const n = cross(a, b, c), l = Math.hypot(...n);
   if (l < 1e-7) return;
   const hex = PALETTE[color], r = (hex >> 16) / 255, g = (hex >> 8 & 255) / 255, bl = (hex & 255) / 255;
+  mesh.m?.push(color);
   for (const v of [a, c, b]) {
     mesh.p.push(v[0], v[1], -v[2]);
     mesh.n.push(n[0] / l, n[1] / l, -n[2] / l);
@@ -87,7 +92,7 @@ const A = { Spearman: 'spear', Ram: 'ram', Raider: 'raider' };
 function Structure(kind, mask, damageStage) {
   const b = new ModelBuilder();
   switch (kind) {
-    case K.Keraton: Keraton(b, mask ? LORD_IDS[mask - 1] : null); break;
+    case K.Keraton: Keraton(b, mask === 'team' ? 'team' : mask ? LORD_IDS[mask - 1] : null); break;
     case K.Palisade: Palisade(b, mask, damageStage); break;
     case K.BrickWall: BrickWall(b, mask, damageStage); break;
     case K.Gate: Gate(b, damageStage, mask === 1); break;
@@ -480,7 +485,7 @@ function Keraton(b, lord) {
     Pennant(b, x, 0.38, z, lord);
 }
 function Pennant(b, x, y, z, lord = null) {
-  const [cloth, band] = lord ? [`Lord_${lord}_0`, `Lord_${lord}_1`] : [C.Banner, C.Gold];
+  const [cloth, band] = lord === 'team' ? ['Team_A', 'Team_B'] : lord ? [`Lord_${lord}_0`, `Lord_${lord}_1`] : [C.Banner, C.Gold];
   b.Round(C.Bamboo, x, y, z, 0.045, 0.035, 2.7, 6);
   b.Box(cloth, x + 0.16, y + 0.95, z, 0.26, 1.6, 0.03);
   b.Box(band, x + 0.16, y + 1.25, z, 0.27, 0.14, 0.04);
@@ -1022,7 +1027,7 @@ function Raider(b) {
 
 /** The two-coloured standard of a kingdom on a bamboo pole: gula kelapa, red over white, for Wilwatikta. */
 function Standard(owner) {
-  const b = new ModelBuilder(), [top, bottom] = owner === 'player' ? [C.Banner, C.BannerWhite] : [`Lord_${owner}_0`, `Lord_${owner}_1`];
+  const b = new ModelBuilder(), [top, bottom] = owner === 'player' ? [C.Banner, C.BannerWhite] : owner === 'team' ? ['Team_A', 'Team_B'] : [`Lord_${owner}_0`, `Lord_${owner}_1`];
   b.Round(C.Bamboo, 0, 0, 0, 0.05, 0.035, 3.3, 6);
   b.Box(top, 0.34, 2.72, 0, 0.62, 0.36, 0.03);
   b.Box(bottom, 0.34, 2.36, 0, 0.62, 0.36, 0.03);
@@ -1475,5 +1480,5 @@ function Mortar() {
   return b.mesh;
 }
 
-return { Standard, Animal, Decor, FloraVariants, Stone, Ladder, CatapultArm, Soldier, Child, Hen, Mortar, Villager, Structure, Icon, DamageStage, Barrel, Attacker, Tree, Rock, Arrow, CannonBall, Chunk, MoatMarker, TreeVariants, RockVariants };
+return { JOB_CLOTH, Standard, Animal, Decor, FloraVariants, Stone, Ladder, CatapultArm, Soldier, Child, Hen, Mortar, Villager, Structure, Icon, DamageStage, Barrel, Attacker, Tree, Rock, Arrow, CannonBall, Chunk, MoatMarker, TreeVariants, RockVariants };
 })();

@@ -657,8 +657,11 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .row.left{justify-content:flex-start;margin-bottom:10px}
 .sheet .note{font-size:15px;color:var(--soft);margin:12px 0}
-.tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:3px solid var(--edge)}
-.tabs button{padding:8px 16px 6px;font-weight:700;border-radius:6px 6px 0 0;border:2px solid transparent;border-bottom:0;margin-bottom:-3px;color:var(--soft)}
+.steps{margin:6px 0 0;padding-left:22px;font-size:15px;line-height:1.42;color:var(--soft)}
+.steps li{margin-bottom:6px}
+.tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:3px solid var(--edge);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;white-space:nowrap;padding:8px 16px 6px;font-weight:700;border-radius:6px 6px 0 0;border:2px solid transparent;border-bottom:0;margin-bottom:-3px;color:var(--soft)}
 .tabs button[aria-selected=true]{background:var(--leaf2);border-color:var(--edge);color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
 .tabs button:hover{color:var(--ink)}
 .slide{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,240px) 3.2em;gap:12px;align-items:center;min-height:44px;font-weight:700}
@@ -679,7 +682,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 #pf-head label{display:grid;gap:4px;font-weight:700}
 #pf-head input{font:400 24px Rakkas,Georgia,serif;padding:6px 12px;color:var(--ink);background:var(--pick);border:2px solid var(--edge);border-radius:6px;-webkit-user-select:text;user-select:text}
 #pf-head input:focus{outline:3px solid var(--red);outline-offset:1px}
-@media(max-width:600px){.slide{grid-template-columns:minmax(0,1fr) 3em;row-gap:0}.slide input{grid-column:1/3;grid-row:2}.slide output{grid-row:1;grid-column:2}#h-stats,#pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{padding:8px 10px 6px}.choice.three span{display:none}}
+@media(max-width:600px){.slide{grid-template-columns:minmax(0,1fr) 3em;row-gap:0}.slide input{grid-column:1/3;grid-row:2}.slide output{grid-row:1;grid-column:2}#h-stats,#pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{gap:2px}.tabs button{padding:8px 7px 6px;font-size:14px}.choice.three span{display:none}}
 .row button{min-height:48px;padding:6px 20px;flex:1 1 200px;font-size:17px}
 #help .row button{flex:0 1 220px}
 @media(min-width:1000px){#help>div{width:min(1120px,100%)}#help dl{grid-template-columns:max-content minmax(0,1fr) max-content minmax(0,1fr);gap:11px 18px}#help dd:nth-of-type(odd){margin-right:14px}}
@@ -788,7 +791,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 <div id="settings" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden><div>
  <h2 id="settings-title">Pengaturan</h2>
  <div id="set-tabs" class="tabs" role="tablist" aria-label="Bagian pengaturan">
-  <button role="tab" id="stab-sound" aria-controls="spane-sound">Suara</button><button role="tab" id="stab-view" aria-controls="spane-view">Tampilan</button><button role="tab" id="stab-control" aria-controls="spane-control">Kendali</button><button role="tab" id="stab-data" aria-controls="spane-data">Data</button>
+  <button role="tab" id="stab-sound" aria-controls="spane-sound">Suara</button><button role="tab" id="stab-view" aria-controls="spane-view">Tampilan</button><button role="tab" id="stab-control" aria-controls="spane-control">Kendali</button><button role="tab" id="stab-model" aria-controls="spane-model">Model 3D</button><button role="tab" id="stab-data" aria-controls="spane-data">Data</button>
  </div>
  <section id="spane-sound" role="tabpanel" aria-labelledby="stab-sound">
   <label class="slide"><span>Keseluruhan</span><input type="range" id="vol-master" min="0" max="100" step="5"><output></output></label>
@@ -809,6 +812,17 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <div class="toggles"><button id="s-cursor" aria-pressed="true">Kursor khas yang berubah sesuai aksi</button><button id="s-invert" aria-pressed="false">Balik arah putar kamera</button><button id="s-edge" aria-pressed="false">Geser peta saat kursor di tepi layar</button></div>
   <label class="slide"><span>Kecepatan zoom</span><input type="range" id="s-zoom" min="50" max="200" step="10"><output></output></label>
   <p class="note">Seret kanan untuk memutar dan memiringkan kamera; klik kanan biasa membatalkan atau memberi perintah. Seret kiri di tanah kosong atau seret tengah untuk menggeser, roda untuk zoom, Shift dan roda memutar, Alt dan roda memiringkan, klik ganda memusatkan kamera.</p>
+ </section>
+ <section id="spane-model" role="tabpanel" aria-labelledby="stab-model" hidden>
+  <p id="m-source" class="note"></p>
+  <div class="row left"><button id="m-load" class="main">Muat .glb dari Blender</button><button id="m-get" class="plain">Unduh paket Blender</button><button id="m-reset" class="plain" hidden>Pakai model bawaan</button></div>
+  <input type="file" id="m-file" accept=".glb,model/gltf-binary" hidden>
+  <p id="m-note" class="note" role="status"></p>
+  <ol class="steps">
+   <li>Unduh paket Blender, lalu buka berkas <b>.blend</b> di dalamnya. Setiap objek adalah satu model, dan namanya adalah kunci model, misalnya <b>s:house:0:0</b>.</li>
+   <li>Ubah bentuk di Edit Mode, atau tambahkan objek sebagai anak (parent) sebuah model. Warna mengikuti nama material.</li>
+   <li>Ekspor lewat File &gt; Export &gt; glTF 2.0 dengan format glTF Binary (.glb), lalu muat di sini atau seret berkasnya ke halaman. Model yang tidak diubah tetap memakai versi bawaan.</li>
+  </ol>
  </section>
  <section id="spane-data" role="tabpanel" aria-labelledby="stab-data" hidden>
   <p class="note">Profil, catatan, kemajuan kisah, pengaturan, dan permainan yang sedang berjalan disimpan di peramban ini. Ekspor menjadi berkas untuk dipindahkan ke perangkat lain, lalu impor di sana.</p>

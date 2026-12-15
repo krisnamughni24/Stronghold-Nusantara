@@ -378,12 +378,13 @@ function start(hot) {
   }
   // ---------------------------------------------------------------- Settings
   let settingsTab = 'sound';
+  const SETTING_TABS = ['sound', 'view', 'control', 'model', 'data'];
   const VOLUMES = ['master', 'music', 'ambience', 'effects'];
   const quality = () => Store.get('quality') || (matchMedia('(pointer: coarse)').matches ? 'mid' : 'high');
   function openSettings(tabName = settingsTab) { open('settings'); showSettings(tabName); }
   function showSettings(name) {
     settingsTab = name;
-    for (const t of ['sound', 'view', 'control', 'data']) { $('stab-' + t).setAttribute('aria-selected', t === name); $('spane-' + t).hidden = t !== name; }
+    for (const t of SETTING_TABS) { $('stab-' + t).setAttribute('aria-selected', t === name); $('spane-' + t).hidden = t !== name; }
     paintSettings();
   }
   function paintSettings() {
@@ -394,9 +395,118 @@ function start(hot) {
     for (const b of $('s-quality').children) b.setAttribute('aria-pressed', b.dataset.v === quality());
     $('s-cycle').setAttribute('aria-pressed', !!view.cycle); $('s-routes').setAttribute('aria-pressed', view.showRoutes); $('s-mini').setAttribute('aria-pressed', showMini);
     $('s-cursor').setAttribute('aria-pressed', Controls.cursor); $('s-invert').setAttribute('aria-pressed', Controls.turnSign < 0); $('s-edge').setAttribute('aria-pressed', Controls.edge);
+    paintModelTab();
     const z = Math.round(Controls.zoomSpeed * 100); if (document.activeElement !== $('s-zoom')) $('s-zoom').value = z; setText($('s-zoom').nextElementSibling, z + '%');
   }
   function setQuality(q) { Store.set('quality', q); view.setQuality(q); }
+  // ---------------------------------------------------------------- Models edited in Blender
+  /** A small key-value store in IndexedDB, for files too big for localStorage. Fails quietly. */
+  const Vault = {
+    db: null,
+    open() {
+      return this.db ||= new Promise((ok, fail) => {
+        const r = indexedDB.open('stronghold-nusantara', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('files');
+        r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error);
+      });
+    },
+    async run(mode, fn) { const db = await this.open(); return new Promise((ok, fail) => { const t = db.transaction('files', mode), q = fn(t.objectStore('files')); t.oncomplete = () => ok(q?.result); t.onerror = () => fail(t.error); }); },
+    get(k) { return this.run('readonly', s => s.get(k)).catch(() => null); },
+    put(k, v) { return this.run('readwrite', s => s.put(v, k)).catch(() => null); },
+    del(k) { return this.run('readwrite', s => s.delete(k)).catch(() => null); }
+  };
+  let modelNote = '';
+  /** Puts a .glb from Blender in use. Returns a sentence for the player; throws when the file cannot be read. */
+  function applyModels(buffer, from) {
+    const { models, skipped } = ModelLibrary.fromGLB(buffer);
+    if (!models.size) throw new Error('Tidak ada objek bernama kunci model (misalnya s:house:0:0) di berkas ini.');
+    ModelLibrary.use(models, from);
+    view.resetModels(); paintIcons();
+    const unknown = [...models.keys()].filter(k => !ModelLibrary.known().has(k));
+    return `${models.size} model dimuat dari ${from.name}.` + (unknown.length ? ` Nama tidak dikenal, diabaikan: ${unknown.slice(0, 4).join(', ')}${unknown.length > 4 ? ', ...' : ''}.` : '') + (skipped.length ? ` ${skipped.length} objek tanpa nama kunci dilewati.` : '');
+  }
+  /** At start: the player's own file from this browser, else the site's models/library.glb, else the built-in models. */
+  async function loadModels() {
+    try {
+      const own = await Vault.get('models');
+      if (own?.data) { modelNote = applyModels(own.data, { kind: 'local', name: own.name }); return; }
+    } catch { /* a broken stored file falls through to the site's library */ }
+    try {
+      const r = await fetch('models/library.glb', { cache: 'no-cache' });
+      if (r.ok) modelNote = applyModels(await r.arrayBuffer(), { kind: 'site', name: 'models/library.glb' });
+    } catch { /* built-in models */ }
+  }
+  async function loadModelFile(file) {
+    if (!/\.glb$/i.test(file.name)) { modelSay('Pilih berkas .glb (glTF Binary) hasil ekspor Blender.'); return; }
+    if (file.size > 60e6) { modelSay('Berkas terlalu besar (lebih dari 60 MB).'); return; }
+    try {
+      const data = await file.arrayBuffer();
+      modelNote = applyModels(data, { kind: 'local', name: file.name });
+      await Vault.put('models', { name: file.name, data, at: Date.now() });
+      modelSay(modelNote); toast(`Model dari ${file.name} dipakai`);
+    } catch (err) { modelSay(`Berkas tidak bisa dipakai: ${err.message || err}`); }
+  }
+  function modelSay(text) { modelNote = text; if (dialog === 'settings') paintModelTab(); }
+  function paintModelTab() {
+    const src = ModelLibrary.source;
+    setText($('m-source'), !src ? 'Sumber model: bawaan permainan.' : src.kind === 'local' ? `Sumber model: ${src.name}, berkas Anda sendiri yang tersimpan di peramban ini (${ModelLibrary.count} model).` : `Sumber model: ${src.name} di situs ini (${ModelLibrary.count} model).`);
+    $('m-reset').hidden = src?.kind !== 'local';
+    setText($('m-note'), modelNote);
+  }
+  /** A zip (stored, not compressed) of named Uint8Arrays. */
+  function zip(files) {
+    const crcTable = zip.table ||= Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc = d => { let c = -1; for (let i = 0; i < d.length; i++) c = crcTable[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+    const enc = new TextEncoder(), parts = [], dir = [];
+    let at = 0;
+    for (const [name, data] of files) {
+      const n = enc.encode(name), h = new DataView(new ArrayBuffer(30)), c = crc(data);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, n.length, true);
+      const d = new DataView(new ArrayBuffer(46));
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x800, true); d.setUint32(16, c, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, n.length, true); d.setUint32(42, at, true);
+      parts.push(new Uint8Array(h.buffer), n, data); dir.push(new Uint8Array(d.buffer), n);
+      at += 30 + n.length + data.length;
+    }
+    const size = dir.reduce((s, p) => s + p.length, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+    return new Blob([...parts, ...dir, new Uint8Array(end.buffer)], { type: 'application/zip' });
+  }
+  const MODEL_GUIDE = `STRONGHOLD: NUSANTARA - MENGEDIT MODEL DI BLENDER
+
+1. Buka stronghold-nusantara-models.blend di Blender 5 atau lebih baru; model sudah dikelompokkan per koleksi.
+   Jika berkas .blend tidak ada di paket ini, atau Blender Anda lebih lama: buat berkas baru,
+   File > Import > glTF 2.0, lalu pilih library.glb. Model tersusun rapi di bawah 12 empty kelompok.
+2. Setiap objek adalah satu model; nama objek adalah kuncinya, jangan diganti.
+   Panduan lengkap ada di Text Editor Blender, teks PANDUAN.
+3. Ubah bentuk di Edit Mode. Warna mengikuti NAMA material: nama palet (Brick, Wood, Gold, ...)
+   memakai warna palet; nama baru memakai Base Color.
+4. File > Export > glTF 2.0, Format glTF Binary (.glb), pengaturan bawaan. Simpan sebagai library.glb.
+5. Di permainan: Pengaturan > Model 3D > Muat .glb dari Blender, atau seret berkasnya ke halaman.
+   Untuk dipasang permanen di situs: taruh di public/models/library.glb pada repo.
+
+library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
+`;
+  let downloadsCap = null;
+  window.claude?.use?.('downloads').then(d => { downloadsCap = d; }).catch(() => {});
+  /** Saves a file through the artifact viewer when there is one, else through a plain link. */
+  async function offerFile(filename, blob) {
+    if (downloadsCap) { await downloadsCap.save({ filename, data: blob }); return; }
+    if (window.claude) throw { code: 'unavailable' };
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob); link.download = filename;
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+  }
+  async function downloadModelKit() {
+    modelSay('Menyiapkan paket...');
+    const files = [];
+    try { const r = await fetch('models/stronghold-nusantara-models.blend'); if (r.ok) files.push(['stronghold-nusantara-models.blend', new Uint8Array(await r.arrayBuffer())]); } catch { /* the .glb is enough to start */ }
+    files.push(['library.glb', new Uint8Array(ModelLibrary.exportCurrent())], ['PANDUAN.txt', new TextEncoder().encode(MODEL_GUIDE)]);
+    try {
+      await offerFile('stronghold-nusantara-blender.zip', zip(files));
+      modelSay(`Paket disimpan: ${files.map(f => f[0]).join(', ')}.`);
+    } catch (err) { modelSay(err?.code === 'declined' ? 'Unduhan dibatalkan.' : 'Berkas tidak bisa disimpan di tampilan ini. Buka permainan di peramban, lalu coba lagi.'); }
+  }
+
   // ---------------------------------------------------------------- Profile
   function openProfile() { open('profile'); paintProfile(); }
   function paintProfile() {
@@ -971,11 +1081,14 @@ function start(hot) {
     return [id, { b, name, note }];
   }));
   const armyButtons = [$('tool-barracks'), ...trainers.map(t => t[1]), orders.stance.b, orders.disband.b, orders.all.b];
-  try {
-    const icons = view.icons([...BUILD_MENU, ...VILLAGE_MENU, 'barracks', ...TRAINABLE.map(k => 'troop:' + k)], 128);
-    for (const [kind, b] of tools) if (icons[kind]) b.prepend(icons[kind]);
-    for (const [kind, b] of trainers) b.prepend(icons['troop:' + kind]);
-  } catch { /* names are enough */ }
+  /** Pictures on the build and army buttons; painted again when the models change. */
+  function paintIcons() {
+    try {
+      const icons = view.icons([...BUILD_MENU, ...VILLAGE_MENU, 'barracks', ...TRAINABLE.map(k => 'troop:' + k)], 128);
+      for (const [kind, b] of [...tools, ...trainers.map(([k, b]) => ['troop:' + k, b])]) if (icons[kind]) { b.querySelector('canvas')?.remove(); b.prepend(icons[kind]); }
+    } catch { /* names are enough */ }
+  }
+  paintIcons();
   $('tool-demolish').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 13l22 22M35 13L13 35" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>');
 
   const click = (id, fn) => { $(id).onclick = () => { Sound.unlock(); fn(); }; };
@@ -1034,10 +1147,10 @@ function start(hot) {
   click('victory-stay', close);
   click('victory-new', () => { if (chapterOf(session)) { close(); if (session.story === CHAPTERS[CHAPTERS.length - 1].id) toTitle(); else openTrail(); } else { setup.mode = 'war'; openSetup(); } });
 
-  for (const t of ['sound', 'view', 'control', 'data']) click('stab-' + t, () => showSettings(t));
+  for (const t of SETTING_TABS) click('stab-' + t, () => showSettings(t));
   $('set-tabs').addEventListener('keydown', e => {
-    const order = ['sound', 'view', 'control', 'data'], i = order.indexOf(settingsTab), step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (step) { const t = order[(i + step + 4) % 4]; showSettings(t); $('stab-' + t).focus(); e.preventDefault(); }
+    const order = SETTING_TABS, i = order.indexOf(settingsTab), step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (step) { const t = order[(i + step + order.length) % order.length]; showSettings(t); $('stab-' + t).focus(); e.preventDefault(); }
   });
   for (const k of VOLUMES) $('vol-' + k).addEventListener('input', e => { Sound.unlock(); const v = e.target.value / 100; Sound.volume(k, v); Store.set('vol-' + k, v); paintSettings(); });
   click('s-mute', () => { commands.sound(); paintSettings(); });
@@ -1051,6 +1164,13 @@ function start(hot) {
   click('s-edge', () => { Controls.set('edge', !Controls.edge); paintSettings(); });
   $('s-zoom').addEventListener('input', e => { Controls.set('zoomSpeed', e.target.value / 100); paintSettings(); });
   click('settings-close', () => { close(); if (!playing) paintHome(); });
+  click('m-load', () => $('m-file').click());
+  $('m-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadModelFile(f); });
+  click('m-reset', async () => { await Vault.del('models'); ModelLibrary.use(null); view.resetModels(); paintIcons(); modelSay('Kembali ke model bawaan.'); await loadModels(); paintModelTab(); });
+  click('m-get', downloadModelKit);
+  // A .glb dropped anywhere on the page is taken as models from Blender.
+  addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+  addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(x => /\.glb$/i.test(x.name)); if (f) { e.preventDefault(); loadModelFile(f); } });
   const dataNote = text => setText($('d-note'), text);
   // Inside the Claude artifact viewer files are saved through its downloads capability; elsewhere through a plain link.
   let downloads = null;
@@ -1318,6 +1438,7 @@ function start(hot) {
   for (const k of ['master', 'music', 'ambience', 'effects']) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
   applyLight();
   view.setQuality(quality());
+  loadModels();
   saved = hot?.save || Store.get('save');
   demo();
   offerResume();
@@ -1327,6 +1448,6 @@ function start(hot) {
     /** For checks: shows a generated world without playing it. */
     look(seed, size, kind) { const s = new Session(seed, generateWorld(seed, size, kind)); view.show(s); return s; },
     /** Plugs in an online account service; see Account. */
-    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound };
+    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
   requestAnimationFrame(frame);
 }
