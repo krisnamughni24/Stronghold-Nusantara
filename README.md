@@ -17,6 +17,10 @@ On coasts, a **Dermaga** (Industri tab) brings trade boats with kepeng every few
 
 **Penyunting Peta** (map editor, on the main menu): paint terrain with brushes (grass, sand, marsh, river, sea, rock, ore, hills, forest), place starting buildings for free, set the rules (defend N waves or reach N people, first attack day, starting stock), then play it, save it as a `.json` file or open one. The draft is kept in the browser.
 
+In a War of Kingdoms, **Diplomasi** (under the list of rivals) sends envoys: tribute buys goodwill and delays the next march, rivals who are not hostile trade bricks and wood, and a friendly lord will become an ally who stops attacking and sends tribute. In a free war, allying with every rival also wins; in the story, history wants conquest.
+
+Settings → Tampilan has **English** (the whole interface and story), larger text for the cards and dialogs, and colour-blind friendly team colours (own troops blue, enemies orange). Battle sounds are placed on the map: they pan left and right and fade with distance from the camera.
+
 New players can start with **Belajar Bermain**, a guided lesson: an advisor points at each button, from the first logger to beating a small attack. Every story chapter also has events during play (settlers arriving, allies, an earlier attack, tribute).
 
 Progress is kept in the browser: an automatic save behind *Lanjutkan*, plus three save slots (menu → *Simpan atau muat*, or *Muat simpanan* on the main menu).
@@ -35,8 +39,8 @@ public/            The deployable site (static files only)
   index.html       The whole game in one page, built from src/
   audio/           Music, ambience beds and sound effects (MP3)
   models/          The Blender file of all models; put library.glb here to replace models
-src/               Game source: rules (core, world, village, nature, army, rivals, campaign, session),
-                   rendering (models, gfx, minimap), sound, story art, UI (app.js, page.html)
+src/               Game source: rules (core, world, village, nature, army, rivals, campaign, session, naval),
+                   rendering (models, gfx, minimap), sound, story art, voice lines, English (lang.js), UI (app.js, page.html)
 build.py           Joins src/ into public/index.html
 tools/audio/       How the audio was made (optional; see below)
 tools/models/      Exports the built-in models for Blender and builds the .blend
@@ -80,6 +84,7 @@ Every model the game draws (buildings, wall pieces, troops, attackers, villagers
 
 Rules, also in the Text Editor of the .blend (text `PANDUAN`):
 
+- **Textures and animation.** An Image Texture on the Base Color (with a UV map) is read at each corner of the mesh, so add cuts for finer detail. Keyframes on a model object or its children (location, rotation, scale) are baked into 8 poses that the game plays in a loop.
 - **Object names are the keys.** Do not rename objects. For example, `s:house:0:0` is a building (kind : connection or state : damage 0–2), `s:wall:5:0` is a wall piece (connections north 1 + east 2 + south 4 + west 8), and `soldier:tombak`, `attacker:spear`, `villager:farm`, `carry:rice`, `tool:axe`, `tree:3` and `std` are other models.
 - **Units and orientation:** 1 Blender unit is 1 map cell. The object origin is the centre of the footprint on the ground. +Y is north, and fronts face −Y.
 - **Object position:** ignored, because it only lays the objects out in the file. Object rotation and scale are applied. Objects parented to a model are merged into it.

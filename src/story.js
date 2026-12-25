@@ -107,9 +107,20 @@ const Wayang = (() => {
       lontar: `<path d="M${cx + 46} 180 l26 -6 l2 6 l-26 6 z"/>`
     }[o.arm] || '';
     const praba = o.praba ? `<path d="M${cx - 18} 96 C${cx - 46} 104 ${cx - 54} 140 ${cx - 40} 168 C${cx - 34} 140 ${cx - 26} 118 ${cx - 12} 106 Z"/>` : '';
-    const cut = holes([...row(cx - 8, 118, cx - 6, 160, 6), ...row(cx + 6, 118, cx + 8, 160, 6), ...row(cx - 14 * k, 250, cx + 14 * k, 250, 5), [cx + 6, 74]], 1.7);
+    // Tatahan: rows punched along the chest, the kain's folds and hem, the headdress and the necklace; finer for nobles.
+    const fine = o.praba ? 1.25 : 1;
+    const cut = holes([
+      ...row(cx - 8, 118, cx - 6, 160, Math.round(6 * fine)), ...row(cx + 6, 118, cx + 8, 160, Math.round(6 * fine)),
+      ...row(cx - 14 * k, 250, cx + 14 * k, 250, 5), ...row(cx - 18 * k, 286, cx + 14 * k, 286, 7),
+      ...row(cx - 6, 196, cx - 12 * k, 280, 5), ...row(cx + 4, 196, cx + 4 * k, 280, 5),
+      ...row(70, 104, 92, 104, 6), [cx + 6, 74], ...(o.hat === 'makuta' || o.hat === 'ratu' ? row(66, 56, 94, 40, 6) : [])
+    ], 1.5);
+    // Ornaments cut as solid shapes: armbands, a belt with a buckle, and for nobles the uncal hanging from it.
+    const gold = `<path d="M${cx + 20} 120 l8 6 l-3 4 l-8 -6 z M${cx - 14} 124 l-7 7 l3 3 l7 -7 z"/>`
+      + `<path d="M${cx - 18 * k} 174 L${cx + 14 * k} 174 L${cx + 14 * k} 182 L${cx - 18 * k} 182 Z M${cx - 4} 170 l8 0 l2 16 l-12 0 z"/>`
+      + (o.praba ? `<path d="M${cx + 10} 182 C${cx + 22} 200 ${cx + 18} 224 ${cx + 8} 238 C${cx + 14} 220 ${cx + 12} 202 ${cx + 6} 186 Z"/>` : '');
     return `<svg viewBox="0 0 160 360" aria-hidden="true"><defs><mask id="m-${kind}"><rect width="160" height="360" fill="#fff"/>${cut}</mask></defs>`
-      + `<g mask="url(#m-${kind})"><path d="${HATS[o.hat]}"/><path d="${head}"/><path d="M74 90 L90 90 L92 100 L72 100 Z"/>${praba}<path d="${body}"/>${weapon}</g>${arms}</svg>`;
+      + `<g mask="url(#m-${kind})"><path d="${HATS[o.hat]}"/><path d="${head}"/><path d="M74 90 L90 90 L92 100 L72 100 Z"/>${praba}<path d="${body}"/>${gold}${weapon}</g>${arms}</svg>`;
   }
   /** The gunungan (kayon): the mountain-tree that opens and closes every story. */
   function gunungan() {

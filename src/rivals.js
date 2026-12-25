@@ -89,7 +89,11 @@ class Rival extends Emitter {
     this.pace = session.war?.pace || 1;
     this.next = lord.style.wait * DAY * this.pace / Math.sqrt(this.power);
     this.folk = []; this.paths = new Footpaths(map, true, this.castle); this.random = new NetRandom(session.seed * 31 + LORD_IDS.indexOf(id));
+    /** How the lord feels about Wilwatikta, 0 to 100; at 70 he will become an ally. */
+    this.relation = { mudah: 30, sedang: 20, sulit: 10 }[difficulty] ?? 20; this.allied = false;
+    session.siege.on('slain', a => { if (a.owner === this && a.guard) this.offend(5); });
     this.castle.on('removed', (s, destroyed) => {
+      if (destroyed) this.offend(15);
       if (s === this.castle.keraton && destroyed) { this.fall(); return; }
       // Guards on a wall that falls land on the ground.
       if (s.def.top) for (const a of this.siege.attackers) if (a.owner === this && a.top && s.cells().some(([x, y]) => x === a.cx && y === a.cy)) a.top = false;
@@ -188,7 +192,7 @@ class Rival extends Emitter {
     if (total > this.castle.stock.gold) { this.next = this.clock + DAY; return; }
     this.castle.stock.gold -= total;
     this.attacks++; this.warned = false;
-    this.next = this.clock + s.every * DAY * this.pace * (.85 + this.random.next() * .3) / Math.sqrt(this.power);
+    this.next = this.clock + s.every * DAY * this.pace * (.85 + this.random.next() * .3) / Math.sqrt(this.power) * (this.relation >= 50 ? 1.4 : 1);
     const [mx, my] = this.turn(...MUSTER);
     this.siege.launch(kinds, mx, my, this, 1 + this.attacks * .05);
     this.emit('march', kinds);
@@ -237,12 +241,60 @@ class Rival extends Emitter {
     if (this.falling) { this.fall(); return; }
     this.clock += dt;
     const day = Math.floor(this.clock / DAY);
-    if (day > this.day) { this.day = day; this.daily(); }
+    if (day > this.day) {
+      this.day = day; this.daily();
+      // Goodwill fades unless it is kept up; an ally sends a little tribute every five days.
+      if (!this.allied) this.relation = Math.max(0, this.relation - 1);
+      else if (day % 5 === 0) this.emit('tribute', 25);
+    }
     if ((this.buildTimer -= dt) <= 0) { this.buildTimer = 3 / this.power; this.build(); }
+    if (this.allied) { this.next = Math.max(this.next, this.clock + 3 * DAY); this.warned = true; }
     if (!this.warned && this.next - this.clock < 2 * DAY) { this.warned = true; this.emit('warn', Math.ceil((this.next - this.clock) / DAY)); }
     if (this.clock >= this.next) this.march();
     this.shoot(dt);
     this.walk(dt);
+  }
+  // ---------------------------------------------------------------- Diplomacy
+  /** An attack on the lord's men or walls sours him, and ends an alliance. */
+  offend(n) {
+    if (this.fallen) return;
+    this.relation = Math.max(0, this.relation - n);
+    if (this.allied) { this.allied = false; this.next = Math.min(this.next, this.clock + 4 * DAY); this.emit('betrayed'); }
+  }
+  /** What the relation is called. */
+  get mood() { return this.allied ? 'Sekutu' : this.relation >= 70 ? 'Bersahabat' : this.relation >= 45 ? 'Netral' : this.relation >= 20 ? 'Waspada' : 'Bermusuhan'; }
+  /** Tribute: kepeng from the player's treasury for goodwill, and the next march put off by three days. Returns a problem, or null. */
+  gift(stock) {
+    if (this.fallen || this.allied) return 'Tidak perlu upeti';
+    if (stock.gold < 100) return 'Kas kurang dari 100 kepeng';
+    stock.gold -= 100; this.castle.stock.gold += 100;
+    this.relation = Math.min(100, this.relation + 20);
+    this.next += 3 * DAY; this.warned = false;
+    return null;
+  }
+  /** Trade: buy bricks or sell wood. The lord trades only if he is not hostile. */
+  trade(stock, deal) {
+    if (this.fallen) return 'Kerajaan ini sudah takluk';
+    if (this.relation < 30 && !this.allied) return `${this.lord.realm} menolak berdagang`;
+    const mine = this.castle.stock;
+    if (deal === 'brick') {
+      if (stock.gold < 60) return 'Kas kurang dari 60 kepeng';
+      if (mine.brick < 50) return `${this.lord.realm} kehabisan bata`;
+      stock.gold -= 60; stock.brick += 50; mine.gold += 60; mine.brick -= 50;
+    } else {
+      if (stock.wood < 50) return 'Kayu kurang dari 50';
+      if (mine.gold < 35) return `${this.lord.realm} tidak punya kepeng`;
+      stock.wood -= 50; stock.gold += 35; mine.wood += 50; mine.gold -= 35;
+    }
+    this.relation = Math.min(100, this.relation + 3);
+    return null;
+  }
+  /** An alliance: the lord stops marching and sends tribute, until he is attacked. */
+  ally() {
+    if (this.fallen || this.allied) return 'Sudah bersekutu';
+    if (this.relation < 70) return `${this.lord.realm} belum cukup percaya. Kirim upeti atau berdagang dulu.`;
+    this.allied = true; this.relation = 100;
+    return null;
   }
   /** Days until the next army marches. */
   get eta() { return Math.max(0, Math.ceil((this.next - this.clock) / DAY)); }
@@ -264,7 +316,7 @@ class Rival extends Emitter {
   save() {
     const { castle } = this;
     return {
-      id: this.id, lord: this.lordAlive, clock: Math.round(this.clock), next: Math.round(this.next), step: this.step, attacks: this.attacks, fallen: this.fallen,
+      id: this.id, lord: this.lordAlive, relation: Math.round(this.relation), allied: this.allied || undefined, clock: Math.round(this.clock), next: Math.round(this.next), step: this.step, attacks: this.attacks, fallen: this.fallen,
       stock: { ...castle.stock }, keraton: Math.round(castle.keraton.hp),
       built: castle.structures.filter(s => s !== castle.keraton).map(s => [SAVED_KINDS.indexOf(s.kind), s.x, s.y, +s.rot, Math.round(s.hp)])
     };
@@ -273,6 +325,8 @@ class Rival extends Emitter {
     if (!d || d.id !== this.id) { this.open(); return; }
     const { castle } = this;
     this.lordAlive = d.lord !== false;
+    if (Number.isFinite(+d.relation)) this.relation = Math.min(100, Math.max(0, +d.relation));
+    this.allied = d.allied === true;
     this.clock = +d.clock || 0; this.day = Math.floor(this.clock / DAY); this.next = +d.next || this.next; this.step = d.step | 0; this.attacks = d.attacks | 0;
     castle.stock = cost(+d.stock?.wood || 0, +d.stock?.brick || 0, +d.stock?.gold || 0);
     if (d.fallen) { this.fallen = true; castle.extract(castle.keraton, false); return; }

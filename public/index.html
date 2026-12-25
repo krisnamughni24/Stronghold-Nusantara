@@ -176,7 +176,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 #trail{position:fixed;inset:0;z-index:4;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#5b3a1f 0,#2e1c0e 62%,#160c05 100%);color:var(--ink)}
 :root.night #trail{background:radial-gradient(ellipse at 50% 60%,#3d2715 0,#1c1108 62%,#0b0603 100%)}
 #trail-table{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 0}
-#trail-board{position:absolute;left:50%;top:50%;width:min(1180px,128vh,96vw);aspect-ratio:2/1;transform:translate(-58%,-44%) rotateX(46deg);transform-style:preserve-3d;border-radius:10px;box-shadow:0 0 0 14px #4a2c14,0 0 0 18px #2a170a,0 0 0 20px #c99a45,0 60px 80px rgb(0 0 0/.6)}
+#trail-board{position:absolute;left:50%;top:50%;width:min(1180px,128vh,96vw);aspect-ratio:2/1;transform:translate(calc(-58% + var(--pan-x,0%)),calc(-44% + var(--pan-y,0%))) rotateX(46deg) scale(var(--pan-zoom,1));transition:transform .9s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;border-radius:10px;box-shadow:0 0 0 14px #4a2c14,0 0 0 18px #2a170a,0 0 0 20px #c99a45,0 60px 80px rgb(0 0 0/.6)}
 #trail-map{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;display:block}
 #trail-map .sea1{stop-color:#4e8aa0}#trail-map .sea2{stop-color:#22526a}
 #trail-map .wave{fill:none;stroke:#bfe1ea;stroke-width:1.2;opacity:.18}
@@ -209,6 +209,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .pin.picked .stand{filter:drop-shadow(0 0 6px #ffe29a) drop-shadow(0 0 2px #ffe29a)}
 .pin .cloth:hover,.pin .cloth:focus-visible{filter:brightness(1.18)}
 @keyframes flap{50%{transform:skewY(-5deg) scaleX(.94)}}
+@media(prefers-reduced-motion:reduce){#trail-board{transition:none}}
 #trail-head{position:absolute;left:24px;top:18px;color:#f6e6bf;text-shadow:0 2px 6px rgb(0 0 0/.6)}
 #trail-head h2{margin:0;font:400 44px/1 Rakkas,Georgia,serif;color:#f2c25a}
 #trail-head p{margin:2px 0 0;font-size:16px;font-weight:700}
@@ -737,6 +738,8 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .sheet dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;margin:0 0 20px}
 .sheet dt{font-weight:700;color:var(--bad)}
 .sheet dd{margin:0}
+/* Larger text: the cards and dialogs that are read grow; the play area and the bottom panel keep their size. */
+:root[data-text] :is(.sheet>div,#toast,#hint,#event,#coach,#goals,#report,#editor,#title,#home-card){zoom:var(--text-zoom)}
 #slot-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
 .slot{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px}
 .slot>div:first-child{flex:1;display:grid;gap:2px}
@@ -745,6 +748,22 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .slot small{font-size:14px;color:var(--soft)}
 .slot-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .slot-acts button{padding:8px 12px;min-height:40px}
+#diplo-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.diplo{padding:12px 14px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px}
+.diplo>div:first-child{display:flex;align-items:center;gap:10px}
+.diplo i{width:22px;height:22px;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.3);flex:none}
+.diplo b{flex:1;font-size:17px}
+.diplo .mood{font-weight:700;color:var(--soft)}
+.diplo .meter{height:8px;margin:8px 0 10px;border-radius:4px;background:var(--track);overflow:hidden}
+.diplo .meter::before{content:"";display:block;height:100%;width:calc(var(--v) * 100%);background:var(--good)}
+.diplo .acts{display:flex;flex-wrap:wrap;gap:8px}
+.diplo .acts button{padding:8px 12px;min-height:40px;font-size:15px}
+.diplo .acts button:disabled{opacity:.5;cursor:default}
+.diplo .acts p{margin:0 0 4px;width:100%;font-size:15px;color:var(--good);font-weight:700}
+#rivals .diplo-open{pointer-events:auto;display:block;width:100%;margin-top:6px;padding:8px 10px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px;font-weight:700;color:var(--ink)}
+#rivals .diplo-open:hover{background:var(--pick)}
+@media(max-width:700px){#rivals .diplo-open{width:auto;margin-top:0;padding:2px 8px;font-size:13px}}
+#rivals button.ally{opacity:.85}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .row.left{justify-content:flex-start;margin-bottom:10px}
 .sheet .note{font-size:15px;color:var(--soft);margin:12px 0}
@@ -895,6 +914,11 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <p class="note">Musik digubah untuk permainan ini dan dimainkan dengan rekaman alat musik orkestra sungguhan, dipadu gamelan. Suara alam, warga, dan pertempuran berubah mengikuti apa yang terlihat di kamera.</p>
  </section>
  <section id="spane-view" role="tabpanel" aria-labelledby="stab-view" hidden>
+  <h3>Bahasa / Language</h3>
+  <div id="s-lang" class="choice three" role="group" aria-label="Bahasa / Language"><button data-v="id"><b>Indonesia</b><span>bahasa asli</span></button><button data-v="en"><b>English</b><span>terjemahan</span></button></div>
+  <h3>Ukuran teks</h3>
+  <div id="s-text" class="choice three" role="group" aria-label="Ukuran teks"><button data-v="1"><b>Biasa</b><span>100%</span></button><button data-v="1.15"><b>Besar</b><span>115%</span></button><button data-v="1.3"><b>Sangat besar</b><span>130%</span></button></div>
+  <div class="toggles"><button id="s-colorblind" aria-pressed="false">Warna ramah buta warna: pasukan sendiri biru, musuh jingga</button></div>
   <h3>Tema antarmuka</h3>
   <div id="s-theme" class="choice three" role="group" aria-label="Tema"><button data-v="light"><b>Terang</b><span>daun lontar</span></button><button data-v="dark"><b>Gelap</b><span>kayu jati</span></button><button data-v="auto"><b>Ikuti perangkat</b><span>otomatis</span></button></div>
   <h3>Kualitas grafis</h3>
@@ -913,7 +937,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <p id="m-note" class="note" role="status"></p>
   <ol class="steps">
    <li>Unduh paket Blender, lalu buka berkas <b>.blend</b> di dalamnya. Setiap objek adalah satu model, dan namanya adalah kunci model, misalnya <b>s:house:0:0</b>.</li>
-   <li>Ubah bentuk di Edit Mode, atau tambahkan objek sebagai anak (parent) sebuah model. Warna mengikuti nama material.</li>
+   <li>Ubah bentuk di Edit Mode, atau tambahkan objek sebagai anak (parent) sebuah model. Warna mengikuti nama material; tekstur gambar dibaca per titik sudut, dan animasi keyframe diputar berulang.</li>
    <li>Ekspor lewat File &gt; Export &gt; glTF 2.0 dengan format glTF Binary (.glb), lalu muat di sini atau seret berkasnya ke halaman. Model yang tidak diubah tetap memakai versi bawaan.</li>
   </ol>
  </section>
@@ -948,6 +972,12 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
  </dl>
  <div class="row"><button id="credits-close" class="main">Kembali</button></div>
 </div></div>
+<div id="diplo" class="sheet" role="dialog" aria-modal="true" aria-labelledby="diplo-title" hidden><div>
+ <h2 id="diplo-title">Diplomasi</h2>
+ <p id="diplo-note"></p>
+ <ol id="diplo-list"></ol>
+ <div class="row"><button id="diplo-close" class="main">Kembali</button></div>
+</div></div>
 <div id="slots" class="sheet" role="dialog" aria-modal="true" aria-labelledby="slots-title" hidden><div>
  <h2 id="slots-title">Simpan atau muat</h2>
  <p id="slots-note"></p>
@@ -973,7 +1003,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <dt>Di atas tembok</dt><dd>Pasang tangga di sisi dalam tembok, lalu kirim prajurit ke atas. Pemanah di sana menembak lebih jauh dan lebih terlindung.</dd>
   <dt>Menara</dt><dd>Setiap menara dan meriam perlu satu warga sebagai penjaga. Yang bertanda seru masih kosong dan tidak menembak.</dd>
   <dt>Tembok</dt><dd>Pilih alat, lalu seret di peta. Tombol Kotak (atau Shift) langsung menggambar kelilingnya. Gapura dan menara dipasang di atas tembok.</dd>
-  <dt>Kentongan</dt><dd>Pukul (L) supaya semua warga selain penjaga berlindung di keraton. Pukul lagi untuk kembali bekerja.</dd>
+  <dt>Dermaga dan perahu</dt><dd>Di peta berair, dermaga mendatangkan perahu dagang pembawa kepeng dan menjaga pantai dengan jong perang. Di pesisir, sebagian penyerbu bisa mendarat dari laut.</dd><dt>Diplomasi</dt><dd>Dalam Perang Kerajaan, kirim upeti, berdagang, atau ajak bersekutu lewat tombol Diplomasi di bawah daftar kerajaan. Sekutu tidak menyerang dan mengirim upeti.</dd><dt>Penyunting Peta</dt><dd>Gambar medan sendiri dari menu utama, pasang bangunan awal, atur tujuan, lalu mainkan atau simpan sebagai berkas.</dd><dt>Kentongan</dt><dd>Pukul (L) supaya semua warga selain penjaga berlindung di keraton. Pukul lagi untuk kembali bekerja.</dd>
   <dt>Tetikus</dt><dd>Seret tanpa alat untuk menggeser, roda untuk memperbesar, arahkan ke bangunan untuk melihat keadaannya.</dd>
   <dt>Papan ketik</dt><dd>1 sampai 9 memilih bangunan, C menukar kategori, K membuka kitab juru tulis, J peta mini, Spasi menjeda, Esc membuka menu, X membongkar, WASD, Q, E, dan Ctrl+Z.</dd>
   <dt>Layar sentuh</dt><dd>Satu jari membangun, dua jari menggeser dan memperbesar. Sentuh bangunan untuk melihat keadaannya.</dd>
@@ -3455,7 +3485,11 @@ class Rival extends Emitter {
     this.pace = session.war?.pace || 1;
     this.next = lord.style.wait * DAY * this.pace / Math.sqrt(this.power);
     this.folk = []; this.paths = new Footpaths(map, true, this.castle); this.random = new NetRandom(session.seed * 31 + LORD_IDS.indexOf(id));
+    /** How the lord feels about Wilwatikta, 0 to 100; at 70 he will become an ally. */
+    this.relation = { mudah: 30, sedang: 20, sulit: 10 }[difficulty] ?? 20; this.allied = false;
+    session.siege.on('slain', a => { if (a.owner === this && a.guard) this.offend(5); });
     this.castle.on('removed', (s, destroyed) => {
+      if (destroyed) this.offend(15);
       if (s === this.castle.keraton && destroyed) { this.fall(); return; }
       // Guards on a wall that falls land on the ground.
       if (s.def.top) for (const a of this.siege.attackers) if (a.owner === this && a.top && s.cells().some(([x, y]) => x === a.cx && y === a.cy)) a.top = false;
@@ -3554,7 +3588,7 @@ class Rival extends Emitter {
     if (total > this.castle.stock.gold) { this.next = this.clock + DAY; return; }
     this.castle.stock.gold -= total;
     this.attacks++; this.warned = false;
-    this.next = this.clock + s.every * DAY * this.pace * (.85 + this.random.next() * .3) / Math.sqrt(this.power);
+    this.next = this.clock + s.every * DAY * this.pace * (.85 + this.random.next() * .3) / Math.sqrt(this.power) * (this.relation >= 50 ? 1.4 : 1);
     const [mx, my] = this.turn(...MUSTER);
     this.siege.launch(kinds, mx, my, this, 1 + this.attacks * .05);
     this.emit('march', kinds);
@@ -3603,12 +3637,60 @@ class Rival extends Emitter {
     if (this.falling) { this.fall(); return; }
     this.clock += dt;
     const day = Math.floor(this.clock / DAY);
-    if (day > this.day) { this.day = day; this.daily(); }
+    if (day > this.day) {
+      this.day = day; this.daily();
+      // Goodwill fades unless it is kept up; an ally sends a little tribute every five days.
+      if (!this.allied) this.relation = Math.max(0, this.relation - 1);
+      else if (day % 5 === 0) this.emit('tribute', 25);
+    }
     if ((this.buildTimer -= dt) <= 0) { this.buildTimer = 3 / this.power; this.build(); }
+    if (this.allied) { this.next = Math.max(this.next, this.clock + 3 * DAY); this.warned = true; }
     if (!this.warned && this.next - this.clock < 2 * DAY) { this.warned = true; this.emit('warn', Math.ceil((this.next - this.clock) / DAY)); }
     if (this.clock >= this.next) this.march();
     this.shoot(dt);
     this.walk(dt);
+  }
+  // ---------------------------------------------------------------- Diplomacy
+  /** An attack on the lord's men or walls sours him, and ends an alliance. */
+  offend(n) {
+    if (this.fallen) return;
+    this.relation = Math.max(0, this.relation - n);
+    if (this.allied) { this.allied = false; this.next = Math.min(this.next, this.clock + 4 * DAY); this.emit('betrayed'); }
+  }
+  /** What the relation is called. */
+  get mood() { return this.allied ? 'Sekutu' : this.relation >= 70 ? 'Bersahabat' : this.relation >= 45 ? 'Netral' : this.relation >= 20 ? 'Waspada' : 'Bermusuhan'; }
+  /** Tribute: kepeng from the player's treasury for goodwill, and the next march put off by three days. Returns a problem, or null. */
+  gift(stock) {
+    if (this.fallen || this.allied) return 'Tidak perlu upeti';
+    if (stock.gold < 100) return 'Kas kurang dari 100 kepeng';
+    stock.gold -= 100; this.castle.stock.gold += 100;
+    this.relation = Math.min(100, this.relation + 20);
+    this.next += 3 * DAY; this.warned = false;
+    return null;
+  }
+  /** Trade: buy bricks or sell wood. The lord trades only if he is not hostile. */
+  trade(stock, deal) {
+    if (this.fallen) return 'Kerajaan ini sudah takluk';
+    if (this.relation < 30 && !this.allied) return `${this.lord.realm} menolak berdagang`;
+    const mine = this.castle.stock;
+    if (deal === 'brick') {
+      if (stock.gold < 60) return 'Kas kurang dari 60 kepeng';
+      if (mine.brick < 50) return `${this.lord.realm} kehabisan bata`;
+      stock.gold -= 60; stock.brick += 50; mine.gold += 60; mine.brick -= 50;
+    } else {
+      if (stock.wood < 50) return 'Kayu kurang dari 50';
+      if (mine.gold < 35) return `${this.lord.realm} tidak punya kepeng`;
+      stock.wood -= 50; stock.gold += 35; mine.wood += 50; mine.gold -= 35;
+    }
+    this.relation = Math.min(100, this.relation + 3);
+    return null;
+  }
+  /** An alliance: the lord stops marching and sends tribute, until he is attacked. */
+  ally() {
+    if (this.fallen || this.allied) return 'Sudah bersekutu';
+    if (this.relation < 70) return `${this.lord.realm} belum cukup percaya. Kirim upeti atau berdagang dulu.`;
+    this.allied = true; this.relation = 100;
+    return null;
   }
   /** Days until the next army marches. */
   get eta() { return Math.max(0, Math.ceil((this.next - this.clock) / DAY)); }
@@ -3630,7 +3712,7 @@ class Rival extends Emitter {
   save() {
     const { castle } = this;
     return {
-      id: this.id, lord: this.lordAlive, clock: Math.round(this.clock), next: Math.round(this.next), step: this.step, attacks: this.attacks, fallen: this.fallen,
+      id: this.id, lord: this.lordAlive, relation: Math.round(this.relation), allied: this.allied || undefined, clock: Math.round(this.clock), next: Math.round(this.next), step: this.step, attacks: this.attacks, fallen: this.fallen,
       stock: { ...castle.stock }, keraton: Math.round(castle.keraton.hp),
       built: castle.structures.filter(s => s !== castle.keraton).map(s => [SAVED_KINDS.indexOf(s.kind), s.x, s.y, +s.rot, Math.round(s.hp)])
     };
@@ -3639,6 +3721,8 @@ class Rival extends Emitter {
     if (!d || d.id !== this.id) { this.open(); return; }
     const { castle } = this;
     this.lordAlive = d.lord !== false;
+    if (Number.isFinite(+d.relation)) this.relation = Math.min(100, Math.max(0, +d.relation));
+    this.allied = d.allied === true;
     this.clock = +d.clock || 0; this.day = Math.floor(this.clock / DAY); this.next = +d.next || this.next; this.step = d.step | 0; this.attacks = d.attacks | 0;
     castle.stock = cost(+d.stock?.wood || 0, +d.stock?.brick || 0, +d.stock?.gold || 0);
     if (d.fallen) { this.fallen = true; castle.extract(castle.keraton, false); return; }
@@ -4022,7 +4106,8 @@ class Session {
     else if (this.siege.phase === 'peace' && !this.castle.unlimited && !this.peaceful && (this.siege.wait -= dt) <= 0) this.siege.startWave();
   }
   /** Every rival keraton has fallen. */
-  get won() { return !!this.rivals.length && this.rivals.every(r => r.fallen); }
+  /** Every rival taken, or (outside the story, where history wants conquest) bound by alliance. */
+  get won() { return !!this.rivals.length && this.rivals.every(r => r.fallen || (r.allied && !this.story)); }
   /** The rival whose army marches soonest. */
   get nextRival() { return this.rivals.filter(r => !r.fallen).sort((a, b) => a.eta - b.eta)[0] || null; }
   get enclosure() { return this.cached ||= analyzeEnclosure(this.map, this.castle.keraton); }
@@ -6237,7 +6322,34 @@ const ModelLibrary = (() => {
    * its position does not (it only places the object in Blender), and its children are merged into it.
    * Returns { models: Map(key -> mesh), skipped: [names of unnamed or unknown nodes with meshes] }.
    */
-  function fromGLB(buffer) {
+  /** How many poses an animated model is baked into, and the longest clip used. */
+  const FRAMES = 8;
+  /**
+   * The pictures used as base colour textures in a .glb, decoded to pixels: { imageIndex: { w, h, data } }.
+   * Asynchronous (browsers decode images that way); fromGLB then reads colours from them.
+   */
+  async function texturesOf(buffer) {
+    const out = {};
+    try {
+      const dv = new DataView(buffer);
+      let at = 12, json = null, bin = null;
+      while (at < dv.byteLength) { const len = dv.getUint32(at, true), type = dv.getUint32(at + 4, true); if (type === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, at + 8, len))); else if (type === 0x004e4942) bin = new Uint8Array(buffer, at + 8, len); at += 8 + len; }
+      const used = new Set((json?.materials || []).map(m => m.pbrMetallicRoughness?.baseColorTexture?.index).filter(i => i !== undefined).map(i => json.textures?.[i]?.source).filter(i => i !== undefined));
+      for (const i of used) {
+        const img = json.images[i], view = img && json.bufferViews[img.bufferView];
+        if (!view || !bin || typeof createImageBitmap !== 'function') continue;
+        const bytes = new Uint8Array(bin.buffer, bin.byteOffset + (view.byteOffset || 0), view.byteLength);
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: img.mimeType || 'image/png' }));
+        const w = Math.min(bitmap.width, 1024), h = Math.min(bitmap.height, 1024), canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(bitmap, 0, 0, w, h);
+        out[i] = { w, h, data: ctx.getImageData(0, 0, w, h).data };
+      }
+    } catch { /* without pictures the models keep their material colours */ }
+    return out;
+  }
+
+  function fromGLB(buffer, pictures = {}) {
     const dv = new DataView(buffer);
     if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('Bukan berkas .glb (glTF biner).');
     let at = 12, json = null, bin = null;
@@ -6249,6 +6361,11 @@ const ModelLibrary = (() => {
     }
     if (!json || !bin) throw new Error('Berkas .glb tidak lengkap.');
     const read = reader(json, bin), models = new Map(), skipped = [];
+    /** The colour of a texture at a uv point (repeating), times the material's base colour. */
+    const sample = (pic, u, v, f) => {
+      const x = ((Math.floor(u * pic.w) % pic.w) + pic.w) % pic.w, y = ((Math.floor(v * pic.h) % pic.h) + pic.h) % pic.h, i = (y * pic.w + x) * 4;
+      return [pic.data[i] / 255 * f[0], pic.data[i + 1] / 255 * f[1], pic.data[i + 2] / 255 * f[2]];
+    };
     const colorOf = mat => {
       const name = (mat?.name || '').replace(/\.\d{3}$/, '');
       if (PALETTE[name] !== undefined) return [name, color3(name)];
@@ -6261,7 +6378,10 @@ const ModelLibrary = (() => {
         if ((prim.mode ?? 4) !== 4 || prim.attributes.POSITION === undefined) continue;
         const P = read(prim.attributes.POSITION), N = prim.attributes.NORMAL !== undefined ? read(prim.attributes.NORMAL) : null;
         const I = prim.indices !== undefined ? read(prim.indices) : Float32Array.from({ length: P.length / 3 }, (_, i) => i);
-        const [name, rgb] = colorOf(json.materials?.[prim.material]);
+        const mat = json.materials?.[prim.material], [name, rgb] = colorOf(mat), tex = mat?.pbrMetallicRoughness?.baseColorTexture;
+        // A textured material: the colour of each corner is read from the picture (detail between corners is lost).
+        const pic = tex && pictures[json.textures?.[tex.index]?.source], uvs = pic && prim.attributes[`TEXCOORD_${tex.texCoord || 0}`] !== undefined ? read(prim.attributes[`TEXCOORD_${tex.texCoord || 0}`]) : null;
+        const factor = mat?.pbrMetallicRoughness?.baseColorFactor || [1, 1, 1, 1];
         for (let t = 0; t + 2 < I.length; t += 3) {
           const corners = [I[t], I[t + 1], I[t + 2]].map(i => {
             const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
@@ -6270,32 +6390,67 @@ const ModelLibrary = (() => {
           let normals;
           if (N) normals = [I[t], I[t + 1], I[t + 2]].map(i => { const x = N[i * 3], y = N[i * 3 + 1], z = N[i * 3 + 2], v = [nm[0] * x + nm[3] * y + nm[6] * z, nm[1] * x + nm[4] * y + nm[7] * z, nm[2] * x + nm[5] * y + nm[8] * z], l = Math.hypot(...v) || 1; return v.map(c => c / l); });
           else { const n = cross(...corners), l = Math.hypot(...n) || 1; normals = [0, 1, 2].map(() => n.map(v => v / l)); }
-          for (let k = 0; k < 3; k++) { out.p.push(...corners[k]); out.n.push(...normals[k]); out.c.push(...rgb); }
-          out.m.push(name);
+          const ids = [I[t], I[t + 1], I[t + 2]];
+          for (let k = 0; k < 3; k++) { out.p.push(...corners[k]); out.n.push(...normals[k]); out.c.push(...(uvs ? sample(pic, uvs[ids[k] * 2], uvs[ids[k] * 2 + 1], factor) : rgb)); }
+          out.m.push(uvs ? 'Custom' : name);
         }
       }
     }
-    function walk(index, parent, model) {
-      const node = json.nodes[index], name = (node.name || '').trim();
+    // Animations: each node's translation, rotation and scale over time (linear; step keys hold).
+    const tracks = new Map();
+    let clip = 0;
+    for (const anim of json.animations || []) for (const ch of anim.channels || []) {
+      const s = anim.samplers[ch.sampler], path = ch.target?.path, node = ch.target?.node;
+      if (!s || node === undefined || !['translation', 'rotation', 'scale'].includes(path)) continue;
+      const times = read(s.input), values = read(s.output), size = path === 'rotation' ? 4 : 3, cubic = s.interpolation === 'CUBICSPLINE';
+      clip = Math.max(clip, times[times.length - 1] || 0);
+      if (!tracks.has(node)) tracks.set(node, {});
+      tracks.get(node)[path] = { times, values, size, cubic, step: s.interpolation === 'STEP' };
+    }
+    const pose = (node, index, time) => {
+      const t = tracks.get(index);
+      if (!t || time === null) return node;
+      const at = tr => {
+        const { times, values, size, cubic, step } = tr, n = times.length, value = i => Array.from({ length: size }, (_, k) => values[(cubic ? i * 3 + 1 : i) * size + k]);
+        if (time <= times[0] || n < 2) return value(0);
+        if (time >= times[n - 1]) return value(n - 1);
+        let i = 0; while (i < n - 2 && times[i + 1] < time) i++;
+        const a = value(i), b = value(i + 1), f = step ? 0 : (time - times[i]) / (times[i + 1] - times[i] || 1);
+        const mix = a.map((v, k) => v + (b[k] - v) * f);
+        if (size === 4) { const l = Math.hypot(...mix) || 1; return mix.map(v => v / l); }
+        return mix;
+      };
+      return { ...node, matrix: undefined, translation: t.translation ? at(t.translation) : node.translation, rotation: t.rotation ? at(t.rotation) : node.rotation, scale: t.scale ? at(t.scale) : node.scale };
+    };
+    const animated = index => tracks.has(index) || (json.nodes[index].children || []).some(animated);
+    function walk(index, parent, model, time = null) {
+      const node = pose(json.nodes[index], index, time), name = (node.name || '').trim();
       if (!model && KEY.test(name)) {
         // A model starts here: its position in Blender is only layout.
-        const mesh = { p: [], n: [], c: [], m: [] }, m = local(node, false);
-        if (node.mesh !== undefined) addMesh(mesh, node.mesh, m);
-        for (const c of node.children || []) walk(c, m, mesh);
+        const build = when => {
+          const mesh = { p: [], n: [], c: [], m: [] }, m = local(pose(json.nodes[index], index, when), false);
+          if (node.mesh !== undefined) addMesh(mesh, node.mesh, m);
+          for (const c of node.children || []) walk(c, m, mesh, when);
+          return mesh;
+        };
+        const mesh = build(null);
         if (mesh.p.length) models.set(name, mesh);
+        // An animated model is baked into a few poses, played in a loop by the game.
+        if (mesh.p.length && clip > 0 && animated(index)) frames.set(name, { seconds: clip, poses: Array.from({ length: FRAMES }, (_, f) => build(clip * f / FRAMES)) });
         return;
       }
       const m = model ? multiply(parent, local(node)) : identity();
       if (model) { if (node.mesh !== undefined) addMesh(model, node.mesh, m); }
       else if (node.mesh !== undefined) skipped.push(name || '(tanpa nama)');
-      for (const c of node.children || []) walk(c, m, model);
+      for (const c of node.children || []) walk(c, m, model, time);
     }
+    const frames = new Map();
     for (const n of json.scenes?.[json.scene || 0]?.nodes || json.nodes.map((_, i) => i)) walk(n, identity(), null);
-    return { models, skipped };
+    return { models, skipped, frames };
   }
 
   // ---------------------------------------------------------------- Use in the game
-  let active = null, source = null;
+  let active = null, source = null, poses = null;
   const recolor = (mesh, swap) => {
     if (!mesh) return null;
     const c = mesh.c.slice();
@@ -6311,6 +6466,8 @@ const ModelLibrary = (() => {
   /** The library's model for a game key, with the owner's colours filled in; null when the built-in one should be used. */
   function meshFor(key) {
     if (!active) return null;
+    // A baked pose of an animated model: key@frame.
+    if (key.includes('@')) { const [base, f] = key.split('@'); return poses?.get(base)?.poses[+f] || null; }
     const get = k => active.get(k) || null, [type, a, b, c] = key.split(':');
     switch (type) {
       case 's':
@@ -6346,7 +6503,11 @@ const ModelLibrary = (() => {
     /** The models in use as a .glb: edited ones where the library has them, built-in ones elsewhere. */
     exportCurrent() { return toGLB([...catalogue().map(e => ({ ...e, mesh: active?.get(e.key) || builtIn(e.key) })), ...[...(active?.keys() || [])].filter(k => !known().has(k)).map(key => ({ key, group: 'Lain-lain', label: '', mesh: active.get(key) }))]); },
     /** Puts a library in use (a Map from fromGLB), or goes back to the built-in models with null. */
-    use(models, from) { active = models && models.size ? models : null; source = active ? from : null; },
+    use(models, from, frames = null) { active = models && models.size ? models : null; source = active ? from : null; poses = active && frames?.size ? frames : null; },
+    /** Seconds of the loop of an animated model, or 0. */
+    animated(key) { return poses?.get(key)?.seconds || 0; },
+    get animations() { return poses ? poses.size : 0; },
+    texturesOf, FRAMES,
     get active() { return !!active; },
     get count() { return active ? active.size : 0; },
     get source() { return source; }
@@ -6355,6 +6516,14 @@ const ModelLibrary = (() => {
 
 
 // ---------- Drawing. Reads the session, never changes it.
+/** Colours that tell own and enemy units apart: the usual green and red, or blue and orange for colour-blind players. */
+const TEAM = {};
+function setTeamColors(safe) {
+  Object.assign(TEAM, safe
+    ? { mine: [.3, .62, 1, 1], foe: [1, .6, .12, 1], rival: [1, .55, .1, 1], good: [.3, .62, 1, 1], mid: [.95, .85, .3, 1], bad: [1, .55, .1, 1], dotMine: '#4aa3ff', rimMine: '#0b2a4a', dotFoe: '#ff9a1f', rimFoe: '#4a2300', alert: '#ff9a1f' }
+    : { mine: [.4, .85, .45, 1], foe: [.95, .35, .28, 1], rival: [.9, .3, .25, 1], good: [.45, .8, .4, 1], mid: [.95, .68, .25, 1], bad: [.95, .35, .28, 1], dotMine: '#ffe04a', rimMine: '#3a2408', dotFoe: '#ff3d2a', rimFoe: '#3d0603', alert: '#ff3d2a' });
+}
+setTeamColors(false);
 function terrainMesh(map) {
   const mesh = { p: [], n: [], c: [] }, size = map.size;
   const isMoat = (x, y) => isDitch(map.structure(x, y));
@@ -6593,6 +6762,9 @@ class View {
 
   /** x and z are map coordinates; yaw is clockwise from north, in degrees. */
   put(batch, key, x, y, z, yaw = 0, scale = 1, scaleY = scale, pitch = 0) {
+    // A model animated in Blender plays its baked poses in a loop.
+    const loop = ModelLibrary.active && ModelLibrary.animated(key);
+    if (loop) key += '@' + (Math.floor(this.time / loop * ModelLibrary.FRAMES) % ModelLibrary.FRAMES);
     this.euler.set(-pitch * RAD, -yaw * RAD, 0);
     batch.put(key, this.matrix.compose(this.position.set(x, y, -z), this.turn.setFromEuler(this.euler), this.scale.set(scale, scaleY, scale)));
   }
@@ -6761,6 +6933,8 @@ class View {
     // The volcano breathes.
     if (map.crater && dt && (this.puff = (this.puff || 0) - dt) <= 0) { this.puff = .45; const [x, z] = map.crater; this.smoke(x + Math.random() * 2 - 1, groundHeight(map, Math.floor(x), Math.floor(z)) + .4, z + Math.random() * 2 - 1, 1); }
     if (this.terrainDirty) { this.terrainDirty = false; this.terrain.geometry.dispose(); this.terrain.geometry = toGeometry(terrainMesh(map)); }
+    // Scenery is laid out once; with animated library models it is laid out again for each new pose.
+    if (ModelLibrary.animations) { const tick = Math.floor(this.time * ModelLibrary.FRAMES); if (tick !== this.poseTick) { this.poseTick = tick; this.sceneryDirty = true; } }
     if (this.sceneryDirty) { this.sceneryDirty = false; this.drawScenery(map); }
     this.actors.begin();
     this.drawStructures(dt);
@@ -7142,9 +7316,9 @@ class View {
       box(-width / 2, -width / 2 + width * clamp(value, 0, 1), 2.5, -2.5, color);
     };
     for (const s of castle.structures) if (s.health < 1 && s.kind !== 'trap' && s.kind !== 'keraton')
-      bar(s.cx, s.def.tall + .25, s.cy, 34, s.health, s.health > .6 ? [.45, .8, .4, 1] : s.health > .3 ? [.95, .68, .25, 1] : [.95, .35, .28, 1]);
+      bar(s.cx, s.def.tall + .25, s.cy, 34, s.health, s.health > .6 ? TEAM.good : s.health > .3 ? TEAM.mid : TEAM.bad);
     for (const r of this.session.rivals) for (const s of r.castle.structures) if (s.health < 1 && s.kind !== 'trap')
-      bar(s.cx, s.def.tall + .25, s.cy, s.kind === 'keraton' ? 50 : 34, s.health, [.9, .3, .25, 1]);
+      bar(s.cx, s.def.tall + .25, s.cy, s.kind === 'keraton' ? 50 : 34, s.health, TEAM.rival);
     // An exclamation mark over any workplace that stands still.
     const { village } = this.session, blink = .75 + Math.sin(this.time * 4) * .25;
     for (const s of village.workplaces) {
@@ -7155,8 +7329,8 @@ class View {
       box(-9, 9, 28, -2, [.16, .1, .05, .85]);
       box(-2.5, 2.5, 24, 9, [1, .8, .3, blink]); box(-2.5, 2.5, 6, 1.5, [1, .8, .3, blink]);
     }
-    for (const s of this.session.army.soldiers) if (s.hp < s.def.hp || this.selected.has(s)) bar(s.x, 1.3 + (this.heights.get(s) ?? 0), s.y, 24, s.hp / s.def.hp, [.4, .85, .45, 1]);
-    for (const a of siege.attackers) if (a.hp < a.maxHp) bar(a.x, ({ ram: 1.6, catapult: 2.2, belfry: 3.2 }[a.def.kind] || 1.25) + (this.heights.get(a) ?? 0), a.y, 24, a.hp / a.maxHp, [.95, .35, .28, 1]);
+    for (const s of this.session.army.soldiers) if (s.hp < s.def.hp || this.selected.has(s)) bar(s.x, 1.3 + (this.heights.get(s) ?? 0), s.y, 24, s.hp / s.def.hp, TEAM.mine);
+    for (const a of siege.attackers) if (a.hp < a.maxHp) bar(a.x, ({ ram: 1.6, catapult: 2.2, belfry: 3.2 }[a.def.kind] || 1.25) + (this.heights.get(a) ?? 0), a.y, 24, a.hp / a.maxHp, TEAM.foe);
     b.end();
   }
 
@@ -7258,8 +7432,8 @@ class MiniMap {
       ctx.fillStyle = color; ctx.fill();
     };
     dots(village.people, 1.2 * ratio, '#fff');
-    dots(army.soldiers, 2.1 * ratio, '#ffe04a', '#3a2408');
-    dots(siege.attackers.filter(a => !a.guard), 2.1 * ratio, '#ff3d2a', '#3d0603');
+    dots(army.soldiers, 2.1 * ratio, TEAM.dotMine, TEAM.rimMine);
+    dots(siege.attackers.filter(a => !a.guard), 2.1 * ratio, TEAM.dotFoe, TEAM.rimFoe);
     for (const r of session.rivals || []) dots(r.folk, 1 * ratio, '#d8c8b0');
     // The part of the map that is on the screen.
     ctx.beginPath();
@@ -7270,7 +7444,7 @@ class MiniMap {
       const [dx, dy] = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] }[siege.side], [x, y] = at(mid + dx * 30, mid + dy * 30), t = Math.atan2(half - y, half - x);
       const point = (angle, r) => [x + Math.cos(t + angle) * r * ratio, y + Math.sin(t + angle) * r * ratio];
       ctx.beginPath(); ctx.moveTo(...point(0, 9)); ctx.lineTo(...point(2.4, 8)); ctx.lineTo(...point(-2.4, 8)); ctx.closePath();
-      ctx.fillStyle = '#ff3d2a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * ratio; ctx.stroke(); ctx.fill();
+      ctx.fillStyle = TEAM.alert; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * ratio; ctx.stroke(); ctx.fill();
     }
     for (const p of view.alerts) {
       const [x, y] = at(p.x, p.y), k = p.t % 1;
@@ -7318,6 +7492,8 @@ const Sound = (() => {
   const bus = {}, volume = { master: .9, music: .7, ambience: .75, effects: .85, voice: .9 }, buffers = {}, files = {}, last = {};
   /** Recorded advisor lines: the ids listed in audio/voice/voices.json, each fetched the first time it is wanted. */
   let voices = null, speaking = null;
+  /** Where the camera looks, for sounds placed on the map: x, y on the ground, yaw in degrees, size (zoom). */
+  const ear = { x: 0, y: 0, yaw: 0, size: 12 };
   const lines = {}, said = {};
   let mood = null, wanted = null, stinging = false, track = 0, music = null;
   const beds = {};
@@ -7445,7 +7621,10 @@ const Sound = (() => {
     /** Volume of one bus (master, music, ambience, effects, voice), 0 to 1. */
     volume(kind, value) { if (value === undefined) return volume[kind]; volume[kind] = clamp(value, 0, 1); apply(); },
     setMuted(value) { this.muted = value; apply(); },
-    play(name, level = .6) {
+    /** Moves the listener with the camera. */
+    listen(x, y, yaw, size) { Object.assign(ear, { x, y, yaw, size }); },
+    /** at: [x, y] on the map makes the sound come from there: panned left or right, and quieter the further it is. */
+    play(name, level = .6, at = null) {
       if (this.muted || !context || context.state !== 'running') return;
       const now = context.currentTime;
       // A crowd of identical sounds at once only adds loudness, so they are thinned out.
@@ -7456,9 +7635,17 @@ const Sound = (() => {
       if (!buffer) return;
       const source = context.createBufferSource(), gain = context.createGain();
       source.buffer = buffer; gain.gain.value = level * (takes.length ? .8 : 1);
+      let out = gain;
+      if (at) {
+        const dx = at[0] - ear.x, dy = at[1] - ear.y, a = ear.yaw * Math.PI / 180, right = dx * Math.cos(a) - dy * Math.sin(a);
+        const far = Math.hypot(dx, dy) / Math.max(4, ear.size * 1.5);
+        if (far > 1.6) return;
+        gain.gain.value *= clamp(1.3 - far, .12, 1);
+        if (context.createStereoPanner) { const pan = context.createStereoPanner(); pan.pan.value = clamp(right / Math.max(4, ear.size * 1.2), -.85, .85); gain.connect(pan); out = pan; }
+      }
       // Recordings vary a little in pitch, so repeats do not sound mechanical.
       if (takes.length) source.playbackRate.value = .94 + Math.random() * .12;
-      source.connect(gain).connect(bus.effects);
+      source.connect(gain); out.connect(bus.effects);
       source.start();
     },
     /** Switches the music to a mood: title, peace, battle or story. A sting that is playing finishes first. */
@@ -7608,9 +7795,20 @@ const Wayang = (() => {
       lontar: `<path d="M${cx + 46} 180 l26 -6 l2 6 l-26 6 z"/>`
     }[o.arm] || '';
     const praba = o.praba ? `<path d="M${cx - 18} 96 C${cx - 46} 104 ${cx - 54} 140 ${cx - 40} 168 C${cx - 34} 140 ${cx - 26} 118 ${cx - 12} 106 Z"/>` : '';
-    const cut = holes([...row(cx - 8, 118, cx - 6, 160, 6), ...row(cx + 6, 118, cx + 8, 160, 6), ...row(cx - 14 * k, 250, cx + 14 * k, 250, 5), [cx + 6, 74]], 1.7);
+    // Tatahan: rows punched along the chest, the kain's folds and hem, the headdress and the necklace; finer for nobles.
+    const fine = o.praba ? 1.25 : 1;
+    const cut = holes([
+      ...row(cx - 8, 118, cx - 6, 160, Math.round(6 * fine)), ...row(cx + 6, 118, cx + 8, 160, Math.round(6 * fine)),
+      ...row(cx - 14 * k, 250, cx + 14 * k, 250, 5), ...row(cx - 18 * k, 286, cx + 14 * k, 286, 7),
+      ...row(cx - 6, 196, cx - 12 * k, 280, 5), ...row(cx + 4, 196, cx + 4 * k, 280, 5),
+      ...row(70, 104, 92, 104, 6), [cx + 6, 74], ...(o.hat === 'makuta' || o.hat === 'ratu' ? row(66, 56, 94, 40, 6) : [])
+    ], 1.5);
+    // Ornaments cut as solid shapes: armbands, a belt with a buckle, and for nobles the uncal hanging from it.
+    const gold = `<path d="M${cx + 20} 120 l8 6 l-3 4 l-8 -6 z M${cx - 14} 124 l-7 7 l3 3 l7 -7 z"/>`
+      + `<path d="M${cx - 18 * k} 174 L${cx + 14 * k} 174 L${cx + 14 * k} 182 L${cx - 18 * k} 182 Z M${cx - 4} 170 l8 0 l2 16 l-12 0 z"/>`
+      + (o.praba ? `<path d="M${cx + 10} 182 C${cx + 22} 200 ${cx + 18} 224 ${cx + 8} 238 C${cx + 14} 220 ${cx + 12} 202 ${cx + 6} 186 Z"/>` : '');
     return `<svg viewBox="0 0 160 360" aria-hidden="true"><defs><mask id="m-${kind}"><rect width="160" height="360" fill="#fff"/>${cut}</mask></defs>`
-      + `<g mask="url(#m-${kind})"><path d="${HATS[o.hat]}"/><path d="${head}"/><path d="M74 90 L90 90 L92 100 L72 100 Z"/>${praba}<path d="${body}"/>${weapon}</g>${arms}</svg>`;
+      + `<g mask="url(#m-${kind})"><path d="${HATS[o.hat]}"/><path d="${head}"/><path d="M74 90 L90 90 L92 100 L72 100 Z"/>${praba}<path d="${body}"/>${gold}${weapon}</g>${arms}</svg>`;
   }
   /** The gunungan (kayon): the mountain-tree that opens and closes every story. */
   function gunungan() {
@@ -7705,6 +7903,941 @@ const ADVICE_VOICE = [
 const adviceVoice = text => (text && ADVICE_VOICE.find(([, start]) => text.startsWith(start))?.[0]) || null;
 
 
+// ---------- English: the player can switch the interface and the story to English. No DOM here.
+// EXACT maps a whole Indonesian text to English; PATTERNS cover texts with numbers and names in them.
+// Texts not listed stay in Indonesian (names of people and places are the same in both).
+const LANG_WORDS = {"utara": "north", "selatan": "south", "timur": "east", "barat": "west", "Sedang": "Medium", "Hemat": "Saver", "besok": "tomorrow"};
+const LANG_EXACT = {
+"Dermaga dan perahu": "Harbour and boats",
+"Di peta berair, dermaga mendatangkan perahu dagang pembawa kepeng dan menjaga pantai dengan jong perang. Di pesisir, sebagian penyerbu bisa mendarat dari laut.": "On maps with water, a harbour brings trade boats carrying kepeng and guards the shore with a war jong. On coasts, some raiders may land from the sea.",
+"Dalam Perang Kerajaan, kirim upeti, berdagang, atau ajak bersekutu lewat tombol Diplomasi di bawah daftar kerajaan. Sekutu tidak menyerang dan mengirim upeti.": "In a War of Kingdoms, send tribute, trade or propose an alliance with the Diplomacy button under the list of kingdoms. Allies do not attack and send tribute.",
+"Gambar medan sendiri dari menu utama, pasang bangunan awal, atur tujuan, lalu mainkan atau simpan sebagai berkas.": "Draw your own land from the main menu, place starting buildings, set the goal, then play it or save it as a file.",
+"Raden Wijaya membuka hutan Tarik di tepi Brantas. Buah maja yang pahit di sana memberi nama kerajaan baru: Majapahit, atau Wilwatikta.": "Raden Wijaya clears the Tarik forest on the Brantas. The bitter maja fruit there gives the new kingdom its name: Majapahit, or Wilwatikta.",
+"Pasukan Yuan yang datang menghukum Singhasari dipakai Raden Wijaya untuk menumbangkan Jayakatwang di Daha, lalu diusir dari Jawa.": "Raden Wijaya uses the Yuan army, come to punish Singhasari, to topple Jayakatwang in Daha, then drives it out of Java.",
+"Raden Wijaya dinobatkan sebagai Kertarajasa Jayawardhana, raja pertama Majapahit.": "Raden Wijaya is crowned Kertarajasa Jayawardhana, the first king of Majapahit.",
+"Ranggalawe, adipati Tuban, memberontak karena kecewa pada pembagian jabatan. Ia gugur di tepi Sungai Tambak Beras.": "Ranggalawe, duke of Tuban, rebels, bitter at how the high posts were shared. He falls on the banks of the Tambak Beras.",
+"Nambi, rakryan patih, bertahan di Lamajang dan ditumpas pasukan Jayanegara.": "Nambi, the rakryan patih, holds out in Lamajang and is crushed by Jayanegara's army.",
+"Ra Kuti merebut ibu kota. Gajah Mada dan pasukan Bhayangkara menyelamatkan Jayanegara ke Badander, lalu merebut kembali keraton.": "Ra Kuti seizes the capital. Gajah Mada and the Bhayangkara carry Jayanegara to safety in Badander, then retake the keraton.",
+"Ratu Tribhuwana Tunggadewi sendiri memimpin pasukan menumpas pemberontakan Sadeng dan Keta.": "Queen Tribhuwana Tunggadewi herself leads the army that crushes the rebellion of Sadeng and Keta.",
+"Gajah Mada bersumpah tidak akan menikmati palapa sebelum Nusantara bersatu: Sumpah Palapa.": "Gajah Mada swears he will not enjoy palapa until Nusantara is united: the Palapa Oath.",
+"Bali di bawah Bedahulu ditundukkan oleh Gajah Mada dan Adityawarman.": "Bali under Bedahulu is subdued by Gajah Mada and Adityawarman.",
+"Mpu Prapanca menulis Nagarakretagama, memuji kebesaran Hayam Wuruk dan ibu kota Majapahit.": "Mpu Prapanca writes the Nagarakretagama, praising the greatness of Hayam Wuruk and the capital of Majapahit.",
+"Perang Paregreg pecah antara Wikramawardhana di barat dan Bhre Wirabhumi di timur. Majapahit melemah.": "The Paregreg War breaks out between Wikramawardhana in the west and Bhre Wirabhumi in the east. Majapahit weakens.",
+"Sirna ilang kertaning bumi: sengkalan yang dikenang sebagai tanda runtuhnya kejayaan Majapahit.": "Sirna ilang kertaning bumi: the chronogram remembered as the mark of the end of Majapahit's glory.",
+"Cepat dan kaya": "Fast and rich",
+"Lambat dan miskin": "Slow and poor",
+"Kejar musuh": "Chase enemies",
+"Tahan posisi": "Hold position",
+"Pilih semua": "Select all",
+"jadi warga lagi": "back to villagers",
+"Seret kotak di peta atau klik seorang prajurit untuk memilih.": "Drag a box on the map or click a soldier to select.",
+"Musuh tumbang": "Enemies fallen",
+"tidak ada": "none",
+"Pajak ringan": "Light taxes",
+"Ransum cukup": "Enough rations",
+"tanpa ransum dan pajak": "no rations or taxes",
+"pembakar": "fire-raisers",
+"pendobrak": "rams",
+"pemanah": "archers",
+"tombak": "spears",
+"busur": "bows",
+"kuda": "horses",
+"kayu": "wood",
+"bata": "bricks",
+"kepeng": "kepeng",
+"warga": "villagers",
+"lumbung": "granary",
+"Beras": "Rice",
+"Buah": "Fruit",
+"Ikan": "Fish",
+"Telur": "Eggs",
+"Daging": "Meat",
+"Besi": "Iron",
+"Tombak": "Spears",
+"Tuak": "Tuak",
+"Kain": "Cloth",
+"Tambah kebun buah atau nelayan untuk ragam makanan.": "Add an orchard or fishermen for more kinds of food.",
+"kepeng di kas": "kepeng in the treasury",
+"pondok tani": "farm huts",
+"rumah warga": "houses",
+"prajurit": "soldiers",
+"Bangunan hilang": "Buildings lost",
+"Gugur": "Fallen",
+"Berikutnya": "Next",
+"Lanjutkan": "Continue",
+"Bongkar": "Demolish",
+"Klik bangunan, atau seret untuk membongkar satu area.": "Click a building, or drag to demolish an area.",
+"Lihat titik tembus": "Show the breach",
+"Kelola rakyat": "Manage people",
+"Ransum": "Rations",
+"Pajak": "Taxes",
+"Warga": "Villagers",
+"Pasukan Tartar": "The Tartar army",
+"Pasukan Ra Kuti": "Ra Kuti's army",
+"Pasukan Girindrawardhana": "Girindrawardhana's army",
+"bahasa asli": "original language",
+"terjemahan": "translation",
+"belum": "not yet",
+"sudah": "done",
+"Bangun": "Build",
+"Prajurit": "Soldiers",
+"Pagar bambu": "Bamboo fence",
+"Pagar": "Fence",
+"Murah dan cepat, tetapi mudah dijebol.": "Cheap and quick, but easy to break through.",
+"Tembok bata": "Brick wall",
+"Tembok": "Wall",
+"Bata merah di atas batu andesit. Bisa menimpa pagar bambu.": "Red brick on andesite stone. Can be built over a bamboo fence.",
+"Gapura": "Gate",
+"Gerbang paduraksa. Pasang langsung di atas tembok.": "A paduraksa gateway. Build it straight onto a wall.",
+"Menara panah": "Archer tower",
+"Menara": "Tower",
+"Menembak jauh dan cepat. Perlu satu warga sebagai penjaga.": "Shoots far and fast. Needs one villager as a guard.",
+"Bastion cetbang": "Cetbang bastion",
+"Bastion": "Bastion",
+"Meriam perunggu. Lambat, tetapi ledakannya mengenai banyak musuh. Perlu satu penjaga.": "Bronze cannon. Slow, but its blast hits many enemies. Needs one guard.",
+"Parit": "Moat",
+"Musuh harus menimbunnya dulu sebelum bisa lewat.": "Enemies must fill it in before they can cross.",
+"Menara pengintai": "Watchtower",
+"Pengintai": "Lookout",
+"Menara kayu yang murah. Jangkauannya jauh tetapi panahnya ringan. Perlu satu penjaga.": "A cheap wooden tower. Long reach, but light arrows. Needs one guard.",
+"Dermaga": "Harbour",
+"Pelabuhan kayu di tepi laut atau sungai besar. Perahu dagang singgah membawa kepeng, dan sebuah jong perang berjaga di depannya.": "A wooden pier on the sea or a big river. Trade boats call with kepeng, and a war jong keeps watch in front.",
+"Pelontar batu": "Stone thrower",
+"Pelontar": "Thrower",
+"Panggung pelontar batu. Sangat jauh dan menghantam kerumunan, tetapi lambat. Perlu satu penjaga.": "A stone-thrower platform. Very long reach and it smashes crowds, but slow. Needs one guard.",
+"Pagar runcing": "Spiked fence",
+"Runcing": "Spikes",
+"Pagar bambu runcing. Melukai musuh yang mencoba menjebolnya.": "A sharpened bamboo fence. Wounds enemies who try to break it.",
+"Ranjau sungga": "Sungga trap",
+"Ranjau": "Trap",
+"Bambu runcing. Tidak menahan musuh, tetapi melukai yang lewat.": "Sharpened bamboo. Does not stop enemies, but wounds those who pass.",
+"Rumah warga": "House",
+"Menampung 6 warga. Warga baru datang kalau rakyat puas.": "Houses 6 villagers. New villagers come when the people are content.",
+"Pondok tani": "Farm hut",
+"Memanen beras dari sawah di dekatnya.": "Harvests rice from the paddies nearby.",
+"Penebang kayu": "Woodcutter",
+"Menebang pohon di sekitarnya. Pohon tumbuh lagi perlahan.": "Fells the trees around it. Trees grow back slowly.",
+"Tobong bata": "Brick kiln",
+"Menggali tanah liat di tepi sungai lalu membakarnya menjadi bata.": "Digs clay at the riverbank and fires it into bricks.",
+"Lumbung": "Granary",
+"Tempat setor hasil, supaya pekerja tidak perlu jauh ke keraton.": "Where goods are delivered, so workers need not walk to the keraton.",
+"Kebun buah": "Orchard",
+"Kebun": "Orchard",
+"Memetik mangga dan pisang. Harus berdiri di tanah subur berumput hijau.": "Picks mangoes and bananas. Must stand on fertile green grass.",
+"Rumah nelayan": "Fisherman's house",
+"Nelayan": "Fisherman",
+"Menjala ikan di sungai, danau, atau laut di dekatnya.": "Nets fish in the river, lake or sea nearby.",
+"Tambang besi": "Iron mine",
+"Tambang": "Mine",
+"Menggali bijih besi. Harus menempel pada bijih yang berwarna karat.": "Digs iron ore. Must touch the rust-coloured ore.",
+"Penyadap nira": "Palm tapper",
+"Penyadap": "Tapper",
+"Menyadap nira dari pohon kelapa dan lontar, lalu memeramnya menjadi tuak.": "Taps sap from coconut and lontar palms and ferments it into tuak.",
+"Warung tuak": "Tuak stall",
+"Warung": "Stall",
+"Menuang tuak untuk rakyat. Popularitas naik selama tuak tersedia.": "Pours tuak for the people. Popularity rises while there is tuak.",
+"Candi": "Temple",
+"Tempat sembahyang. Pendetanya memberkati rumah warga dan popularitas naik.": "A place of worship. Its priest blesses the houses and popularity rises.",
+"Pasar": "Market",
+"Jual dan beli barang dengan kepeng. Harga jual lebih baik pada hari pasaran Legi.": "Buy and sell goods for kepeng. Selling pays better on Legi market days.",
+"Gudang senjata": "Armoury",
+"Menyimpan tombak, busur, dan keris. Tanpanya para pande tidak bekerja.": "Stores spears, bows and keris. Without it the smiths do not work.",
+"Pande tombak": "Spear maker",
+"Membuat satu tombak dari 2 kayu.": "Makes one spear from 2 wood.",
+"Pembuat busur": "Bowyer",
+"Busur": "Bow",
+"Membuat satu busur dari 3 kayu.": "Makes one bow from 3 wood.",
+"Pande besi": "Blacksmith",
+"Menempa satu keris dari 2 besi, untuk Bhayangkara.": "Forges one keris from 2 iron, for the Bhayangkara.",
+"Taman": "Garden",
+"Hal yang menyenangkan: popularitas naik, tetapi rakyat bekerja lebih santai.": "A pleasant thing: popularity rises, but people work at a gentler pace.",
+"Kolam": "Pool",
+"Kolam bata seperti Kolam Segaran. Sangat menyenangkan rakyat.": "A brick pool like Kolam Segaran. Delights the people.",
+"Tambak garam": "Salt pan",
+"Garam": "Salt",
+"Menjemur air laut menjadi garam. Harus di pantai. Berhenti saat hujan, paling deras saat kemarau.": "Dries sea water into salt. Must be on the beach. Stops in the rain, works best in the dry season.",
+"Ladang kapas": "Cotton field",
+"Kapas": "Cotton",
+"Menanam dan memetik kapas untuk penenun.": "Plants and picks cotton for the weaver.",
+"Penenun": "Weaver",
+"Menenun 2 kapas menjadi kain. Rakyat yang berpakaian baik lebih puas.": "Weaves 2 cotton into cloth. Well-dressed people are happier.",
+"Kandang itik": "Duck pen",
+"Itik": "Ducks",
+"Menggembalakan itik dan mengumpulkan telur. Harus dekat air.": "Herds ducks and gathers eggs. Must be near water.",
+"Pondok pemburu": "Hunter's lodge",
+"Pemburu": "Hunter",
+"Berburu rusa dan banteng di hutan dan padang. Hewan yang diburu habis akan datang lagi perlahan.": "Hunts deer and banteng in the forest and fields. Game that is hunted out slowly returns.",
+"Sumur": "Well",
+"Air bersih untuk rumah di sekitarnya. Popularitas naik sedikit.": "Clean water for the houses around it. Popularity rises a little.",
+"Arca": "Statue",
+"Arca dewa di atas lapik. Hal yang menyenangkan.": "A statue of a god on a pedestal. A pleasant thing.",
+"Pendopo": "Pendopo",
+"Balai terbuka tempat paseban. Pajak terkumpul lebih banyak tanpa membuat rakyat marah.": "An open hall for audiences. More tax is collected without angering the people.",
+"Kurungan": "Cage",
+"Kurungan kayu bagi yang membangkang. Hal yang menakutkan.": "A wooden cage for the disobedient. A fearsome thing.",
+"Pembuat tameng": "Shield maker",
+"Tameng": "Shield",
+"Membuat satu tameng dari 3 kayu, untuk prajurit tameng.": "Makes one shield from 3 wood, for shield bearers.",
+"Kandang kuda": "Stable",
+"Kuda": "Horse",
+"Memelihara kuda untuk pasukan berkuda. Satu kuda baru setiap beberapa hari.": "Keeps horses for the cavalry. One new horse every few days.",
+"Pasung": "Stocks",
+"Hal yang menakutkan: popularitas turun, tetapi rakyat bekerja lebih giat.": "A fearsome thing: popularity falls, but people work harder.",
+"Panggung wayang": "Wayang stage",
+"Menghibur rakyat. Kepuasan naik 3 setiap hari.": "Entertains the people. Contentment rises by 3 every day.",
+"Barak": "Barracks",
+"Melatih warga yang menganggur menjadi prajurit.": "Trains idle villagers as soldiers.",
+"Tangga": "Stairs",
+"Jalan prajurit naik ke tembok dan menara. Pasang di sisi dalam.": "The soldiers' way up onto walls and towers. Build it on the inner side.",
+"Jembatan": "Bridge",
+"Dipasang di atas parit. Orang Anda bisa lewat, musuh tidak.": "Built over a moat. Your people can cross, enemies cannot.",
+"Penguasa Gelang-gelang yang merebut Kadiri. Pasukannya besar dan seimbang, berbekal pendobrak dan tangga.": "Lord of Gelang-gelang who seized Kadiri. His army is large and balanced, with rams and ladders.",
+"Raja": "King",
+"Adipati Tuban yang berangasan. Menyerang cepat dan sering, membawa pembakar untuk kampung Anda.": "The hot-headed duke of Tuban. Attacks fast and often, bringing fire-raisers to your village.",
+"Adipati": "Duke",
+"Mantan patih yang membentengi Lamajang. Rajin membangun menara, lalu datang dengan pelontar batu.": "A former patih who fortified Lamajang. Builds towers diligently, then comes with stone throwers.",
+"Penguasa istana timur dalam Perang Paregreg. Lambat bergerak, tetapi datang dengan menara kepung.": "Ruler of the eastern court in the Paregreg War. Slow to move, but comes with siege towers.",
+"Daerah di pesisir selatan ujung timur Jawa yang memberontak pada 1331. Pasukannya kecil tetapi cepat.": "A region on the south coast of easternmost Java that rebelled in 1331. Its army is small but fast.",
+"Penguasa": "Ruler",
+"Daerah di pesisir utara yang memberontak bersama Sadeng. Membangun menara dan datang dengan perisai.": "A region on the north coast that rebelled together with Sadeng. Builds towers and comes with shields.",
+"Raja terakhir Bedahulu di Bali. Pasukannya gigih bertahan dan datang dengan pendobrak.": "The last king of Bedahulu in Bali. His army defends stubbornly and comes with rams.",
+"Lembah Sungai": "River Valley",
+"Sungai berliku, hutan lebat, danau berawa, dan sawah di tepi air. Medan yang paling ramah.": "Winding rivers, thick forest, marshy lakes and paddies by the water. The friendliest land.",
+"Pesisir": "Coast",
+"Laut menutup satu sisi, jadi musuh hanya datang dari darat. Pantai kelapa, muara, dan rawa bakau.": "The sea closes one side, so enemies come only by land. Coconut beaches, estuaries and mangrove swamps.",
+"Lereng Gunung Api": "Volcano Slopes",
+"Gunung berapi menutup satu sudut. Hutan cemara, sawah terasering, batu, dan celah sempit.": "A volcano closes one corner. Pine forest, terraced paddies, rock and narrow passes.",
+"Sabana Kering": "Dry Savanna",
+"Padang rumput kering seperti di Nusa Tenggara. Tanah subur dan kayu langka. Medan paling sulit.": "Dry grassland as in Nusa Tenggara. Fertile land and wood are scarce. The hardest land.",
+"Muara Delta": "River Delta",
+"Sungai besar pecah menjadi beberapa alur menuju laut, seperti di Ujung Galuh. Tambak, bakau, dan banyak penyeberangan.": "A great river splits into channels toward the sea, as at Ujung Galuh. Fishponds, mangroves and many crossings.",
+"Kepulauan": "Islands",
+"Pulau-pulau dipisah selat dangkal yang bisa diseberangi. Seperti menyeberang ke Bali.": "Islands parted by shallow straits that can be waded. Like crossing to Bali.",
+"Prajurit tombak": "Spearman",
+"Kuat menahan musuh dari dekat. Butuh satu tombak.": "Strong at holding enemies up close. Needs one spear.",
+"Pemanah": "Archer",
+"Menyerang dari jauh, tetapi rapuh. Butuh satu busur.": "Attacks from afar, but fragile. Needs one bow.",
+"Pengawal raja yang terpilih. Butuh satu keris.": "The king's chosen guards. Needs one keris.",
+"Pendobrak": "Ram",
+"Balok beratap untuk menjebol tembok dan gapura lawan. Tidak bisa bertarung.": "A roofed beam for breaking enemy walls and gates. Cannot fight.",
+"Prajurit tameng": "Shield bearer",
+"Lambat, tetapi tamengnya menahan panah. Butuh satu tameng.": "Slow, but the shield stops arrows. Needs one shield.",
+"Pasukan berkuda": "Cavalry",
+"Cepat dan kuat menerjang. Butuh satu kuda dan satu tombak.": "Fast and strong in a charge. Needs one horse and one spear.",
+"Pelontar batu beroda untuk menghancurkan bangunan lawan dari jauh. Tidak bisa bertarung.": "A wheeled stone thrower for wrecking enemy buildings from afar. Cannot fight.",
+"Pemimpin Wilwatikta. Kuat bertarung dan pulih di dekat keraton. Kalau gugur, permainan berakhir.": "The leader of Wilwatikta. Fights well and heals near the keraton. If the leader falls, the game is over.",
+"pasukan Tartar": "Tartar army",
+"pasukan Ra Kuti": "Ra Kuti's army",
+"pasukan Girindrawardhana": "Girindrawardhana's army",
+"Hutan Tarik, tepi Brantas": "Tarik forest, on the Brantas",
+"Singhasari runtuh. Dengan restu Jayakatwang, Raden Wijaya membuka hutan Tarik di tepi Brantas. Buah maja yang dimakan para pembuka hutan terasa pahit: dari situ lahir nama Majapahit.": "Singhasari has fallen. With Jayakatwang's blessing, Raden Wijaya clears the Tarik forest on the Brantas. The maja fruit the clearers eat is bitter: so the name Majapahit is born.",
+"Desa Majapahit tumbuh. Orang-orang Madura dan pelarian Singhasari berdatangan ke Tarik.": "The village of Majapahit grows. Madurese and Singhasari refugees come to Tarik.",
+"Tahun 1292. Kertanagara, raja terakhir Singhasari, gugur diserbu Jayakatwang dari Gelang-gelang. Menantunya, Raden Wijaya, selamat dan menyeberang ke Madura.": "The year 1292. Kertanagara, the last king of Singhasari, falls to Jayakatwang of Gelang-gelang. His son-in-law, Raden Wijaya, escapes and crosses to Madura.",
+"Arya Wiraraja menasihatiku: mohon ampun kepada Jayakatwang, lalu minta tanah di hutan Tarik. Di sana kita bangun kekuatan diam-diam.": "Arya Wiraraja advised me: beg Jayakatwang's pardon, then ask for land in the Tarik forest. There we build our strength in secret.",
+"Paduka, buah di hutan ini pahit sekali. Buah maja yang pahit.": "My lord, the fruit in this forest is so bitter. Bitter maja fruit.",
+"Maka desa ini kita namai Majapahit. Tebang hutan, buka sawah, dirikan lumbung. Kelak namanya akan terdengar sampai ke seberang lautan.": "Then we name this village Majapahit. Clear the forest, open the paddies, raise a granary. One day its name will be heard across the seas.",
+"Bangun desa yang makmur. Belum ada musuh yang datang; waktunya membangun.": "Build a prosperous village. No enemy has come yet; it is time to build.",
+"Arya Wiraraja mengirim orang-orang Madura untuk membantu membuka hutan Tarik.": "Arya Wiraraja sends people from Madura to help clear the Tarik forest.",
+"Paduka, panen pertama berhasil! Sebagian kami persembahkan untuk kas keraton.": "My lord, the first harvest is in! We offer part of it to the keraton's treasury.",
+"Pembuka hutan": "Forest clearer",
+"Runtuhnya Daha": "The Fall of Daha",
+"Pasukan Yuan mendarat untuk menghukum Kertanagara, yang sudah wafat. Raden Wijaya bersekutu dengan mereka untuk menumbangkan Jayakatwang di Daha.": "Yuan troops land to punish Kertanagara, who is already dead. Raden Wijaya allies with them to topple Jayakatwang in Daha.",
+"Daha jatuh dan Jayakatwang ditawan. Tetapi sekutu dari seberang lautan belum pulang.": "Daha falls and Jayakatwang is captured. But the allies from across the sea have not gone home.",
+"Awal 1293. Kapal-kapal Kubilai Khan tiba di pantai utara Jawa, datang menuntut Kertanagara yang dulu menghina utusannya.": "Early 1293. Kublai Khan's ships reach the north coast of Java, come to punish Kertanagara, who once insulted his envoy.",
+"Kertanagara sudah tiada. Yang kalian cari kini duduk di Daha. Bantu kami, dan kami tunjukkan jalannya.": "Kertanagara is gone. The one you seek now sits in Daha. Help us, and we will show you the way.",
+"Kami datang untuk menghukum raja Jawa. Siapa pun dia, pasukan Yuan akan menundukkannya.": "We have come to punish the king of Java. Whoever he is, the Yuan army will subdue him.",
+"Wijaya yang dulu bersujud kepadaku kini membawa orang asing. Daha tidak akan jatuh!": "Wijaya, who once bowed before me, now brings foreigners. Daha will not fall!",
+"Rebut keraton Daha. Kalahkan Jayakatwang yang berjaga di depan keratonnya.": "Take the keraton of Daha. Defeat Jayakatwang, who stands guard before it.",
+"Kaisar Kubilai mengutus kami menghukum raja Jawa. Tunjukkan jalan ke Daha, kami bantu dengan pasukan.": "Emperor Kublai sent us to punish the king of Java. Show us the way to Daha, and our troops will help you.",
+"Jayakatwang sudah mencium rencana kita. Tahan serangannya di balik tembok!": "Jayakatwang has smelled our plan. Hold his attack behind the walls!",
+"Mengusir Tartar": "Driving Out the Tartars",
+"Ujung Galuh, muara Kali Mas": "Ujung Galuh, the mouth of the Kali Mas",
+"Setelah Daha jatuh, Raden Wijaya berbalik melawan pasukan Yuan. Pasukan Tartar terdesak ke pantai dan akhirnya berlayar pulang.": "After Daha falls, Raden Wijaya turns on the Yuan army. The Tartars are pushed back to the coast and finally sail home.",
+"Pasukan Yuan naik ke kapal dan berlayar pulang. Pada bulan Kartika 1215 Saka, Raden Wijaya dinobatkan sebagai Kertarajasa Jayawardhana.": "The Yuan troops board their ships and sail home. In the month of Kartika, 1215 Saka, Raden Wijaya is crowned Kertarajasa Jayawardhana.",
+"Pasukan Yuan menunggu upeti yang dijanjikan. Raden Wijaya meminta izin pulang ke Majapahit untuk menyiapkannya, dikawal dua ratus prajurit Tartar.": "The Yuan army waits for the promised tribute. Raden Wijaya asks leave to return to Majapahit to prepare it, escorted by two hundred Tartar soldiers.",
+"Upeti untuk mereka adalah ujung tombak kita. Sergap pengawal itu, lalu hadang pasukan mereka di jalan menuju pantai.": "Their tribute is the tip of our spears. Ambush that escort, then block their army on the road to the coast.",
+"Pengkhianat! Pasukan Yuan tidak pernah kalah di daratan.": "Traitor! The Yuan army has never lost on land.",
+"Tahan empat gelombang pasukan Tartar sampai mereka lari ke kapal di Ujung Galuh.": "Hold off four waves of Tartar troops until they flee to their ships at Ujung Galuh.",
+"Pasukan Tartar terkejut. Rampasan dari perkemahan mereka kita bagikan.": "The Tartar troops are caught by surprise. We share out the spoils from their camp.",
+"Angin muson segera berbalik. Tartar tergesa ingin pulang dan menyerang lebih cepat.": "The monsoon is about to turn. The Tartars are eager to go home and attack sooner.",
+"Tuban Membara": "Tuban Ablaze",
+"Ranggalawe, adipati Tuban dan sahabat lama sang raja, kecewa karena jabatan patih diberikan kepada Nambi. Ia mengangkat senjata.": "Ranggalawe, duke of Tuban and the king's old friend, is bitter that the post of patih went to Nambi. He takes up arms.",
+"Ranggalawe gugur di tepi Sungai Tambak Beras. Pemberontakan pertama Majapahit berakhir dengan duka.": "Ranggalawe falls on the banks of the Tambak Beras. Majapahit's first rebellion ends in grief.",
+"Tahun 1295. Jabatan rakryan patih jatuh kepada Nambi. Di Tuban, Ranggalawe yang berjasa besar di Tarik merasa dilangkahi.": "The year 1295. The post of rakryan patih goes to Nambi. In Tuban, Ranggalawe, who served so well at Tarik, feels passed over.",
+"Nambi tak pernah memanggul senjata di Tarik! Kalau Paduka tak mau mendengar, biar tombak Tuban yang bicara.": "Nambi never carried a weapon at Tarik! If my lord will not listen, let the spears of Tuban speak.",
+"Ranggalawe, saudaraku. Aku tak ingin melawanmu, tetapi kerajaan tak boleh terbelah.": "Ranggalawe, my brother. I do not wish to fight you, but the kingdom must not be split.",
+"Tundukkan Tuban. Ranggalawe menyerang cepat dan membakar kampung; jaga warga Anda.": "Subdue Tuban. Ranggalawe attacks fast and burns villages; protect your people.",
+"Ranggalawe kecewa tidak diangkat menjadi patih. Pasukannya membakar desa di perbatasan.": "Ranggalawe is bitter at not being made patih. His troops burn villages on the border.",
+"Pasukan dari kota raja telah tiba. Api di Tuban harus dipadamkan sebelum menjalar.": "Troops from the capital have arrived. The fire in Tuban must be put out before it spreads.",
+"Kertarajasa telah wafat. Di masa putranya, Jayanegara, fitnah merebak dan patih Nambi bertahan di Lamajang.": "Kertarajasa has died. Under his son Jayanegara, slander spreads and the patih Nambi holds out in Lamajang.",
+"Lamajang jatuh. Belakangan orang tahu tuduhan itu fitnah Mahapati, tetapi Nambi sudah gugur.": "Lamajang falls. Later it is known the charge was Mahapati's slander, but Nambi is already dead.",
+"Tahun 1316. Kertarajasa telah wafat, putranya Jayanegara bertakhta. Bisik-bisik Mahapati menuduh Nambi hendak memberontak.": "The year 1316. Kertarajasa has died and his son Jayanegara reigns. Mahapati whispers that Nambi plans to rebel.",
+"Aku hanya pulang menjenguk ayahku yang wafat di Lamajang. Tapi bila Majapahit datang membawa pasukan, Lamajang akan bertahan.": "I only came home to mourn my father, who died in Lamajang. But if Majapahit comes with an army, Lamajang will hold.",
+"Benteng Lamajang harus runtuh sebelum yang lain ikut membangkang.": "The fortress of Lamajang must fall before others follow its defiance.",
+"Nambi rajin membangun menara dan membawa pelontar batu. Rebut keratonnya.": "Nambi builds towers diligently and brings stone throwers. Take his keraton.",
+"Mahapati berbisik di telinga raja. Fitnah menyebar dan warga gelisah.": "Mahapati whispers in the king's ear. Slander spreads and the people are uneasy.",
+"Nambi membawa pelontar batu. Tukang bata dari kota raja datang membantu memperbaiki tembok.": "Nambi brings stone throwers. Bricklayers from the capital come to help mend the walls.",
+"Ra Kuti merebut ibu kota. Gajah Mada, bekel pasukan Bhayangkara, membawa Jayanegara mengungsi ke desa Badander.": "Ra Kuti seizes the capital. Gajah Mada, captain of the Bhayangkara guard, takes Jayanegara to safety in the village of Badander.",
+"Gajah Mada menyelinap kembali ke ibu kota, menghimpun para pembesar, dan Ra Kuti ditumpas. Namanya mulai dikenal.": "Gajah Mada slips back into the capital, rallies the nobles, and Ra Kuti is crushed. His name begins to be known.",
+"Tahun 1319. Ra Kuti, salah satu dharmaputra, menyerbu keraton. Jayanegara lolos lewat pintu belakang.": "The year 1319. Ra Kuti, one of the dharmaputra, storms the keraton. Jayanegara escapes by the back gate.",
+"Hamba Gajah Mada, bekel Bhayangkara. Lima belas prajurit kami akan mengawal Paduka ke Badander.": "I am Gajah Mada, captain of the Bhayangkara. Fifteen of our soldiers will escort my lord to Badander.",
+"Bila mereka menemukan kita, tamatlah Majapahit.": "If they find us, Majapahit is finished.",
+"Cari raja itu sampai ke lubang tikus!": "Hunt the king down to the last rat hole!",
+"Bertahan dari tiga gelombang pasukan Kuti. Raja tidak boleh gugur.": "Hold off three waves of Kuti's troops. The king must not fall.",
+"Hamba Gajah Mada. Selama Paduka di Badander, para Bhayangkara menjaga setiap pintu.": "I am Gajah Mada. While my lord is in Badander, the Bhayangkara guard every door.",
+"Kabar dari ibu kota: Ra Kuti mulai dibenci rakyat. Para bekel diam-diam mengirim perbekalan.": "News from the capital: the people have turned against Ra Kuti. The captains quietly send supplies.",
+"Sadeng dan Keta": "Sadeng and Keta",
+"Sadeng, pesisir selatan": "Sadeng, the south coast",
+"Sadeng dan Keta memberontak. Ratu Tribhuwana Tunggadewi sendiri memimpin pasukan ke medan perang.": "Sadeng and Keta rebel. Queen Tribhuwana Tunggadewi herself leads the army to battle.",
+"Sadeng dan Keta takluk. Kewibawaan Majapahit kembali tegak di ujung timur Jawa.": "Sadeng and Keta submit. Majapahit's authority stands firm again in easternmost Java.",
+"Tahun 1331. Jayanegara telah wafat. Takhta dipegang putri Kertarajasa, Tribhuwana Tunggadewi, dengan Gajah Mada sebagai patih.": "The year 1331. Jayanegara has died. The throne passes to Kertarajasa's daughter, Tribhuwana Tunggadewi, with Gajah Mada as patih.",
+"Sadeng di selatan dan Keta di utara menolak tunduk. Siapkan pasukan; aku sendiri yang memimpin.": "Sadeng in the south and Keta in the north refuse to submit. Prepare the army; I will lead it myself.",
+"Hamba akan berada di sisi Paduka, di depan barisan.": "I will be at my queen's side, at the front of the line.",
+"Tundukkan kedua kerajaan. Bila sang Ratu gugur, semuanya sia-sia.": "Subdue both kingdoms. If the queen falls, all is lost.",
+"Ra Kembar mendahului perintah dan menyerbu sendirian. Sadeng dan Keta murka.": "Ra Kembar runs ahead of orders and attacks alone. Sadeng and Keta are enraged.",
+"Aku sendiri yang akan memimpin pasukan ke Sadeng!": "I will lead the army to Sadeng myself!",
+"Sumpah Palapa": "The Palapa Oath",
+"Di hadapan ratu dan para pembesar, Gajah Mada bersumpah tidak akan menikmati palapa sebelum Nusantara bersatu.": "Before the queen and the nobles, Gajah Mada swears he will not enjoy palapa until Nusantara is united.",
+"Kas penuh, pasukan siap. Kapal-kapal Majapahit mulai berlayar ke seberang.": "The treasury is full and the army ready. Majapahit's ships begin to sail across the seas.",
+"Tahun 1336. Di paseban Majapahit, Gajah Mada diangkat menjadi mahapatih amangkubhumi.": "The year 1336. In Majapahit's audience hall, Gajah Mada is raised to mahapatih amangkubhumi.",
+"Lamun huwus kalah Nusantara, isun amukti palapa. Sebelum Gurun, Seran, Tanjungpura, Haru, Pahang, Dompo, Bali, Sunda, Palembang, dan Tumasik tunduk, hamba tak akan beristirahat.": "Lamun huwus kalah Nusantara, isun amukti palapa. Until Gurun, Seran, Tanjungpura, Haru, Pahang, Dompo, Bali, Sunda, Palembang and Tumasik submit, I will not rest.",
+"Banyak yang menertawakan sumpah itu, Paduka.": "Many laugh at that oath, my queen.",
+"Biar mereka tertawa. Sumpah besar butuh kerajaan yang kuat. Isi kas, latih prajurit, ramaikan kota.": "Let them laugh. A great oath needs a strong kingdom. Fill the treasury, train soldiers, fill the city with life.",
+"Siapkan Majapahit untuk sumpah itu. Belum ada musuh yang menyerang.": "Make Majapahit ready for the oath. No enemy is attacking yet.",
+"Hamba bersumpah tidak akan menikmati palapa sebelum Nusantara bersatu!": "I swear I will not enjoy palapa until Nusantara is united!",
+"Para adipati dari pesisir mengirim upeti, tanda setia kepada Wilwatikta.": "The dukes of the coast send tribute, a sign of loyalty to Wilwatikta.",
+"Seorang pembesar": "A noble",
+"Kerajaan Bedahulu di Bali menolak tunduk. Gajah Mada dan Adityawarman menyeberangi selat.": "The kingdom of Bedahulu in Bali refuses to submit. Gajah Mada and Adityawarman cross the strait.",
+"Bedahulu jatuh. Bali menjadi bagian Majapahit, dan kelak menjadi tempat berlindung terakhirnya.": "Bedahulu falls. Bali becomes part of Majapahit, and later its last refuge.",
+"Tahun 1343. Bali di bawah raja Bedahulu, dengan patih Kebo Iwa yang perkasa, menolak kekuasaan Majapahit.": "The year 1343. Bali, under the king of Bedahulu and his mighty patih Kebo Iwa, rejects Majapahit's rule.",
+"Kita mendarat dari beberapa arah sekaligus. Bedahulu tak akan sempat mengumpulkan pasukannya.": "We land from several sides at once. Bedahulu will have no time to gather its army.",
+"Pulau Dewata tidak pernah tunduk kepada raja dari seberang!": "The Island of the Gods has never bowed to a king from across the sea!",
+"Medan ini kepulauan: perhatikan pantai dan tempat dangkal. Rebut keraton Bedahulu.": "This is island land: watch the beaches and the shallows. Take the keraton of Bedahulu.",
+"Adityawarman mendarat dari barat. Kita jepit Bedahulu dari dua arah.": "Adityawarman lands from the west. We squeeze Bedahulu from two sides.",
+"Kebo Iwa, patih Bedahulu yang perkasa, memimpin serangan sendiri.": "Kebo Iwa, Bedahulu's mighty patih, leads the attack himself.",
+"Puncak Wilwatikta": "Wilwatikta at Its Height",
+"Ibu kota Majapahit": "The capital of Majapahit",
+"Masa Hayam Wuruk dan Gajah Mada: Majapahit di puncak kejayaannya. Mpu Prapanca menulis Nagarakretagama tentang ibu kota yang megah.": "The age of Hayam Wuruk and Gajah Mada: Majapahit at its height. Mpu Prapanca writes the Nagarakretagama about the splendid capital.",
+"Nagarakretagama selesai ditulis. Majapahit berdiri di puncaknya, tetapi puncak selalu diikuti turunan.": "The Nagarakretagama is finished. Majapahit stands at its peak, but every peak is followed by a descent.",
+"Tahun 1365. Mpu Prapanca menulis tentang kota yang dikelilingi tembok bata merah, candi-candi, dan pasar yang ramai.": "The year 1365. Mpu Prapanca writes of a city ringed by red brick walls, temples and busy markets.",
+"Kerajaan yang besar bukan hanya tembok yang tinggi. Rakyat harus kenyang, pura harus megah.": "A great kingdom is more than high walls. The people must be fed, the temples splendid.",
+"Hamba akan mencatat semuanya, Paduka, agar anak cucu tahu.": "I will record everything, my lord, so that our descendants will know.",
+"Jadikan ibu kota makmur dan saleh, dan tahan dua gelombang perompak yang tergiur kekayaannya.": "Make the capital prosperous and devout, and hold off two waves of pirates tempted by its riches.",
+"Hamba menulis Nagarakretagama. Pedagang dan pujangga berdatangan ke ibu kota.": "I am writing the Nagarakretagama. Merchants and poets flock to the capital.",
+"Peristiwa Bubat menodai kejayaan. Sunda menyimpan luka, dan rakyat ikut berduka.": "The Bubat affair stains the glory. Sunda bears the wound, and the people grieve too.",
+"Perang Paregreg": "The Paregreg War",
+"Kedaton Wetan": "The Eastern Court",
+"Sepeninggal Hayam Wuruk, kerajaan terbelah: Wikramawardhana di kedaton barat, Bhre Wirabhumi di kedaton timur.": "After Hayam Wuruk's death the kingdom splits: Wikramawardhana in the western court, Bhre Wirabhumi in the eastern court.",
+"Wirabhumi kalah pada 1406, tetapi luka perang saudara tak pernah sembuh. Daerah-daerah pesisir mulai berjalan sendiri.": "Wirabhumi is defeated in 1406, but the wound of civil war never heals. The coastal regions begin to go their own way.",
+"Tahun 1404. Hayam Wuruk telah lama wafat. Menantunya, Wikramawardhana, bertakhta di barat; putranya, Bhre Wirabhumi, berkuasa di timur.": "The year 1404. Hayam Wuruk is long dead. His son-in-law Wikramawardhana reigns in the west; his son Bhre Wirabhumi rules the east.",
+"Aku darah Hayam Wuruk. Kedaton timur tidak akan tunduk kepada barat.": "I am of Hayam Wuruk's blood. The eastern court will not bow to the west.",
+"Dua matahari tak bisa bersinar di satu langit. Perang ini harus diakhiri.": "Two suns cannot shine in one sky. This war must end.",
+"Perang saudara ini disebut Paregreg, perang yang berjalan perlahan. Wirabhumi lambat bergerak, tetapi datang dengan menara kepung.": "This civil war is called Paregreg, the war that drags on. Wirabhumi is slow to move, but comes with siege towers.",
+"Bhre Wirabhumi menolak tunduk. Perang saudara pecah di ujung timur Jawa.": "Bhre Wirabhumi refuses to submit. Civil war breaks out in the far east of Java.",
+"Armada Cheng Ho berlabuh di pantai utara. Para pedagang membawa kepeng untuk keraton.": "Cheng Ho's fleet anchors on the north coast. Merchants bring kepeng for the keraton.",
+"Tahun 1478. Ibu kota diserang Girindrawardhana. Kejayaan Majapahit berakhir; yang bisa dilakukan hanyalah bertahan selama mungkin.": "The year 1478. Girindrawardhana attacks the capital. Majapahit's glory is ending; all that can be done is hold on as long as possible.",
+"Sirna ilang kertaning bumi: hilang lenyap kemakmuran dunia. Sengkalan itu menandai tahun 1400 Saka. Banyak keluarga bangsawan dan pendeta menyingkir ke Bali, membawa tradisi Majapahit. Nama Majapahit masih bertahan sampai Demak menguasai sisa-sisanya sekitar tahun 1527. Sumpah dan namanya hidup sampai hari ini: Wilwatikta.": "Sirna ilang kertaning bumi: vanished and gone, the prosperity of the world. That chronogram marks the year 1400 Saka. Many noble families and priests withdrew to Bali, carrying Majapahit's traditions with them. The name Majapahit endured until Demak took its remains around 1527. Its oath and its name live on today: Wilwatikta.",
+"Tahun 1400 Saka, 1478 Masehi. Kerajaan sudah lama retak oleh perebutan takhta.": "The year 1400 Saka, 1478 CE. The kingdom has long been cracked by struggles for the throne.",
+"Keraton Kertabhumi akan menjadi milikku. Serbu!": "Kertabhumi's keraton will be mine. Attack!",
+"Tahan gerbang selama mungkin. Selama tembok berdiri, keluarga keraton masih bisa menyelamatkan diri.": "Hold the gate as long as you can. While the walls stand, the royal family can still escape.",
+"Bertahanlah delapan belas hari. Serangan datang setiap empat hari, makin lama makin kuat. Raja tidak boleh gugur.": "Hold out for eighteen days. Attacks come every four days, stronger each time. The king must not fall.",
+"Girindrawardhana datang dari segala penjuru. Wilwatikta tinggal kenangan!": "Girindrawardhana comes from every side. Wilwatikta will be only a memory!",
+"Tinggal sedikit lagi. Bhayangkara terakhir datang membela keraton.": "Just a little longer. The last Bhayangkara come to defend the keraton.",
+"Sembah bakti, Gusti. Hamba penasihat keraton. Izinkan hamba menunjukkan cara membangun dan mempertahankan kastel.": "My respects, my lord. I am the keraton's advisor. Allow me to show you how to build and defend a castle.",
+"Tengoklah wilayah Gusti. Seret tanah kosong atau tekan W, A, S, D untuk bergeser. Seret dengan klik kanan untuk memutar, dan putar roda tetikus untuk mendekat.": "Look over your lands, my lord. Drag empty ground or press W, A, S, D to move. Drag with the right button to turn, and roll the mouse wheel to come closer.",
+"Segala bangunan butuh kayu. Bukalah tab Industri.": "Every building needs wood. Open the Industry tab.",
+"Pilih Penebang kayu, lalu letakkan di dekat pepohonan.": "Choose the Woodcutter, then place it near the trees.",
+"Rakyat perlu makan. Di tab Pangan, dirikan pondok tani di dekat tanah subur.": "The people must eat. In the Food tab, raise a farm hut near fertile land.",
+"Rumah menampung warga baru. Bangunlah satu di tab Kota.": "Houses take in new villagers. Build one in the Town tab.",
+"Lumbung menyimpan hasil panen. Letakkan di dekat sawah agar pekerja tak berjalan jauh. Ada di tab Industri.": "The granary stores the harvest. Place it near the paddies so workers need not walk far. It is in the Industry tab.",
+"Kini pertahanan. Di tab Benteng, pilih Tembok lalu seret satu garis panjang di depan keraton.": "Now the defences. In the Fort tab, choose Wall and drag one long line in front of the keraton.",
+"Tembok tanpa pintu mengurung rakyat sendiri. Pasang gapura pada tembok itu.": "A wall without a door locks in your own people. Put a gate in that wall.",
+"Tembok hanya menahan. Menara panah yang melawan. Pasang satu menara.": "Walls only hold. Archer towers fight back. Build one tower.",
+"Prajurit ditempa di barak. Buka tab Militer dan dirikan barak.": "Soldiers are forged in the barracks. Open the Military tab and raise a barracks.",
+"Latihlah dua prajurit tombak dari warga yang menganggur.": "Train two spearmen from the idle villagers.",
+"Gusti, penyerbu terlihat di cakrawala! Tekan Hadapi sekarang bila sudah siap.": "My lord, raiders on the horizon! Press Face them now when you are ready.",
+"Pilih prajurit dengan klik, lalu klik musuh untuk menyerang. Pertahankan keraton!": "Click to choose soldiers, then click an enemy to attack. Defend the keraton!",
+"Luar biasa, Gusti! Kastel berdiri dan musuh mundur. Kini Gusti siap menulis kisah Wilwatikta.": "Splendid, my lord! The castle stands and the enemy retreats. You are ready to write the story of Wilwatikta.",
+"Prajurit butuh senjata, Gusti. Dirikan gudang senjata dan pande tombak.": "Soldiers need weapons, my lord. Raise an armoury and a spear maker.",
+"Pekerja terhalang tembok. Pasanglah gapura supaya mereka bisa lewat.": "Workers are blocked by the wall. Put up a gate so they can pass.",
+"Gusti, pangan hampir habis! Tambah pondok tani, kebun buah, atau nelayan.": "My lord, food is nearly gone! Add farm huts, orchards or fishermen.",
+"Rakyat bosan makan nasi saja. Kebun buah atau nelayan akan menyenangkan mereka.": "The people are tired of eating only rice. An orchard or fishermen will please them.",
+"Warga mulai pergi, Gusti. Turunkan pajak atau tambah ransum.": "Villagers are starting to leave, my lord. Lower taxes or raise rations.",
+"Hidupi kampung dahulu. Bangun pondok tani, lalu rumah warga.": "Feed the village first. Build a farm hut, then houses.",
+"Ada tempat kerja yang kosong. Bangun rumah supaya warga bertambah.": "There are empty workplaces. Build houses so more villagers come.",
+"Musuh sebentar lagi tiba dan benteng kita masih terbuka!": "The enemy will soon arrive and our castle is still open!",
+"Bangunlah lumbung di dekat tempat kerja supaya setoran lebih cepat.": "Build a granary near the workplaces so deliveries are faster.",
+"Tembok hanya menahan musuh. Pasang menara panah untuk melawan.": "Walls only hold the enemy. Build archer towers to fight back.",
+"Gelombang berikutnya membawa pasukan khusus. Perhatikan jalur mereka.": "The next wave brings special troops. Watch their path.",
+"Pasukan kita sudah cukup, Gusti. Pilih prajurit lalu klik bangunan lawan untuk menyerbu.": "Our army is large enough, my lord. Choose soldiers, then click an enemy building to storm it.",
+"Pasang tangga di sisi dalam tembok supaya prajurit bisa naik.": "Put stairs on the inner side of the wall so soldiers can climb up.",
+"Dirikan barak. Pasukan bisa menjaga sawah dari pembakar.": "Raise a barracks. Troops can guard the paddies from fire-raisers.",
+"Latihlah warga yang menganggur menjadi prajurit.": "Train idle villagers as soldiers.",
+"Kampung makin ramai. Panggung wayang akan menjaga rakyat tetap puas.": "The village is growing busy. A wayang stage will keep the people content.",
+"Musuh datang! Semua ke pos masing-masing!": "The enemy is coming! Everyone to your posts!",
+"Gusti, telik sandi melapor: kerajaan lawan menghimpun pasukan.": "My lord, the spies report: a rival kingdom is gathering an army.",
+"Pasukan lawan bergerak menyerang kita!": "Enemy troops are marching on us!",
+"Musuh dipukul mundur! Jaya Wilwatikta!": "The enemy is driven back! Glory to Wilwatikta!",
+"Keraton lawan telah jatuh, Gusti! Mereka takluk.": "The rival keraton has fallen, my lord! They submit.",
+"Musuh naik ke tembok!": "The enemy is on the wall!",
+"Seorang warga pergi karena tidak puas.": "A villager left, unhappy.",
+"Lumbung kita dijarah!": "Our granary has been looted!",
+"Kas kosong, Gusti. Prajurit pulang karena tidak diupah.": "The treasury is empty, my lord. Soldiers go home unpaid.",
+"Musim hujan tiba. Sawah lebih subur.": "The rainy season has come. The paddies are richer.",
+"Kemarau tiba. Panen padi akan berkurang.": "The dry season has come. The rice harvest will shrink.",
+"Kemenangan! Nama Wilwatikta harum sampai ke seberang lautan.": "Victory! The name of Wilwatikta is honoured across the seas.",
+"Keraton jatuh. Wilwatikta berduka.": "The keraton has fallen. Wilwatikta mourns.",
+"Perahu dagang": "Trade boat",
+"Jong perang": "War jong",
+"Perahu musuh": "Enemy boat",
+"Kecil": "Small",
+"Sedang": "Medium",
+"Besar": "Large",
+"Luas": "Wide",
+"Raya": "Vast",
+"Agung": "Grand",
+"Rusa": "Deer",
+"Kera": "Monkey",
+"Tidak bisa membangun di air": "Cannot build on water",
+"Tidak bisa membangun di sungai": "Cannot build on a river",
+"Tertutup batu": "Covered by rock",
+"Sawah tidak boleh dibangun": "Paddies cannot be built on",
+"Tidak bisa membangun di laut": "Cannot build on the sea",
+"Tanah rawa terlalu lembek": "Marsh ground is too soft",
+"Lereng gunung terlalu curam": "The mountain slope is too steep",
+"Bijih besi. Dirikan tambang di sebelahnya": "Iron ore. Build a mine beside it",
+"Bahan tidak cukup": "Not enough materials",
+"Di luar peta": "Off the map",
+"Ada musuh di sini": "There are enemies here",
+"Milik kerajaan lain": "Belongs to another kingdom",
+"Sudah ada bangunan": "Something is already built here",
+"pembawa tameng": "shield bearers",
+"pembawa tangga": "ladder carriers",
+"pelontar batu": "stone throwers",
+"menara kepung": "siege towers",
+"raja lawan": "enemy king",
+"memanen padi": "harvesting rice",
+"memetik buah": "picking fruit",
+"menjala ikan": "netting fish",
+"menyadap nira": "tapping palm sap",
+"melayani warung tuak": "serving at the tuak stall",
+"memberkati rumah warga": "blessing the houses",
+"bersembahyang di candi": "praying at the temple",
+"berbelanja di pasar": "shopping at the market",
+"minum tuak di warung": "drinking tuak at the stall",
+"bersantai di taman": "resting in the garden",
+"menebang pohon": "felling trees",
+"menggembala itik": "herding ducks",
+"menjemur garam": "drying salt",
+"menenun kain": "weaving cloth",
+"merawat kuda": "tending horses",
+"menggali tanah liat": "digging clay",
+"membakar bata": "firing bricks",
+"memainkan wayang": "playing wayang",
+"berjaga di menara": "guarding a tower",
+"gotong royong": "working together",
+"menonton wayang": "watching wayang",
+"menumbuk padi": "pounding rice",
+"menyapu halaman": "sweeping the yard",
+"beristirahat di rumah": "resting at home",
+"mengantar hasil": "delivering goods",
+"berangkat bekerja": "going to work",
+"menuju barak": "going to the barracks",
+"Dirikan pasar dulu": "Build a market first",
+"Kepeng tidak cukup": "Not enough kepeng",
+"Barangnya kurang": "Not enough goods",
+"Harus menempel pada tembok atau menara": "Must touch a wall or a tower",
+"Hanya bisa dipasang di atas parit": "Can only be placed over a moat",
+"Harus di dekat sawah yang belum digarap": "Must be near unworked paddies",
+"Terlalu jauh dari pepohonan": "Too far from the trees",
+"Harus menempel pada bijih besi": "Must touch iron ore",
+"Tidak ada pohon aren, kelapa, atau lontar di dekatnya": "No sugar, coconut or lontar palms nearby",
+"Terlalu jauh dari air": "Too far from water",
+"Dermaga harus menempel pada laut atau sungai besar": "A harbour must touch the sea or a big river",
+"Kebun butuh tanah subur berumput hijau": "An orchard needs fertile green grass",
+"Tambak garam harus di pantai, dekat laut": "A salt pan must be on the beach, near the sea",
+"Itik butuh air, rawa, atau sawah di dekatnya": "Ducks need water, marsh or paddies nearby",
+"Pemburu butuh hutan di dekatnya": "A hunter needs forest nearby",
+"Terlalu jauh dari tepi sungai": "Too far from the riverbank",
+"Pangan tidak cukup": "Not enough food",
+"Bebas pajak": "No taxes",
+"Tuak di warung": "Tuak at the stall",
+"Berkah candi": "Temple blessing",
+"Taman, kolam, dan arca": "Gardens, pools and statues",
+"Pasung dan kurungan": "Stocks and cages",
+"Kain tenun": "Woven cloth",
+"Garam di dapur": "Salt in the kitchen",
+"Air sumur": "Well water",
+"Paseban di pendopo": "Audiences at the pendopo",
+"Hiburan wayang": "Wayang entertainment",
+"Kampung makin ramai": "The village is getting busy",
+"Kekurangan rumah": "Too few houses",
+"Menampung 6 warga": "Houses 6 villagers",
+"Tempat setor hasil kerja": "Where work is delivered",
+"Hari pasaran Legi: harga jual lebih baik. Klik untuk berdagang.": "Legi market day: selling pays better. Click to trade.",
+"Belum terasa. Rakyat terlalu banyak.": "Not felt yet. Too many people.",
+"Kosong, tidak bisa menembak. Perlu satu warga.": "Empty, cannot shoot. Needs one villager.",
+"Dijaga dan siap menembak": "Manned and ready to shoot",
+"Penjaga terhalang. Beri jalan lewat gapura.": "The guard is blocked. Make a way through a gate.",
+"Penjaga menuju menara": "The guard is on the way to the tower",
+"Menunggu pekerja. Tambah warga lewat rumah.": "Waiting for a worker. More villagers come with houses.",
+"Pekerjanya mengungsi": "Its worker has fled",
+"Pekerja terhalang. Pasang gapura di tembok.": "The worker is blocked. Put a gate in the wall.",
+"Dalang sedang tampil": "The dalang is performing",
+"Belum ada gudang senjata": "No armoury yet",
+"Hujan: garam tidak bisa dijemur": "Rain: salt cannot be dried",
+"Tidak ada buruan di sekitar. Hewan akan datang lagi.": "No game nearby. Animals will come back.",
+"Pendeta memberkati rumah warga": "The priest blesses the houses",
+"Pendeta bersembahyang": "The priest is praying",
+"tanah liat": "clay",
+"bijih besi": "iron ore",
+"Sedang memanen": "Harvesting",
+"Sedang menebang": "Felling",
+"Menambang besi": "Mining iron",
+"Menggali tanah liat": "Digging clay",
+"Memeram tuak": "Brewing tuak",
+"Membakar bata": "Firing bricks",
+"Menyadap nira": "Tapping sap",
+"Sedang menempa": "Forging",
+"Memetik buah": "Picking fruit",
+"Menjala ikan": "Netting fish",
+"Menggembala itik": "Herding ducks",
+"Menjemur garam": "Drying salt",
+"Menenun kain": "Weaving cloth",
+"Membidik buruan": "Stalking game",
+"Merawat kuda": "Tending horses",
+"Menuju tempat kerja": "Going to work",
+"Prajurit butuh senjata. Dirikan gudang senjata dan pande tombak atau pembuat busur di tab Senjata.": "Soldiers need weapons. Raise an armoury and a spear maker or bowyer in the Weapons tab.",
+"Pekerja terhalang tembok. Pasang gapura supaya mereka bisa lewat.": "Workers are blocked by the wall. Put up a gate so they can pass.",
+"Pangan hampir habis. Tambah pondok tani, kebun buah, atau nelayan, atau kurangi ransum di lumbung.": "Food is nearly gone. Add farm huts, orchards or fishermen, or lower rations at the granary.",
+"Rakyat bosan makan nasi saja. Kebun buah atau rumah nelayan menambah ragam makanan, dan kepuasan naik.": "The people are tired of eating only rice. An orchard or a fisherman's house adds variety, and contentment rises.",
+"Warga mulai pergi. Turunkan pajak atau tambah ransum di Kelola rakyat.": "Villagers are starting to leave. Lower taxes or raise rations in Manage people.",
+"Hidupi kampung dulu: bangun pondok tani di dekat sawah, lalu rumah warga.": "Feed the village first: build a farm hut near the paddies, then houses.",
+"Ada tempat kerja yang kosong. Warga baru datang setiap hari selama rakyat puas.": "There are empty workplaces. New villagers arrive every day while the people are content.",
+"Musuh sebentar lagi tiba dan benteng masih terbuka.": "The enemy will soon arrive and the castle is still open.",
+"Bangun lumbung di dekat tempat kerja supaya setoran lebih cepat.": "Build a granary near the workplaces so deliveries are faster.",
+"pembakar. Jalurnya ditandai titik jingga.": "fire-raisers. Their path is marked with orange dots.",
+"pembawa tangga. Tempatkan prajurit di atas tembok untuk mendorong tangganya.": "ladder carriers. Put soldiers on the wall to push the ladders off.",
+"pembawa tameng yang menahan anak panah. Andalkan cetbang atau prajurit tombak.": "shield bearers who stop arrows. Rely on cetbang or spearmen.",
+"pelontar batu yang menembak lebih jauh dari menara. Serbu keluar, atau taruh pemanah di menara.": "stone throwers that shoot farther than towers. Sally out, or put archers in the towers.",
+"menara kepung. Hancurkan sebelum merapat ke tembok.": "siege towers. Destroy them before they reach the wall.",
+"Gelombang berikutnya disertai": "The next wave brings",
+"Pilih prajurit lalu klik bangunan lawan untuk menyerbu. Bawa pendobrak untuk menjebol gapura dan tembok.": "Choose soldiers, then click an enemy building to storm it. Bring rams to break gates and walls.",
+"Pasang tangga di sisi dalam tembok supaya prajurit bisa naik. Pemanah di atas menembak lebih jauh.": "Put stairs on the inner side of the wall so soldiers can climb up. Archers on top shoot farther.",
+"Dirikan barak di tab Prajurit. Pasukan bisa menjaga sawah dari pembakar.": "Raise a barracks in the Soldiers tab. Troops can guard the paddies from fire-raisers.",
+"Latih warga yang menganggur menjadi prajurit di tab Prajurit.": "Train idle villagers as soldiers in the Soldiers tab.",
+"Kampung makin ramai. Panggung wayang menjaga rakyat tetap puas.": "The village is growing busy. A wayang stage keeps the people content.",
+"Tidak perlu upeti": "No tribute needed",
+"Kas kurang dari 100 kepeng": "Less than 100 kepeng in the treasury",
+"Kerajaan ini sudah takluk": "This kingdom has already submitted",
+"Kas kurang dari 60 kepeng": "Less than 60 kepeng in the treasury",
+"Kayu kurang dari 50": "Less than 50 wood",
+"Sudah bersekutu": "Already allied",
+"Kepeng di kas": "Kepeng in the treasury",
+"Pangan di lumbung": "Food in the granary",
+"Keraton dikelilingi tembok": "Keraton ringed by walls",
+"Prajurit terlatih": "Trained soldiers",
+"Gelombang ditahan": "Waves held",
+"Kerajaan ditundukkan": "Kingdoms subdued",
+"Hari bertahan": "Days held",
+"Jenis pangan": "Kinds of food",
+"Dirikan barak dulu": "Build a barracks first",
+"Tidak ada warga yang menganggur": "No idle villagers",
+"Raja tidak dilatih": "The king is not trained",
+"Kayu atau kepeng tidak cukup": "Not enough wood or kepeng",
+"Peta tanpa nama": "Untitled map",
+"Wilwatikta, 1293. Bangun kastel bata di sekeliling keraton, hidupi rakyat, tempa senjata, lalu tundukkan kerajaan saingan.": "Wilwatikta, 1293. Build a brick castle around the keraton, feed your people, forge weapons, then subdue the rival kingdoms.",
+"Lanjutkan": "Continue",
+"Muat simpanan": "Load a saved game",
+"Belajar Bermain": "Learn to Play",
+"Penasihat memandu langkah demi langkah": "An advisor guides you step by step",
+"Kisah Wilwatikta": "The Tale of Wilwatikta",
+"Dari Alas Tarik 1292 sampai Sirna 1478": "From Alas Tarik in 1292 to the end in 1478",
+"Perang Kerajaan": "War of Kingdoms",
+"Lawan satu sampai empat kerajaan bot": "Fight one to four bot kingdoms",
+"Pertempuran Bebas": "Free Battle",
+"Bertahan dari gelombang penyerbu": "Survive waves of raiders",
+"Penyunting Peta": "Map Editor",
+"Gambar medan sendiri, lalu mainkan": "Draw your own land, then play it",
+"Benteng Contoh": "Sample Castle",
+"Kastel siap pakai di lembah sungai": "A ready-made castle in a river valley",
+"Pengaturan": "Settings",
+"Cara Bermain": "How to Play",
+"Kredit": "Credits",
+"Mode PC: mainkan dengan mouse dan keyboard": "PC mode: play with mouse and keyboard",
+"Purwarupa buatan penggemar, terilhami Stronghold Crusader. Tidak berafiliasi dengan FireFly Studios.": "A fan-made prototype, inspired by Stronghold Crusader. Not affiliated with FireFly Studios.",
+"Dibuat untuk PC": "Made for PC",
+"Stronghold: Nusantara dirancang untuk layar komputer atau laptop, dengan mouse dan keyboard. Belum ada versi untuk ponsel.": "Stronghold: Nusantara is designed for a computer or laptop screen, with mouse and keyboard. There is no phone version yet.",
+"Buka alamat ini di PC untuk pengalaman terbaik.": "Open this address on a PC for the best experience.",
+"Tetap buka di sini": "Open it here anyway",
+"Tamu": "Guest",
+"Progres di perangkat ini": "Progress on this device",
+"Kronik Wilwatikta": "Chronicle of Wilwatikta",
+"Catatan": "Notes",
+"Jejak Wilwatikta": "The Trail of Wilwatikta",
+"Masa damai": "Time of peace",
+"Kayu": "Wood",
+"Bata": "Bricks",
+"Pangan": "Food",
+"Tujuan": "Goals",
+"Ki Penasihat": "The Advisor",
+"Lanjut": "Next",
+"Ke menu utama": "To the main menu",
+"Lewati tutorial": "Skip the tutorial",
+"Medan": "Terrain",
+"Kuas": "Brush",
+"Aturan": "Rules",
+"Nama peta": "Map name",
+"Bertahan": "Defend",
+"Damai": "Peace",
+"Serangan pertama, hari ke-": "First attack on day",
+"Menang setelah gelombang ke-": "Win after wave",
+"Uji main": "Test play",
+"Simpan berkas": "Save file",
+"Buka berkas": "Open file",
+"Peta kosong baru": "New blank map",
+"Keluar": "Quit",
+"Lihat titik tembus": "Show the breach",
+"Kitab juru tulis": "The scribe's book",
+"Ransum dari lumbung": "Rations from the granary",
+"Pajak dari keraton": "Taxes for the keraton",
+"Popularitas berubah per hari": "Popularity change per day",
+"Gudang": "Stores",
+"Kegiatan warga": "What the villagers do",
+"Tutup": "Close",
+"Kotak": "Square",
+"Putar": "Rotate",
+"Selesai": "Done",
+"Perbaiki": "Repair",
+"Hadapi sekarang": "Face them now",
+"Benteng": "Fort",
+"Industri": "Industry",
+"Kota": "Town",
+"Senjata": "Weapons",
+"Militer": "Military",
+"Popularitas": "Popularity",
+"Tundukkan kerajaan bot": "Subdue the bot kingdoms",
+"Gelombang demi gelombang": "Wave after wave",
+"Kerajaan saingan": "Rival kingdoms",
+"Kekuatan lawan": "Enemy strength",
+"Luas peta": "Map size",
+"Acak peta": "Random map",
+"Benteng yang sedang dimainkan akan ditinggalkan.": "The castle you are playing will be left behind.",
+"Kembali": "Back",
+"Mulai bertempur": "Start the battle",
+"Suara": "Sound",
+"Malam": "Night",
+"Siang dan malam bergulir": "Day and night cycle",
+"Jalur musuh": "Enemy routes",
+"Kursor khas": "Custom cursor",
+"Balik arah putar kamera": "Invert camera turning",
+"Peta mini": "Minimap",
+"Mode bebas tanpa biaya": "Free mode, no costs",
+"Pengaturan lengkap": "All settings",
+"Cara bermain": "How to play",
+"Pertempuran baru": "New battle",
+"Simpan atau muat": "Save or load",
+"Simpan dan keluar ke menu utama": "Save and quit to the main menu",
+"Lanjutkan permainan": "Back to the game",
+"1292 sampai 1478": "1292 to 1478",
+"Mulai babak": "Start the chapter",
+"Lewati cerita": "Skip the story",
+"Kembali bermain": "Back to playing",
+"Tampilan": "Display",
+"Kendali": "Controls",
+"Model 3D": "3D models",
+"Keseluruhan": "Overall",
+"Musik orkestra": "Orchestral music",
+"Suasana alam dan warga": "Nature and village ambience",
+"Efek pertempuran dan bangunan": "Battle and building effects",
+"Suara penasihat": "Advisor voice",
+"Bisukan semua suara": "Mute all sound",
+"Musik digubah untuk permainan ini dan dimainkan dengan rekaman alat musik orkestra sungguhan, dipadu gamelan. Suara alam, warga, dan pertempuran berubah mengikuti apa yang terlihat di kamera.": "The music was composed for this game and played with recordings of real orchestral instruments, together with gamelan. The sounds of nature, villagers and battle follow what the camera sees.",
+"Ukuran teks": "Text size",
+"Biasa": "Normal",
+"Sangat besar": "Very large",
+"Warna ramah buta warna: pasukan sendiri biru, musuh jingga": "Colour-blind friendly colours: own troops blue, enemies orange",
+"Tema antarmuka": "Interface theme",
+"Terang": "Light",
+"daun lontar": "lontar leaf",
+"Gelap": "Dark",
+"kayu jati": "teak wood",
+"Ikuti perangkat": "Follow the device",
+"otomatis": "automatic",
+"Kualitas grafis": "Graphics quality",
+"Hemat": "Saver",
+"bentuk sederhana, tanpa bayangan": "simple shapes, no shadows",
+"bentuk halus, lebih ringan": "smooth shapes, lighter",
+"Tinggi": "High",
+"bentuk halus, layar tajam": "smooth shapes, sharp screen",
+"Kursor khas yang berubah sesuai aksi": "A custom cursor that changes with the action",
+"Geser peta saat kursor di tepi layar": "Move the map when the cursor is at the screen edge",
+"Kecepatan zoom": "Zoom speed",
+"Seret kanan untuk memutar dan memiringkan kamera; klik kanan biasa membatalkan atau memberi perintah. Seret kiri di tanah kosong atau seret tengah untuk menggeser, roda untuk zoom, Shift dan roda memutar, Alt dan roda memiringkan, klik ganda memusatkan kamera.": "Drag with the right button to turn and tilt the camera; a plain right click cancels or gives an order. Drag left on empty ground, or drag with the middle button, to move; the wheel zooms, Shift and wheel turns, Alt and wheel tilts, a double click centres the camera.",
+"Muat .glb dari Blender": "Load a .glb from Blender",
+"Unduh paket Blender": "Download the Blender kit",
+"Pakai model bawaan": "Use the built-in models",
+"Unduh paket Blender, lalu buka berkas": "Download the Blender kit, then open the",
+"di dalamnya. Setiap objek adalah satu model, dan namanya adalah kunci model, misalnya": "file inside. Every object is one model, and its name is the model key, for example",
+"Ubah bentuk di Edit Mode, atau tambahkan objek sebagai anak (parent) sebuah model. Warna mengikuti nama material; tekstur gambar dibaca per titik sudut, dan animasi keyframe diputar berulang.": "Change shapes in Edit Mode, or add objects as children (parent) of a model. Colours follow the material name; image textures are read at each corner, and keyframe animations play in a loop.",
+"Ekspor lewat File > Export > glTF 2.0 dengan format glTF Binary (.glb), lalu muat di sini atau seret berkasnya ke halaman. Model yang tidak diubah tetap memakai versi bawaan.": "Export with File > Export > glTF 2.0 in the glTF Binary (.glb) format, then load it here or drop the file on the page. Models you did not change keep their built-in version.",
+"Profil, catatan, kemajuan kisah, pengaturan, dan permainan yang sedang berjalan disimpan di peramban ini. Ekspor menjadi berkas untuk dipindahkan ke perangkat lain, lalu impor di sana.": "Your profile, notes, story progress, settings and the game in progress are kept in this browser. Export them as a file to move to another device, then import them there.",
+"Ekspor progres": "Export progress",
+"Impor progres": "Import progress",
+"Hapus semua progres": "Delete all progress",
+"Profil": "Profile",
+"Nama tampilan": "Display name",
+"Pemimpin di permainan baru": "Leader in new games",
+"Raja Hayam Wuruk": "King Hayam Wuruk",
+"Ratu Tribhuwana": "Queen Tribhuwana",
+"Akun": "Account",
+"Masuk": "Sign in",
+"Permainan": "Game",
+"Musik": "Music",
+"Tujuh gubahan asli: Wilwatikta, Desa, Tepian Brantas, Gelar Perang, Kisah Sang Dalang, Kemenangan, dan Gugur. Dimainkan dengan sampel orkestra Versilian Studios VSCO 2 Community Edition (CC0); gamelan disintesis.": "Seven original pieces: Wilwatikta, Village, Brantas Banks, Battle Array, The Dalang's Tale, Victory and Fallen. Played with the Versilian Studios VSCO 2 Community Edition orchestral samples (CC0); the gamelan is synthesised.",
+"Rekaman CC0 dari OpenGameArt: suasana taman, sungai, dan angin (Thimras); pagi hari dan hujan (Kresiek The Furry); guntur (WuxiaScrub); jangkrik (Wolfgang_); ombak pantai (Jasinski, diunggah qubodup); kerumunan, dentang dan ayunan pedang (StarNinjas); benturan senjata (MedicineStorm); erangan prajurit (qubodup); derap kuda (EZduzziteh); api (AntumDeluge); kapak (VishwaJai); efek kayu, batu, logam, dan koin (rubberduck). Kentongan, tokek, katak, dan sangkakala disintesis.": "CC0 recordings from OpenGameArt: garden, river and wind ambience (Thimras); morning and rain (Kresiek The Furry); thunder (WuxiaScrub); crickets (Wolfgang_); beach waves (Jasinski, uploaded by qubodup); crowds, sword clangs and swings (StarNinjas); weapon clashes (MedicineStorm); soldier groans (qubodup); horse gallop (EZduzziteh); fire (AntumDeluge); axe (VishwaJai); wood, stone, metal and coin effects (rubberduck). The kentongan, gecko, frogs and conch horn are synthesised.",
+"Grafis": "Graphics",
+"three.js (MIT). Huruf Rakkas dan Mukta (SIL Open Font License).": "three.js (MIT). Rakkas and Mukta typefaces (SIL Open Font License).",
+"Sejarah": "History",
+"Peristiwa dan tokoh diambil dari sejarah Majapahit, 1292 sampai 1478, dengan penyederhanaan demi permainan.": "Events and figures are taken from the history of Majapahit, 1292 to 1478, simplified for play.",
+"Diplomasi": "Diplomacy",
+"Bangun kastel, lalu uji kekuatannya": "Build a castle, then put it to the test",
+"Lindungi keraton Wilwatikta. Dalam Bertahan, tahan gelombang serangan; Anda bisa menghadapinya lebih cepat untuk bonus kepeng. Dalam Perang Kerajaan, tundukkan semua kerajaan saingan.": "Protect the keraton of Wilwatikta. In Defend, hold off the waves of attacks; you can face them early for bonus kepeng. In War of Kingdoms, subdue every rival kingdom.",
+"Panel bawah": "Bottom panel",
+"Kiri peta mini, tengah gulungan bangunan dengan enam kategori: Benteng, Industri, Pangan, Kota, Senjata, dan Militer. Kanan juru tulis yang mencatat popularitas.": "On the left the minimap, in the middle the scroll of buildings in six categories: Fort, Industry, Food, Town, Weapons and Military. On the right the scribe, who keeps track of popularity.",
+"Di atas 50 warga berdatangan, di bawahnya mereka pergi. Klik juru tulis, lumbung, atau keraton untuk mengatur ransum dan pajak.": "Above 50, villagers arrive; below it they leave. Click the scribe, the granary or the keraton to set rations and taxes.",
+"Pondok tani butuh sawah, kebun buah butuh tanah subur berumput hijau, nelayan butuh air. Tiap jenis pangan tambahan menaikkan popularitas.": "Farm huts need paddies, orchards need fertile green grass, fishermen need water. Every extra kind of food raises popularity.",
+"Sungai dan laut tidak bisa diseberangi kecuali di tempat dangkal. Rawa memperlambat, gunung dan batu menghalangi. Di sabana, tanah subur hanya ada di tepi air.": "Rivers and the sea cannot be crossed except at shallows. Marsh slows, mountains and rock block. On the savanna, fertile land lies only by the water.",
+"Kamera dan kursor": "Camera and cursor",
+"Seret kanan untuk memutar dan memiringkan kamera, seret tengah atau kiri di tanah kosong untuk menggeser, roda untuk zoom. Shift dan roda memutar, Alt dan roda memiringkan. Klik ganda memusatkan kamera. Di layar sentuh, putar dua jari untuk memutar peta. Klik kanan membatalkan atau memberi perintah.": "Drag with the right button to turn and tilt the camera; drag with the middle button, or left on empty ground, to move; the wheel zooms. Shift and wheel turns, Alt and wheel tilts. A double click centres the camera. On a touch screen, twist two fingers to turn the map. A right click cancels or gives an order.",
+"Raja dan Ratu": "King and Queen",
+"Pemimpin Anda ikut bertarung dan pulih di dekat keraton. Kalau gugur, permainan berakhir. Tekan R atau klik medali di kiri atas untuk memilihnya. Raja lawan berjaga di keratonnya; kalahkan dia dan kerajaannya runtuh.": "Your leader fights too and heals near the keraton. If the leader falls, the game is over. Press R or click the medal at the top left to select them. The rival king guards his keraton; defeat him and his kingdom falls.",
+"Alam dan musim": "Nature and seasons",
+"Kemarau dan musim hujan bergantian setiap 12 hari. Hujan menyuburkan sawah tetapi menghentikan tambak garam. Rusa dan banteng bisa diburu dan akan datang lagi; ikan yang terus dijala menipis lalu pulih perlahan; hutan merambat ke padang di sekitarnya.": "The dry and rainy seasons change every 12 days. Rain enriches the paddies but stops the salt pans. Deer and banteng can be hunted and come back; fish that are netted all the time grow scarce, then slowly recover; forest spreads into the fields around it.",
+"Kerajaan bot membangun kastel, mengumpulkan kepeng, lalu menyerang berkala. Rebut keraton mereka untuk menang. Pilih prajurit, lalu klik bangunan lawan untuk menyerbu.": "Bot kingdoms build castles, gather kepeng, then attack from time to time. Take their keraton to win. Choose soldiers, then click an enemy building to storm it.",
+"Wilwatikta adalah nama lain Majapahit. Lawan diambil dari perang dan pemberontakan pada masanya: Jayakatwang dari Daha (1292), Ranggalawe dari Tuban (1295), Nambi di Lamajang (1316), dan Bhre Wirabhumi dalam Perang Paregreg (1404 sampai 1406). Aslinya mereka tidak hidup bersamaan.": "Wilwatikta is another name for Majapahit. The rivals come from the wars and rebellions of its time: Jayakatwang of Daha (1292), Ranggalawe of Tuban (1295), Nambi in Lamajang (1316) and Bhre Wirabhumi in the Paregreg War (1404 to 1406). In truth they did not live at the same time.",
+"Setiap prajurit butuh senjata dari gudang senjata: tombak dan busur dari kayu, keris dari besi. Tambang besi harus menempel pada bijih berwarna karat.": "Every soldier needs a weapon from the armoury: spears and bows from wood, keris from iron. An iron mine must touch the rust-coloured ore.",
+"Prajurit": "Soldiers",
+"Dirikan barak di kategori Militer, lalu latih warga yang menganggur. Pendobrak menjebol gapura dan tembok lawan. Seret kotak untuk memilih, lalu klik peta, atas tembok, musuh, atau bangunan lawan.": "Raise a barracks in the Military category, then train idle villagers. Rams break enemy gates and walls. Drag a box to select, then click the map, the top of a wall, an enemy or an enemy building.",
+"Pasar dan hiburan": "Market and entertainment",
+"Klik pasar untuk jual beli dengan kepeng; hari pasaran Legi harga jualnya lebih baik. Warung tuak dan candi menaikkan popularitas. Taman dan kolam menyenangkan tetapi memperlambat kerja; pasung sebaliknya.": "Click the market to buy and sell for kepeng; on Legi market days selling pays better. The tuak stall and the temple raise popularity. Gardens and pools please but slow work; the stocks do the opposite.",
+"Di atas tembok": "On the walls",
+"Pasang tangga di sisi dalam tembok, lalu kirim prajurit ke atas. Pemanah di sana menembak lebih jauh dan lebih terlindung.": "Put stairs on the inner side of the wall, then send soldiers up. Archers there shoot farther and are better covered.",
+"Setiap menara dan meriam perlu satu warga sebagai penjaga. Yang bertanda seru masih kosong dan tidak menembak.": "Every tower and cannon needs one villager as a guard. Those marked with an exclamation are still empty and do not shoot.",
+"Pilih alat, lalu seret di peta. Tombol Kotak (atau Shift) langsung menggambar kelilingnya. Gapura dan menara dipasang di atas tembok.": "Choose a tool, then drag on the map. The Square button (or Shift) draws the outline at once. Gates and towers are placed on walls.",
+"Pukul (L) supaya semua warga selain penjaga berlindung di keraton. Pukul lagi untuk kembali bekerja.": "Strike it (L) so every villager except the guards shelters in the keraton. Strike again to go back to work.",
+"Tetikus": "Mouse",
+"Seret tanpa alat untuk menggeser, roda untuk memperbesar, arahkan ke bangunan untuk melihat keadaannya.": "Drag without a tool to move, the wheel zooms, point at a building to see its state.",
+"Papan ketik": "Keyboard",
+"1 sampai 9 memilih bangunan, C menukar kategori, K membuka kitab juru tulis, J peta mini, Spasi menjeda, Esc membuka menu, X membongkar, WASD, Q, E, dan Ctrl+Z.": "1 to 9 choose a building, C changes category, K opens the scribe's book, J the minimap, Space pauses, Esc opens the menu, X demolishes, WASD, Q, E and Ctrl+Z.",
+"Layar sentuh": "Touch screen",
+"Satu jari membangun, dua jari menggeser dan memperbesar. Sentuh bangunan untuk melihat keadaannya.": "One finger builds, two fingers move and zoom. Touch a building to see its state.",
+"Nusantara bersatu": "Nusantara united",
+"Lihat kerajaan": "See the kingdoms",
+"Perang baru": "New war",
+"Keraton runtuh": "The keraton has fallen",
+"Coba lagi di peta ini": "Try again on this map",
+"Peta benteng": "Castle map",
+"Menu utama": "Main menu",
+"Akun dan suara": "Account and sound",
+"Suara (M)": "Sound (M)",
+"Kronik sebelumnya": "Previous chronicle",
+"Kronik berikutnya": "Next chronicle",
+"Pilih Raja (R)": "Choose the King (R)",
+"Pilih pemimpin": "Choose the leader",
+"Jeda (Spasi)": "Pause (Space)",
+"Kecepatan waktu": "Game speed",
+"Kentongan: warga berlindung di keraton (L)": "Kentongan: villagers shelter in the keraton (L)",
+"Putar kamera": "Turn the camera",
+"Putar kamera (Q atau E)": "Turn the camera (Q or E)",
+"Tujuan babak": "Chapter goals",
+"Kuas medan": "Terrain brushes",
+"Ukuran kuas": "Brush size",
+"Jenis permainan": "Game type",
+"Ukuran peta baru": "Size of the new map",
+"Harga di pasar": "Market prices",
+"Gambar kotak keliling (tahan Shift)": "Draw the outline (hold Shift)",
+"Putar gapura (R)": "Rotate the gate (R)",
+"Lepas alat (klik kanan)": "Put the tool down (right click)",
+"Perbaiki semua (F)": "Repair everything (F)",
+"Mulai serangan (G)": "Start the attack (G)",
+"Peta mini (J). Klik untuk berpindah.": "Minimap (J). Click to move there.",
+"Menu permainan (Esc)": "Game menu (Esc)",
+"Bangunan": "Buildings",
+"Kategori bangunan": "Building categories",
+"Benteng (C menukar kategori)": "Fort (C changes category)",
+"Batalkan": "Undo",
+"Batalkan (Ctrl+Z)": "Undo (Ctrl+Z)",
+"Juru tulis: ransum, pajak, dan popularitas (K)": "Scribe: rations, taxes and popularity (K)",
+"Babak kisah": "Story chapters",
+"Bagian pengaturan": "Settings sections",
+"Tema": "Theme",
+"Pemimpin": "Leader",
+"Mulai serangan": "Start the attack",
+"tanpa batas waktu": "no time limit",
+"Lanjut bermain": "Keep playing",
+"Ulangi babak": "Replay the chapter",
+"Kembali ke Jejak": "Back to the Trail",
+"Kembali ke penyunting": "Back to the editor",
+"Kembali ke menu": "Back to the menu",
+"Lanjut ke Jejak": "On to the Trail",
+"Menu permainan": "Game menu",
+"Mulai berperang": "Start the war",
+"Babak selesai": "Chapter complete",
+"Masa membangun": "Time to build",
+"Tanpa serangan musuh": "No enemy attacks",
+"Diserang": "Under attack",
+"Dijeda, boleh membangun": "Paused, you may build",
+"Semua kerajaan tunduk": "Every kingdom has submitted",
+"Kosong": "Empty",
+"Simpan di sini": "Save here",
+"Muat": "Load",
+"Hapus": "Delete",
+"Yakin hapus?": "Delete for sure?",
+"Simpanan otomatis": "Automatic save",
+"Sekutu": "Ally",
+"Bersahabat": "Friendly",
+"Netral": "Neutral",
+"Waspada": "Wary",
+"Bermusuhan": "Hostile",
+"Upeti 100 kepeng": "Tribute of 100 kepeng",
+"Beli 50 bata (60 kepeng)": "Buy 50 bricks (60 kepeng)",
+"Jual 50 kayu (+35 kepeng)": "Sell 50 wood (+35 kepeng)",
+"Ajak bersekutu": "Propose an alliance",
+"Upeti dan dagang menambah kepercayaan, yang perlahan pudar. Menyerang prajurit atau bangunan mereka merusaknya dan membatalkan persekutuan.": "Tribute and trade build trust, which slowly fades. Attacking their soldiers or buildings ruins it and breaks any alliance.",
+"Sekutu: tidak menyerang dan mengirim 25 kepeng tiap lima hari.": "Ally: does not attack and sends 25 kepeng every five days.",
+"Sekutu: tidak menyerang, mengirim 25 kepeng tiap lima hari, dan dihitung tunduk.": "Ally: does not attack, sends 25 kepeng every five days, and counts as subdued.",
+"Simpan benteng ini ke salah satu slot, atau muat simpanan lain. Menyimpan hanya bisa saat tidak diserang.": "Save this castle in one of the slots, or load another save. Saving works only when you are not under attack.",
+"Pilih simpanan untuk dilanjutkan.": "Choose a save to continue.",
+"Rumput": "Grass",
+"Tanah kering": "Dry ground",
+"Pasir": "Sand",
+"Rawa": "Marsh",
+"Air dangkal": "Shallows",
+"Sungai": "River",
+"Laut": "Sea",
+"Batu": "Rock",
+"Bijih": "Ore",
+"Bukit": "Hill",
+"Hutan": "Forest",
+"Tebang": "Clear trees",
+"Menang saat warga mencapai": "Win when the population reaches",
+"Musuh tidak punya jalan darat ke keraton. Buka satu tepi peta.": "Enemies have no way by land to the keraton. Open one edge of the map.",
+"Pilih kuas untuk menggambar medan. Bangunan awal dipasang gratis dari panel bawah.": "Choose a brush to draw the land. Starting buildings are placed free from the bottom panel.",
+"Benteng tertutup": "Castle closed",
+"Benteng terbuka": "Castle open",
+"Masih ada celah": "There is still a gap",
+"Kemarau": "Dry season",
+"Musim hujan": "Rainy season",
+"takluk": "subdued",
+"sekutu": "ally",
+"bergerak": "marching",
+"Tetap di sini": "Stay here",
+"Berkas peta disimpan.": "Map file saved.",
+"Berkas tidak bisa disimpan di sini.": "The file cannot be saved here.",
+"Berkas ini bukan peta Stronghold: Nusantara.": "This file is not a Stronghold: Nusantara map.",
+"Tidak bisa menyimpan saat diserang": "Cannot save during an attack",
+"Simpanan ini tidak bisa dimuat": "This save cannot be loaded",
+"Seorang warga gugur di luar tembok.": "A villager fell outside the walls.",
+"Kepeng habis. Seorang prajurit pulang karena tidak diupah.": "Out of kepeng. A soldier went home unpaid.",
+"Seorang prajurit gugur.": "A soldier has fallen.",
+"Jong perang menenggelamkan perahu musuh!": "The war jong sinks an enemy boat!",
+"Musuh memasang tangga di tembok!": "The enemy sets ladders against the wall!",
+"Tangga musuh didorong jatuh.": "An enemy ladder is pushed down.",
+"Pilih prajurit dulu": "Choose soldiers first",
+"Tidak bisa saat diserang": "Not during an attack",
+"Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.": "The rainy season has come. Paddies are richer and fish recover fast, but the salt pans stop in the rain.",
+"Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.": "The dry season has come. Salt dries easily, but the rice harvest shrinks.",
+"Titik kuning menunjukkan rute musuh. Perkuat benteng sebelum mereka tiba.": "Yellow dots show the enemy route. Strengthen the castle before they arrive.",
+"Musuh tiba 15 hari lagi. Hidupi kampung dan bangun tembok di sekeliling keraton.": "The enemy arrives in 15 days. Feed the village and build walls around the keraton.",
+"Juru tulis:": "Scribe:",
+"Bahasa": "Language",
+"bebas": "free",
+"Babak": "Chapter",
+"terkunci": "locked",
+"selesai": "done",
+"Peta buatan sendiri, dari Penyunting Peta.": "A map of your own, from the Map Editor.",
+"Tujuan peta ini tercapai.": "This map's goal is reached.",
+"Jumlah": "Amount"
+};
+
+const side = w => LANG_WORDS[w] || w;
+/** Patterns for texts built from numbers and names: [regex, function returning English]. */
+const LANG_PATTERNS = [
+  [/^(\d+) hari lagi, bonus (\d+) kepeng$/, (m, d, b) => `${d} days left, bonus ${b} kepeng`],
+  [/^Hari (\d+), (\w+)$/, (m, d, p) => `Day ${d}, ${p}`],
+  [/^Hari (\w+)$/, (m, p) => `${p} day`],
+  [/^(\d+)\/(\d+) jiwa$/, (m, a, b) => `${a}/${b} people`],
+  [/^(\d+) menganggur$/, (m, n) => `${n} idle`],
+  [/^([+\u2212-]?\d+) per hari$/, (m, n) => `${n} per day`],
+  [/^Gelombang (\d+)$/, (m, n) => `Wave ${n}`],
+  [/^Gelombang (\d+) dari (\w+)$/, (m, n, s) => `Wave ${n} from the ${side(s)}`],
+  [/^(.+) datang dari (\w+)$/, (m, who, s) => `${tr(who)} coming from the ${side(s)}`],
+  [/^Pasukan musuh terlihat di (\w+)!$/, (m, s) => `Enemy troops sighted to the ${side(s)}!`],
+  [/^(Kemarau|Musim hujan), (\d+) hari lagi$/, (m, s, d) => `${tr(s)}, ${d} days left`],
+  [/^(\d+) petak terlindungi$/, (m, n) => `${n} cells protected`],
+  [/^(\d+) dari (\d+) babak selesai$/, (m, a, b) => `${a} of ${b} chapters done`],
+  [/^(\d+)\/12 babak$/, (m, n) => `${n}/12 chapters`],
+  [/^(\d+) dari (\d+) slot terisi$/, (m, a, b) => `${a} of ${b} slots used`],
+  [/^Slot (\d+)$/, (m, n) => `Slot ${n}`],
+  [/^Babak (\d+) \u00b7 (\d+)$/, (m, a, y) => `Chapter ${a} \u00b7 ${y}`],
+  [/^Babak (\d+): (.+), (\d+)$/, (m, a, t, y) => `Chapter ${a}: ${tr(t)}, ${y}`],
+  [/^Peta selesai: (.+)$/, (m, t) => `Map complete: ${t}`],
+  [/^Babak selesai: (.+)$/, (m, t) => `Chapter complete: ${tr(t)}`],
+  [/^(.+), peta buatan$/, (m, t) => `${t}, custom map`],
+  [/^(.+), (\d{4})\. Tujuan: (.+)\.$/, (m, t, y, g) => `${tr(t)}, ${y}. Goals: ${g.split(', ').map(x => tr(x[0].toUpperCase() + x.slice(1)).toLowerCase()).join(', ')}.`],
+  [/^(.+), (\d{4})$/, (m, t, y) => `${tr(t)}, ${y}`],
+  [/^Tersimpan di Slot (\d+)\.$/, (m, n) => `Saved in slot ${n}.`],
+  [/^Perahu dagang singgah di dermaga: \+(\d+) kepeng\.$/, (m, n) => `A trade boat calls at the harbour: +${n} kepeng.`],
+  [/^Perahu musuh membawa (\d+) orang menuju pantai!$/, (m, n) => `Enemy boats carry ${n} men toward the beach!`],
+  [/^(\d+) penyerbu mendarat di pantai\.$/, (m, n) => `${n} raiders land on the beach.`],
+  [/^Upeti (\d+) kepeng dari sekutu (.+)\.$/, (m, n, r) => `Tribute of ${n} kepeng from our ally ${r}.`],
+  [/^Persekutuan dengan (.+) putus\. Mereka bersiap menyerang\.$/, (m, r) => `The alliance with ${r} is broken. They prepare to attack.`],
+  [/^(.+) kini sekutu Wilwatikta\.$/, (m, r) => `${r} is now an ally of Wilwatikta.`],
+  [/^(.+) menyerang! (\d+) orang bergerak dari (\w+)\.$/, (m, r, n, s) => `${r} attacks! ${n} men march from the ${side(s)}.`],
+  [/^Paduka, (.+) menghimpun pasukan\. Mereka bergerak (\d+) hari lagi\.$/, (m, r, d) => `My lord, ${r} is gathering an army. They march in ${d} days.`],
+  [/^Paduka, (.+) menghimpun pasukan\. Mereka bergerak besok\.$/, (m, r) => `My lord, ${r} is gathering an army. They march tomorrow.`],
+  [/^Keraton (.+) jatuh! (.+) takluk\. Rampasan (\d+) kepeng, (\d+) kayu, (\d+) bata\.$/, (m, k, r, g, w, b) => `The keraton of ${k} falls! ${r} submits. Spoils: ${g} kepeng, ${w} wood, ${b} bricks.`],
+  [/^Lumbung dijarah, (\d+) bahan pangan hilang\.$/, (m, n) => `The granary was looted: ${n} food lost.`],
+  [/^Grafis diturunkan ke (\w+) agar permainan lancar\. Ubah di Pengaturan\.$/, (m, q) => `Graphics lowered to ${side(q)} to keep the game smooth. Change it in Settings.`],
+  [/^Keraton (\d+)%$/, (m, n) => `Keraton ${n}%`],
+  [/^(.+), keraton (\d+)%$/, (m, r, n) => `${r}, keraton ${n}%`],
+  [/^(.+) telah tunduk$/, (m, r) => `${r} has submitted`],
+  [/^(\d+) hari$/, (m, n) => `${n} days`],
+  [/^(\d+) prajurit$/, (m, n) => `${n} soldiers`],
+  [/^(\d+) dari (\d+)$/, (m, a, b) => `${a} of ${b}`],
+  [/^Kuas (.+): klik dan seret di peta\. Klik kuas lagi untuk berhenti\.$/, (m, b) => `${tr(b[0].toUpperCase() + b.slice(1))} brush: click and drag on the map. Click the brush again to stop.`],
+  [/^(.+) (\d+)\/(\d+)$/, (m, g, a, b) => `${tr(g)} ${a}/${b}`],
+  [/^Menara pengintai$/, () => 'Watchtower'],
+  [/^(\d+) dipilih\. Mereka hidup pada masa berbeda; di sini mereka bertemu\.$/, (m, n) => `${n} chosen. They lived in different times; here they meet.`],
+  [/^(\d+) bekerja, (\d+) menganggur, (\d+) prajurit\. (.*)$/, (m, a, b, s, rest) => `${a} working, ${b} idle, ${s} soldiers. ${tr(rest)}`],
+  [/^Pangan cukup untuk (\d+) hari\. Pajak ([\d,]+) kepeng per hari, upah prajurit ([\d,]+)\.$/, (m, d, t, w) => `Food lasts ${d} days. Taxes ${t} kepeng per day, soldiers' pay ${w}.`],
+  [/^dari (\w+), kini disertai (.+)$/, (m, s, list) => `from the ${side(s)}, now with ${list.split(' dan ').map(w => tr(w)).join(' and ')}`],
+  [/^dari (\w+)$/, (m, s) => `from the ${side(s)}`],
+  [/^(.+) \+ (.+)$/, (m, a, b) => `${tr(a)} + ${tr(b)}`],
+  [/^(\w+) (\d+)$/, (m, w, n) => (LANG_EXACT[w] ? `${LANG_EXACT[w]} ${n}` : m)],
+  [/^([+\u2212-]?\d+) (.+)$/, (m, n, w) => (LANG_EXACT[w] ? `${n} ${LANG_EXACT[w]}` : m)],
+  [/^Sumber model: (.+)$/, (m, s) => `Model source: ${s.replace(' di situs ini', ' on this site').replace(', berkas Anda sendiri yang tersimpan di peramban ini', ', your own file kept in this browser').replace(/\((\d+) model\)/, '($1 models)').replace('bawaan permainan.', 'the built-in models.')}`],
+  [/^(\d+) model dimuat dari (.+)\.$/, (m, n, f) => `${n} models loaded from ${f}.`]
+];
+/** The English for a text, or the text itself. */
+function tr(text) {
+  if (typeof text !== 'string' || !text) return text;
+  const t = text.trim().replace(/\u00a0/g, ' ');
+  if (LANG_EXACT[t]) return LANG_EXACT[t];
+  // A pattern that cannot translate its pieces gives the text back, and the next one is tried.
+  for (const [re, fn] of LANG_PATTERNS) { const m = t.match(re); if (m) { const r = fn(...m); if (r && r !== t) return r; } }
+  // Several sentences: each on its own.
+  if (/\. [A-Z]/.test(t) && t.length < 600) { const parts = t.split(/(?<=\.) (?=[A-Z])/); if (parts.length > 1) { const out = parts.map(p => tr(p)); if (out.some((p, i) => p !== parts[i])) return out.join(' '); } }
+  // Lists such as "3 memanen padi, 2 menebang pohon.": each piece on its own.
+  if (/, /.test(t) && t.length < 400) {
+    const end = t.endsWith('.') ? '.' : '', parts = (end ? t.slice(0, -1) : t).split(', ');
+    const out = parts.map(p => { const m = p.match(/^([+\u2212-]?\d+) (.+)$/) || p.match(/^(.+) (\d+)$/); if (!m) return LANG_EXACT[p] || p; return !/^[+\u2212-]?\d/.test(m[1]) ? `${LANG_EXACT[m[1]] || m[1]} ${m[2]}` : `${m[1]} ${LANG_EXACT[m[2]] || m[2]}`; });
+    if (out.some((p, i) => p !== parts[i])) return out.join(', ') + end;
+  }
+  return text;
+}
+
 // ---------- Saved between visits, in this browser only. Everything still works when storage is refused.
 const Store = {
   get(key) { try { return JSON.parse(localStorage.getItem('kutaraja.' + key)); } catch { return null; } },
@@ -7719,7 +8852,7 @@ const Controls = {
 /** The player's own save slots, besides the automatic save behind Lanjutkan. Each holds { at, save }. */
 const SLOT_KEYS = ['slot-1', 'slot-2', 'slot-3'];
 /** Keys of the settings that travel with an exported progress file. */
-const SETTING_KEYS = ['muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'vol-voice', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
+const SETTING_KEYS = ['lang', 'textSize', 'colorblind', 'muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'vol-voice', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
 
 /**
  * The player's profile: display name, the leader for new games, a tally of games, and the story trail.
@@ -7829,7 +8962,10 @@ const CURSOR_ART = {
 };
 const CURSORS = Object.fromEntries(Object.entries(CURSOR_ART).map(([k, [body, x, y, fallback]]) => [k, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'>${body}</svg>`)}") ${x} ${y}, ${fallback}`]));
 const $ = id => document.getElementById(id);
-const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+/** English when the player chose it (lang.js); every text the game writes goes through here. */
+const Lang = { english: false };
+const say = text => (Lang.english ? tr(text) : text);
+const setText = (el, text) => { const shown = say(text); if (el.textContent !== shown) el.textContent = shown; };
 const MATERIALS = [['wood', 'Kayu'], ['brick', 'Bata'], ['gold', 'Kepeng']];
 /** weapon: the weapon a troop takes from the armory, shown after the price. */
 function costNode(c, weapon) {
@@ -7933,25 +9069,27 @@ function start(hot) {
     village.on('killed', mine(() => { if (quiet()) warn('Seorang warga gugur di luar tembok.'); }));
     village.on('looted', mine(n => { warn(`Lumbung dijarah, ${n} bahan pangan hilang.`); Sound.voice('seru-jarah'); }));
     village.on('delivered', mine(goods => { const el = $('s-' + (FOODS.some(([k]) => k === goods) ? 'rice' : goods)); if (!el) return; el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }));
-    castle.on('removed', mine((s, destroyed) => { if (destroyed) Sound.play('collapse'); }));
+    castle.on('removed', mine((s, destroyed) => { if (destroyed) Sound.play('collapse', .6, [s.cx, s.cy]); }));
     siege.on('started', mine((wave, owner) => { $('report').hidden = true; Sound.play('gong', .9); Sound.play('horn', .55); if (!owner) Sound.voice('seru-gelombang', 30); if (!owner) toast(`${siege.skin ? SKINS[siege.skin].name[0].toUpperCase() + SKINS[siege.skin].name.slice(1) : 'Gelombang ' + siege.wave} datang dari ${SIDE_NAME[siege.side]}`); }));
     for (const r of next.rivals) {
       r.on('warn', mine(days => { Sound.play('gong', .35); Sound.voice('seru-kabar', 30); toast(`Paduka, ${r.name} menghimpun pasukan. Mereka bergerak ${days > 1 ? days + ' hari lagi' : 'besok'}.`, 4200, true); }));
       r.on('march', mine(kinds => { const [hx, hy] = r.home; Sound.voice('seru-serang', 30); toast(`${r.lord.realm} menyerang! ${kinds.length} orang bergerak dari ${sideOf({ x: hx, y: hy })}.`, 4200, true); view.alerts.push({ x: hx, y: hy, t: 0 }); }));
+      r.on('tribute', mine(gold => { next.castle.stock.gold += gold; Sound.play('coin', .5); toast(`Upeti ${gold} kepeng dari sekutu ${r.lord.realm}.`, 2600); }));
+      r.on('betrayed', mine(() => { warn(`Persekutuan dengan ${r.lord.realm} putus. Mereka bersiap menyerang.`); }));
       r.on('fallen', mine(loot => { Sound.play('chime', .9); Sound.voice('seru-jatuh', 0); Profile.count('rivals'); toast(`Keraton ${r.lord.realm} jatuh! ${r.name} takluk. Rampasan ${loot.gold} kepeng, ${loot.wood} kayu, ${loot.brick} bata.`, 6000); keep(); if (next.won) setTimeout(mine(victory), 1400); }));
     }
     siege.on('cleared', mine((wave, r) => { Sound.play('chime', .7); Sound.play('cheer', .45); Sound.voice('seru-mundur', 30); if (!next.war && !next.castle.unlimited) Profile.best('best', wave); warned = false; report(wave, r); keep(); }));
     siege.on('climbed', mine(() => { if (quiet()) warn('Musuh naik ke tembok!'); Sound.voice('seru-tembok', 60); }));
     next.nature.on('season', mine(season => { Sound.voice(season === 'hujan' ? 'seru-hujan' : 'seru-kemarau', 0); toast(season === 'hujan' ? 'Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.' : 'Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.', 5200); }));
     siege.on('defeated', mine(reason => { Sound.play('gong', 1); Sound.sting('gugur'); Sound.voice('seru-kalah', 0); Profile.count('losses'); saved = null; Store.set('save', null); const n = siege.wave - 1; const gap = next.log?.breach, beaten = next.rivals.filter(r => r.fallen).length; $('defeat-text').textContent = reason === 'ruler' ? `${next.leader.title} ${next.leader.name} gugur di medan laga. Tanpa pemimpinnya, Wilwatikta tercerai-berai.` : (next.war ? `Keraton Wilwatikta direbut ${next.log?.from ? 'pasukan ' + next.log.from : 'musuh'} pada hari ${next.village.day + 1}. ${beaten ? `Anda sempat menundukkan ${beaten} dari ${next.rivals.length} kerajaan.` : 'Belum satu kerajaan pun tertunduk.'}` : (n ? `Benteng Anda menahan ${n} gelombang.` : 'Benteng jebol pada gelombang pertama.')) + (gap ? ` Pertahanan pertama kali ditembus di sisi ${sideOf(gap)}.` : ''); const ch = chapterOf(next); setText($('defeat-again'), ch ? 'Ulangi babak' : 'Coba lagi di peta ini'); setText($('defeat-new'), ch ? 'Kembali ke Jejak' : 'Pertempuran baru'); open('defeat'); }));
-    next.navy.on('trade', mine(gold => { Sound.play('coin', .6); toast(`Perahu dagang singgah di dermaga: +${gold} kepeng.`, 2600); }));
+    next.navy.on('trade', mine((gold, s) => { Sound.play('coin', .6, [s.cx, s.cy]); toast(`Perahu dagang singgah di dermaga: +${gold} kepeng.`, 2600); }));
     next.navy.on('landing', mine(n => { Sound.play('horn', .5); toast(`Perahu musuh membawa ${n} orang menuju pantai!`, 4200, true); }));
     next.navy.on('landed', mine(n => { if (quiet()) warn(`${n} penyerbu mendarat di pantai.`); }));
     next.navy.on('sunk', mine(b => { if (b.kind === 'musuh') { Sound.play('collapse', .5); toast('Jong perang menenggelamkan perahu musuh!', 3000); } }));
     session.army.on('deserted', mine(() => { warn('Kepeng habis. Seorang prajurit pulang karena tidak diupah.'); Sound.voice('seru-kas', 240); }));
     session.army.on('fallen', mine(() => { if (quiet()) warn('Seorang prajurit gugur.'); }));
     session.army.on('enlisted', mine(() => Sound.play('place', .5)));
-    siege.on('effect', mine(kind => { if (kind === 'clash') Sound.play('clash', .22); else if (kind === 'arrow') Sound.play('arrow', .25); else if (kind === 'cannon') Sound.play('cannon', .6); else if (kind === 'hit') Sound.play('place', .2); else if (kind === 'impact') Sound.play('collapse', .25); else if (kind === 'throw') Sound.play('remove', .5); else if (kind === 'ladder') { Sound.play('place', .7); if (quiet()) warn('Musuh memasang tangga di tembok!'); } else if (kind === 'pushed') { Sound.play('remove', .7); if (quiet()) toast('Tangga musuh didorong jatuh.'); } }));
+    siege.on('effect', mine((kind, x, y) => { const at = Number.isFinite(x) ? [x, y] : null; if (kind === 'clash') Sound.play('clash', .22, at); else if (kind === 'arrow') Sound.play('arrow', .25, at); else if (kind === 'cannon') Sound.play('cannon', .6, at); else if (kind === 'hit') Sound.play('place', .2, at); else if (kind === 'impact') Sound.play('collapse', .25, at); else if (kind === 'throw') Sound.play('remove', .5, at); else if (kind === 'ladder') { Sound.play('place', .7, at); if (quiet()) warn('Musuh memasang tangga di tembok!'); } else if (kind === 'pushed') { Sound.play('remove', .7); if (quiet()) toast('Tangga musuh didorong jatuh.'); } }));
     keep();
   }
   const sideOf = p => { const k = session.castle.keraton, dx = p.x - k.cx, dy = p.y - k.cy; return Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'timur' : 'barat' : dy > 0 ? 'utara' : 'selatan'; };
@@ -8172,12 +9310,56 @@ function start(hot) {
     const theme = chosen === true ? 'dark' : chosen === false ? 'light' : 'auto';
     for (const b of $('s-theme').children) b.setAttribute('aria-pressed', b.dataset.v === theme);
     for (const b of $('s-quality').children) b.setAttribute('aria-pressed', b.dataset.v === quality());
+    for (const b of $('s-text').children) b.setAttribute('aria-pressed', +b.dataset.v === (Store.get('textSize') || 1));
+    for (const b of $('s-lang').children) b.setAttribute('aria-pressed', b.dataset.v === (Lang.english ? 'en' : 'id'));
+    $('s-colorblind').setAttribute('aria-pressed', Store.get('colorblind') === true);
     $('s-cycle').setAttribute('aria-pressed', !!view.cycle); $('s-routes').setAttribute('aria-pressed', view.showRoutes); $('s-mini').setAttribute('aria-pressed', showMini);
     $('s-cursor').setAttribute('aria-pressed', Controls.cursor); $('s-invert').setAttribute('aria-pressed', Controls.turnSign < 0); $('s-edge').setAttribute('aria-pressed', Controls.edge);
     paintModelTab();
     const z = Math.round(Controls.zoomSpeed * 100); if (document.activeElement !== $('s-zoom')) $('s-zoom').value = z; setText($('s-zoom').nextElementSibling, z + '%');
   }
   function setQuality(q) { Store.set('quality', q); view.setQuality(q); }
+  // ---------------------------------------------------------------- Language
+  // Static texts of the page are swapped in place (the Indonesian kept to switch back); texts the game writes go through say().
+  const ORIGINAL = new WeakMap(), ATTRS = ['title', 'aria-label', 'placeholder'];
+  function translateTree(node) {
+    if (node.nodeType === 3) { swapText(node); return; }
+    if (node.nodeType !== 1 || node.closest?.('script,style,svg')) return;
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) swapText(n);
+    for (const el of [node, ...node.querySelectorAll('[title],[aria-label],[placeholder]')]) for (const a of ATTRS) {
+      if (!el.hasAttribute?.(a)) continue;
+      const key = 'data-id-' + a, src = el.getAttribute(key) ?? el.getAttribute(a), out = Lang.english ? tr(src) : src;
+      if (out !== src && !el.hasAttribute(key)) el.setAttribute(key, src);
+      if (el.getAttribute(a) !== out) el.setAttribute(a, out);
+    }
+  }
+  function swapText(n) {
+    if (n.parentElement?.closest('script,style,#story-text')) return;
+    const src = ORIGINAL.get(n) ?? n.data, t = src.trim();
+    if (!t || !/[a-z]/i.test(t)) return;
+    const out = Lang.english ? src.replace(t, tr(t)) : src;
+    if (out !== src) ORIGINAL.set(n, src);
+    if (n.data !== out) n.data = out;
+  }
+  function setLanguage(english) {
+    Lang.english = english;
+    root.lang = english ? 'en' : 'id';
+    translateTree(document.body);
+    paintSettings(); if (!playing) paintHome();
+  }
+  new MutationObserver(list => {
+    if (!Lang.english) return;
+    for (const m of list) { if (m.type === 'characterData') swapText(m.target); else for (const n of m.addedNodes) translateTree(n); }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  /** Text size for the cards and dialogs, and the colour-blind team colours. */
+  function applyAccess() {
+    const zoom = [1, 1.15, 1.3].includes(Store.get('textSize')) ? Store.get('textSize') : 1;
+    if (zoom === 1) delete root.dataset.text; else root.dataset.text = '';
+    root.style.setProperty('--text-zoom', zoom);
+    setTeamColors(Store.get('colorblind') === true);
+  }
   // ---------------------------------------------------------------- Models edited in Blender
   /** A small key-value store in IndexedDB, for files too big for localStorage. Fails quietly. */
   const Vault = {
@@ -8196,23 +9378,23 @@ function start(hot) {
   };
   let modelNote = '';
   /** Puts a .glb from Blender in use. Returns a sentence for the player; throws when the file cannot be read. */
-  function applyModels(buffer, from) {
-    const { models, skipped } = ModelLibrary.fromGLB(buffer);
+  function applyModels(buffer, from, pictures = {}) {
+    const { models, skipped, frames } = ModelLibrary.fromGLB(buffer, pictures);
     if (!models.size) throw new Error('Tidak ada objek bernama kunci model (misalnya s:house:0:0) di berkas ini.');
-    ModelLibrary.use(models, from);
+    ModelLibrary.use(models, from, frames);
     view.resetModels(); paintIcons();
     const unknown = [...models.keys()].filter(k => !ModelLibrary.known().has(k));
-    return `${models.size} model dimuat dari ${from.name}.` + (unknown.length ? ` Nama tidak dikenal, diabaikan: ${unknown.slice(0, 4).join(', ')}${unknown.length > 4 ? ', ...' : ''}.` : '') + (skipped.length ? ` ${skipped.length} objek tanpa nama kunci dilewati.` : '');
+    return `${models.size} model dimuat dari ${from.name}${frames.size ? `, ${frames.size} beranimasi` : ''}.` + (unknown.length ? ` Nama tidak dikenal, diabaikan: ${unknown.slice(0, 4).join(', ')}${unknown.length > 4 ? ', ...' : ''}.` : '') + (skipped.length ? ` ${skipped.length} objek tanpa nama kunci dilewati.` : '');
   }
   /** At start: the player's own file from this browser, else the site's models/library.glb, else the built-in models. */
   async function loadModels() {
     try {
       const own = await Vault.get('models');
-      if (own?.data) { modelNote = applyModels(own.data, { kind: 'local', name: own.name }); return; }
+      if (own?.data) { modelNote = applyModels(own.data, { kind: 'local', name: own.name }, await ModelLibrary.texturesOf(own.data)); return; }
     } catch { /* a broken stored file falls through to the site's library */ }
     try {
       const r = await fetch('models/library.glb', { cache: 'no-cache' });
-      if (r.ok) modelNote = applyModels(await r.arrayBuffer(), { kind: 'site', name: 'models/library.glb' });
+      if (r.ok) { const data = await r.arrayBuffer(); modelNote = applyModels(data, { kind: 'site', name: 'models/library.glb' }, await ModelLibrary.texturesOf(data)); }
     } catch { /* built-in models */ }
   }
   async function loadModelFile(file) {
@@ -8220,7 +9402,7 @@ function start(hot) {
     if (file.size > 60e6) { modelSay('Berkas terlalu besar (lebih dari 60 MB).'); return; }
     try {
       const data = await file.arrayBuffer();
-      modelNote = applyModels(data, { kind: 'local', name: file.name });
+      modelNote = applyModels(data, { kind: 'local', name: file.name }, await ModelLibrary.texturesOf(data));
       await Vault.put('models', { name: file.name, data, at: Date.now() });
       modelSay(modelNote); toast(`Model dari ${file.name} dipakai`);
     } catch (err) { modelSay(`Berkas tidak bisa dipakai: ${err.message || err}`); }
@@ -8259,6 +9441,10 @@ function start(hot) {
    Panduan lengkap ada di Text Editor Blender, teks PANDUAN.
 3. Ubah bentuk di Edit Mode. Warna mengikuti NAMA material: nama palet (Brick, Wood, Gold, ...)
    memakai warna palet; nama baru memakai Base Color.
+   Tekstur gambar (Image Texture ke Base Color, dengan UV) juga dibaca: warnanya diambil di
+   setiap titik sudut, jadi detail di antara titik hilang. Tambah potongan (Subdivide) untuk detail.
+   Animasi (keyframe posisi, rotasi, skala pada objek model atau anaknya) dibakar menjadi
+   8 pose yang diputar berulang di dalam game.
 4. File > Export > glTF 2.0, Format glTF Binary (.glb), pengaturan bawaan. Simpan sebagai library.glb.
 5. Di permainan: Pengaturan > Model 3D > Muat .glb dari Blender, atau seret berkasnya ke halaman.
    Untuk dipasang permanen di situs: taruh di public/models/library.glb pada repo.
@@ -8641,6 +9827,9 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   }
   function paintTrail() {
     const done = Profile.data.trail.done;
+    // The table leans toward the chosen chapter, as if the player bent over the sand map.
+    const at = CHAPTERS[picked]?.at;
+    if (at) { const board = $('trail-board').style; board.setProperty('--pan-x', `${(500 - at[0]) / 1000 * 22}%`); board.setProperty('--pan-y', `${(250 - at[1]) / 500 * 14}%`); board.setProperty('--pan-zoom', 1.08); }
     [...$('trail-pins').children].forEach((pin, i) => {
       const ch = CHAPTERS[i], b = pin.querySelector('button'), state = done.includes(ch.id) ? 'done' : unlocked(i) ? 'open' : 'locked';
       pin.className = `pin ${state}${i === picked ? ' picked' : ''}`;
@@ -8691,13 +9880,13 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     }
     if (kind === 'dalang') for (const s of ['L', 'R']) $('fig-' + s).classList.remove('talk');
     setText($('story-who'), NAMES[kind] || kind);
-    story.full = text; story.shown = 0; $('story-text').textContent = '';
+    story.full = say(text); story.shown = 0; $('story-text').textContent = '';
     setText($('story-next'), story.i === ch.scene.length - 1 ? 'Mulai babak' : 'Lanjut');
   }
   function typeStory(dt) {
     if (dialog !== 'story' || story.shown >= story.full.length) return;
     story.shown = Math.min(story.full.length, story.shown + dt * (calm ? 1e4 : 42));
-    setText($('story-text'), story.full.slice(0, Math.floor(story.shown)));
+    $('story-text').textContent = story.full.slice(0, Math.floor(story.shown));
   }
   function endStory() { const ch = story.ch; story.full = ''; close(); startChapter(ch); }
 
@@ -8713,7 +9902,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   function toast(text, time = 3400, warn = false) {
     const el = $('toast');
     lastToast = performance.now();
-    el.textContent = text; el.classList.toggle('warn', warn); el.classList.add('show');
+    el.textContent = say(text); el.classList.toggle('warn', warn); el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), time);
   }
@@ -9147,6 +10336,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('t-help', commands.help); click('t-settings', () => openSettings('sound'));
   click('t-credits', () => open('credits')); click('credits-close', close);
   click('event-close', hideEvent);
+  click('diplo-close', close);
   click('t-load', openSlots); click('o-slots', openSlots); click('slots-close', () => (playing ? openOptions() : close()));
   click('t-story', openTrail);
   click('h-settings', () => openSettings('sound')); click('o-settings', () => openSettings('sound'));
@@ -9205,6 +10395,9 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('s-mute', () => { commands.sound(); paintSettings(); });
   for (const b of $('s-theme').children) b.onclick = () => { chosen = b.dataset.v === 'auto' ? null : b.dataset.v === 'dark'; Store.set('night', chosen); applyLight(); paintSettings(); };
   for (const b of $('s-quality').children) b.onclick = () => { setQuality(b.dataset.v); paintSettings(); };
+  for (const b of $('s-lang').children) b.onclick = () => { Store.set('lang', b.dataset.v); setLanguage(b.dataset.v === 'en'); };
+  for (const b of $('s-text').children) b.onclick = () => { Store.set('textSize', +b.dataset.v); applyAccess(); paintSettings(); };
+  click('s-colorblind', () => { Store.set('colorblind', Store.get('colorblind') !== true); applyAccess(); paintSettings(); });
   click('s-cycle', () => { view.cycle = !view.cycle; Store.set('cycle', view.cycle); view.lightKey = null; paintSettings(); });
   click('s-routes', () => { commands.routes(); paintSettings(); });
   click('s-mini', () => { commands.mini(); paintSettings(); });
@@ -9306,21 +10499,50 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   /** One plaque per rival kingdom: when its army marches, and how its keraton stands. Click to look at it. */
   let rivalKey = '';
   function paintRivals() {
-    const list = session.rivals, key = JSON.stringify(list.map(r => [r.fallen, r.eta, Math.ceil(r.castle.keraton.health * 20), r.attacks]));
+    const list = session.rivals, key = JSON.stringify(list.map(r => [r.fallen, r.eta, Math.ceil(r.castle.keraton.health * 20), r.attacks, r.allied]));
     if (key === rivalKey) return;
     rivalKey = key;
     $('rivals').replaceChildren(...list.map(r => {
       const b = document.createElement('button'), flag = document.createElement('i'), name = document.createElement('b'), when = document.createElement('em'), note = document.createElement('small');
       flag.style.background = `linear-gradient(${r.lord.colors[0]} 50%, ${r.lord.colors[1]} 50%)`;
       name.textContent = r.lord.realm;
-      when.textContent = r.fallen ? 'takluk' : r.eta ? `${r.eta} hari` : 'bergerak';
+      when.textContent = r.fallen ? 'takluk' : r.allied ? 'sekutu' : r.eta ? `${r.eta} hari` : 'bergerak';
       note.textContent = r.fallen ? `${r.name} telah tunduk` : `${r.name}, keraton ${Math.ceil(r.castle.keraton.health * 100)}%`;
-      b.className = r.fallen ? 'fallen' : r.eta <= 2 ? 'soon' : '';
+      b.className = r.fallen ? 'fallen' : r.allied ? 'ally' : r.eta <= 2 ? 'soon' : '';
       b.title = `Lihat ${r.lord.realm}`;
       b.append(flag, name, when, note);
       b.onclick = () => { Sound.unlock(); view.focusTo = [...r.home]; view.sizeTo = Math.min(view.sizeTo, 14); };
       return b;
     }));
+    if (list.some(r => !r.fallen)) {
+      const d = document.createElement('button');
+      d.id = 'diplo-open'; d.className = 'diplo-open'; d.textContent = 'Diplomasi'; d.title = 'Kirim utusan: upeti, dagang, persekutuan';
+      d.onclick = () => { Sound.unlock(); open('diplo'); paintDiplo(); };
+      $('rivals').append(d);
+    }
+  }
+  /** The envoys' table: each rival's mood, with tribute, trade and alliance. */
+  function paintDiplo() {
+    const { castle } = session;
+    $('diplo-list').replaceChildren(...session.rivals.filter(r => !r.fallen).map(r => {
+      const li = document.createElement('li'), head = document.createElement('div'), flag = document.createElement('i'), name = document.createElement('b'), mood = document.createElement('span'), meter = document.createElement('div'), acts = document.createElement('div');
+      li.className = 'diplo';
+      flag.style.background = `linear-gradient(${r.lord.colors[0]} 50%, ${r.lord.colors[1]} 50%)`;
+      name.textContent = `${r.lord.realm}, ${r.name}`;
+      mood.textContent = r.mood; mood.className = 'mood';
+      meter.className = 'meter'; meter.style.setProperty('--v', r.relation / 100); meter.setAttribute('role', 'meter'); meter.setAttribute('aria-label', `Sikap ${r.mood}`); meter.setAttribute('aria-valuenow', Math.round(r.relation));
+      head.append(flag, name, mood);
+      const act = (label, fn, off = false) => { const b = document.createElement('button'); b.className = 'plain'; b.textContent = label; b.disabled = off; b.onclick = () => { const problem = fn(); if (problem) warn(problem); else { Sound.play('coin', .6); keep(); } paintDiplo(); rivalKey = ''; }; acts.append(b); };
+      acts.className = 'acts';
+      if (r.allied) { const p = document.createElement('p'); p.textContent = session.story ? 'Sekutu: tidak menyerang dan mengirim 25 kepeng tiap lima hari.' : 'Sekutu: tidak menyerang, mengirim 25 kepeng tiap lima hari, dan dihitung tunduk.'; acts.append(p); }
+      else act('Upeti 100 kepeng', () => r.gift(castle.stock));
+      act('Beli 50 bata (60 kepeng)', () => r.trade(castle.stock, 'brick'));
+      act('Jual 50 kayu (+35 kepeng)', () => r.trade(castle.stock, 'wood'));
+      if (!r.allied) act('Ajak bersekutu', () => { const p = r.ally(); if (!p) toast(`${r.lord.realm} kini sekutu Wilwatikta.`, 4200); return p; }, r.relation < 70);
+      li.append(head, meter, acts);
+      return li;
+    }));
+    setText($('diplo-note'), 'Upeti dan dagang menambah kepercayaan, yang perlahan pudar. Menyerang prajurit atau bangunan mereka merusaknya dan membatalkan persekutuan.');
   }
   function victory() {
     if (chapterOf(session)) { chapterCheck(true); return; }
@@ -9436,6 +10658,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     Sound.music(dialog === 'story' || dialog === 'trail' ? 'story' : !playing ? 'title' : dialog === 'defeat' ? 'story' : dialog === 'victory' ? 'title' : siege.phase === 'attack' ? 'battle' : 'peace');
     const dark = view.cycle ? view.daylight() : isNight() ? 1 : 0, rain = nature?.rain || 0;
     // Close views hear the village; far views hear the wind.
+    Sound.listen(view.focus[0], view.focus[1], view.yaw, view.size);
     const near = clamp(1.25 - view.size / 40, .15, 1);
     const [fx, fy] = view.focus, key = `${Math.round(fx / 3)}:${Math.round(fy / 3)}:${Math.round(view.size / 4)}`;
     if (key !== waterKey) {
@@ -9543,6 +10766,8 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   Sound.muted = Store.get('muted') === true;
   for (const k of VOLUMES) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
   applyLight();
+  applyAccess();
+  if (Store.get('lang') === 'en') setLanguage(true);
   view.setQuality(quality());
   loadModels();
   saved = hot?.save || Store.get('save');
@@ -9554,7 +10779,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     /** For checks: shows a generated world without playing it. */
     look(seed, size, kind) { const s = new Session(seed, generateWorld(seed, size, kind)); view.show(s); return s; },
     /** Plugs in an online account service; see Account. */
-    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, between, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
+    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, between, loadModels: async (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }, await ModelLibrary.texturesOf(buffer)) };
   requestAnimationFrame(frame);
 }
 

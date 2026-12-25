@@ -32,6 +32,8 @@ const Sound = (() => {
   const bus = {}, volume = { master: .9, music: .7, ambience: .75, effects: .85, voice: .9 }, buffers = {}, files = {}, last = {};
   /** Recorded advisor lines: the ids listed in audio/voice/voices.json, each fetched the first time it is wanted. */
   let voices = null, speaking = null;
+  /** Where the camera looks, for sounds placed on the map: x, y on the ground, yaw in degrees, size (zoom). */
+  const ear = { x: 0, y: 0, yaw: 0, size: 12 };
   const lines = {}, said = {};
   let mood = null, wanted = null, stinging = false, track = 0, music = null;
   const beds = {};
@@ -159,7 +161,10 @@ const Sound = (() => {
     /** Volume of one bus (master, music, ambience, effects, voice), 0 to 1. */
     volume(kind, value) { if (value === undefined) return volume[kind]; volume[kind] = clamp(value, 0, 1); apply(); },
     setMuted(value) { this.muted = value; apply(); },
-    play(name, level = .6) {
+    /** Moves the listener with the camera. */
+    listen(x, y, yaw, size) { Object.assign(ear, { x, y, yaw, size }); },
+    /** at: [x, y] on the map makes the sound come from there: panned left or right, and quieter the further it is. */
+    play(name, level = .6, at = null) {
       if (this.muted || !context || context.state !== 'running') return;
       const now = context.currentTime;
       // A crowd of identical sounds at once only adds loudness, so they are thinned out.
@@ -170,9 +175,17 @@ const Sound = (() => {
       if (!buffer) return;
       const source = context.createBufferSource(), gain = context.createGain();
       source.buffer = buffer; gain.gain.value = level * (takes.length ? .8 : 1);
+      let out = gain;
+      if (at) {
+        const dx = at[0] - ear.x, dy = at[1] - ear.y, a = ear.yaw * Math.PI / 180, right = dx * Math.cos(a) - dy * Math.sin(a);
+        const far = Math.hypot(dx, dy) / Math.max(4, ear.size * 1.5);
+        if (far > 1.6) return;
+        gain.gain.value *= clamp(1.3 - far, .12, 1);
+        if (context.createStereoPanner) { const pan = context.createStereoPanner(); pan.pan.value = clamp(right / Math.max(4, ear.size * 1.2), -.85, .85); gain.connect(pan); out = pan; }
+      }
       // Recordings vary a little in pitch, so repeats do not sound mechanical.
       if (takes.length) source.playbackRate.value = .94 + Math.random() * .12;
-      source.connect(gain).connect(bus.effects);
+      source.connect(gain); out.connect(bus.effects);
       source.start();
     },
     /** Switches the music to a mood: title, peace, battle or story. A sting that is playing finishes first. */

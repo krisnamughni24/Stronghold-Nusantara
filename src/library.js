@@ -228,7 +228,34 @@ const ModelLibrary = (() => {
    * its position does not (it only places the object in Blender), and its children are merged into it.
    * Returns { models: Map(key -> mesh), skipped: [names of unnamed or unknown nodes with meshes] }.
    */
-  function fromGLB(buffer) {
+  /** How many poses an animated model is baked into, and the longest clip used. */
+  const FRAMES = 8;
+  /**
+   * The pictures used as base colour textures in a .glb, decoded to pixels: { imageIndex: { w, h, data } }.
+   * Asynchronous (browsers decode images that way); fromGLB then reads colours from them.
+   */
+  async function texturesOf(buffer) {
+    const out = {};
+    try {
+      const dv = new DataView(buffer);
+      let at = 12, json = null, bin = null;
+      while (at < dv.byteLength) { const len = dv.getUint32(at, true), type = dv.getUint32(at + 4, true); if (type === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, at + 8, len))); else if (type === 0x004e4942) bin = new Uint8Array(buffer, at + 8, len); at += 8 + len; }
+      const used = new Set((json?.materials || []).map(m => m.pbrMetallicRoughness?.baseColorTexture?.index).filter(i => i !== undefined).map(i => json.textures?.[i]?.source).filter(i => i !== undefined));
+      for (const i of used) {
+        const img = json.images[i], view = img && json.bufferViews[img.bufferView];
+        if (!view || !bin || typeof createImageBitmap !== 'function') continue;
+        const bytes = new Uint8Array(bin.buffer, bin.byteOffset + (view.byteOffset || 0), view.byteLength);
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: img.mimeType || 'image/png' }));
+        const w = Math.min(bitmap.width, 1024), h = Math.min(bitmap.height, 1024), canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(bitmap, 0, 0, w, h);
+        out[i] = { w, h, data: ctx.getImageData(0, 0, w, h).data };
+      }
+    } catch { /* without pictures the models keep their material colours */ }
+    return out;
+  }
+
+  function fromGLB(buffer, pictures = {}) {
     const dv = new DataView(buffer);
     if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('Bukan berkas .glb (glTF biner).');
     let at = 12, json = null, bin = null;
@@ -240,6 +267,11 @@ const ModelLibrary = (() => {
     }
     if (!json || !bin) throw new Error('Berkas .glb tidak lengkap.');
     const read = reader(json, bin), models = new Map(), skipped = [];
+    /** The colour of a texture at a uv point (repeating), times the material's base colour. */
+    const sample = (pic, u, v, f) => {
+      const x = ((Math.floor(u * pic.w) % pic.w) + pic.w) % pic.w, y = ((Math.floor(v * pic.h) % pic.h) + pic.h) % pic.h, i = (y * pic.w + x) * 4;
+      return [pic.data[i] / 255 * f[0], pic.data[i + 1] / 255 * f[1], pic.data[i + 2] / 255 * f[2]];
+    };
     const colorOf = mat => {
       const name = (mat?.name || '').replace(/\.\d{3}$/, '');
       if (PALETTE[name] !== undefined) return [name, color3(name)];
@@ -252,7 +284,10 @@ const ModelLibrary = (() => {
         if ((prim.mode ?? 4) !== 4 || prim.attributes.POSITION === undefined) continue;
         const P = read(prim.attributes.POSITION), N = prim.attributes.NORMAL !== undefined ? read(prim.attributes.NORMAL) : null;
         const I = prim.indices !== undefined ? read(prim.indices) : Float32Array.from({ length: P.length / 3 }, (_, i) => i);
-        const [name, rgb] = colorOf(json.materials?.[prim.material]);
+        const mat = json.materials?.[prim.material], [name, rgb] = colorOf(mat), tex = mat?.pbrMetallicRoughness?.baseColorTexture;
+        // A textured material: the colour of each corner is read from the picture (detail between corners is lost).
+        const pic = tex && pictures[json.textures?.[tex.index]?.source], uvs = pic && prim.attributes[`TEXCOORD_${tex.texCoord || 0}`] !== undefined ? read(prim.attributes[`TEXCOORD_${tex.texCoord || 0}`]) : null;
+        const factor = mat?.pbrMetallicRoughness?.baseColorFactor || [1, 1, 1, 1];
         for (let t = 0; t + 2 < I.length; t += 3) {
           const corners = [I[t], I[t + 1], I[t + 2]].map(i => {
             const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
@@ -261,32 +296,67 @@ const ModelLibrary = (() => {
           let normals;
           if (N) normals = [I[t], I[t + 1], I[t + 2]].map(i => { const x = N[i * 3], y = N[i * 3 + 1], z = N[i * 3 + 2], v = [nm[0] * x + nm[3] * y + nm[6] * z, nm[1] * x + nm[4] * y + nm[7] * z, nm[2] * x + nm[5] * y + nm[8] * z], l = Math.hypot(...v) || 1; return v.map(c => c / l); });
           else { const n = cross(...corners), l = Math.hypot(...n) || 1; normals = [0, 1, 2].map(() => n.map(v => v / l)); }
-          for (let k = 0; k < 3; k++) { out.p.push(...corners[k]); out.n.push(...normals[k]); out.c.push(...rgb); }
-          out.m.push(name);
+          const ids = [I[t], I[t + 1], I[t + 2]];
+          for (let k = 0; k < 3; k++) { out.p.push(...corners[k]); out.n.push(...normals[k]); out.c.push(...(uvs ? sample(pic, uvs[ids[k] * 2], uvs[ids[k] * 2 + 1], factor) : rgb)); }
+          out.m.push(uvs ? 'Custom' : name);
         }
       }
     }
-    function walk(index, parent, model) {
-      const node = json.nodes[index], name = (node.name || '').trim();
+    // Animations: each node's translation, rotation and scale over time (linear; step keys hold).
+    const tracks = new Map();
+    let clip = 0;
+    for (const anim of json.animations || []) for (const ch of anim.channels || []) {
+      const s = anim.samplers[ch.sampler], path = ch.target?.path, node = ch.target?.node;
+      if (!s || node === undefined || !['translation', 'rotation', 'scale'].includes(path)) continue;
+      const times = read(s.input), values = read(s.output), size = path === 'rotation' ? 4 : 3, cubic = s.interpolation === 'CUBICSPLINE';
+      clip = Math.max(clip, times[times.length - 1] || 0);
+      if (!tracks.has(node)) tracks.set(node, {});
+      tracks.get(node)[path] = { times, values, size, cubic, step: s.interpolation === 'STEP' };
+    }
+    const pose = (node, index, time) => {
+      const t = tracks.get(index);
+      if (!t || time === null) return node;
+      const at = tr => {
+        const { times, values, size, cubic, step } = tr, n = times.length, value = i => Array.from({ length: size }, (_, k) => values[(cubic ? i * 3 + 1 : i) * size + k]);
+        if (time <= times[0] || n < 2) return value(0);
+        if (time >= times[n - 1]) return value(n - 1);
+        let i = 0; while (i < n - 2 && times[i + 1] < time) i++;
+        const a = value(i), b = value(i + 1), f = step ? 0 : (time - times[i]) / (times[i + 1] - times[i] || 1);
+        const mix = a.map((v, k) => v + (b[k] - v) * f);
+        if (size === 4) { const l = Math.hypot(...mix) || 1; return mix.map(v => v / l); }
+        return mix;
+      };
+      return { ...node, matrix: undefined, translation: t.translation ? at(t.translation) : node.translation, rotation: t.rotation ? at(t.rotation) : node.rotation, scale: t.scale ? at(t.scale) : node.scale };
+    };
+    const animated = index => tracks.has(index) || (json.nodes[index].children || []).some(animated);
+    function walk(index, parent, model, time = null) {
+      const node = pose(json.nodes[index], index, time), name = (node.name || '').trim();
       if (!model && KEY.test(name)) {
         // A model starts here: its position in Blender is only layout.
-        const mesh = { p: [], n: [], c: [], m: [] }, m = local(node, false);
-        if (node.mesh !== undefined) addMesh(mesh, node.mesh, m);
-        for (const c of node.children || []) walk(c, m, mesh);
+        const build = when => {
+          const mesh = { p: [], n: [], c: [], m: [] }, m = local(pose(json.nodes[index], index, when), false);
+          if (node.mesh !== undefined) addMesh(mesh, node.mesh, m);
+          for (const c of node.children || []) walk(c, m, mesh, when);
+          return mesh;
+        };
+        const mesh = build(null);
         if (mesh.p.length) models.set(name, mesh);
+        // An animated model is baked into a few poses, played in a loop by the game.
+        if (mesh.p.length && clip > 0 && animated(index)) frames.set(name, { seconds: clip, poses: Array.from({ length: FRAMES }, (_, f) => build(clip * f / FRAMES)) });
         return;
       }
       const m = model ? multiply(parent, local(node)) : identity();
       if (model) { if (node.mesh !== undefined) addMesh(model, node.mesh, m); }
       else if (node.mesh !== undefined) skipped.push(name || '(tanpa nama)');
-      for (const c of node.children || []) walk(c, m, model);
+      for (const c of node.children || []) walk(c, m, model, time);
     }
+    const frames = new Map();
     for (const n of json.scenes?.[json.scene || 0]?.nodes || json.nodes.map((_, i) => i)) walk(n, identity(), null);
-    return { models, skipped };
+    return { models, skipped, frames };
   }
 
   // ---------------------------------------------------------------- Use in the game
-  let active = null, source = null;
+  let active = null, source = null, poses = null;
   const recolor = (mesh, swap) => {
     if (!mesh) return null;
     const c = mesh.c.slice();
@@ -302,6 +372,8 @@ const ModelLibrary = (() => {
   /** The library's model for a game key, with the owner's colours filled in; null when the built-in one should be used. */
   function meshFor(key) {
     if (!active) return null;
+    // A baked pose of an animated model: key@frame.
+    if (key.includes('@')) { const [base, f] = key.split('@'); return poses?.get(base)?.poses[+f] || null; }
     const get = k => active.get(k) || null, [type, a, b, c] = key.split(':');
     switch (type) {
       case 's':
@@ -337,7 +409,11 @@ const ModelLibrary = (() => {
     /** The models in use as a .glb: edited ones where the library has them, built-in ones elsewhere. */
     exportCurrent() { return toGLB([...catalogue().map(e => ({ ...e, mesh: active?.get(e.key) || builtIn(e.key) })), ...[...(active?.keys() || [])].filter(k => !known().has(k)).map(key => ({ key, group: 'Lain-lain', label: '', mesh: active.get(key) }))]); },
     /** Puts a library in use (a Map from fromGLB), or goes back to the built-in models with null. */
-    use(models, from) { active = models && models.size ? models : null; source = active ? from : null; },
+    use(models, from, frames = null) { active = models && models.size ? models : null; source = active ? from : null; poses = active && frames?.size ? frames : null; },
+    /** Seconds of the loop of an animated model, or 0. */
+    animated(key) { return poses?.get(key)?.seconds || 0; },
+    get animations() { return poses ? poses.size : 0; },
+    texturesOf, FRAMES,
     get active() { return !!active; },
     get count() { return active ? active.size : 0; },
     get source() { return source; }

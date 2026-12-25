@@ -12,7 +12,7 @@ const Controls = {
 /** The player's own save slots, besides the automatic save behind Lanjutkan. Each holds { at, save }. */
 const SLOT_KEYS = ['slot-1', 'slot-2', 'slot-3'];
 /** Keys of the settings that travel with an exported progress file. */
-const SETTING_KEYS = ['muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'vol-voice', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
+const SETTING_KEYS = ['lang', 'textSize', 'colorblind', 'muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'vol-voice', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
 
 /**
  * The player's profile: display name, the leader for new games, a tally of games, and the story trail.
@@ -122,7 +122,10 @@ const CURSOR_ART = {
 };
 const CURSORS = Object.fromEntries(Object.entries(CURSOR_ART).map(([k, [body, x, y, fallback]]) => [k, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'>${body}</svg>`)}") ${x} ${y}, ${fallback}`]));
 const $ = id => document.getElementById(id);
-const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+/** English when the player chose it (lang.js); every text the game writes goes through here. */
+const Lang = { english: false };
+const say = text => (Lang.english ? tr(text) : text);
+const setText = (el, text) => { const shown = say(text); if (el.textContent !== shown) el.textContent = shown; };
 const MATERIALS = [['wood', 'Kayu'], ['brick', 'Bata'], ['gold', 'Kepeng']];
 /** weapon: the weapon a troop takes from the armory, shown after the price. */
 function costNode(c, weapon) {
@@ -226,25 +229,27 @@ function start(hot) {
     village.on('killed', mine(() => { if (quiet()) warn('Seorang warga gugur di luar tembok.'); }));
     village.on('looted', mine(n => { warn(`Lumbung dijarah, ${n} bahan pangan hilang.`); Sound.voice('seru-jarah'); }));
     village.on('delivered', mine(goods => { const el = $('s-' + (FOODS.some(([k]) => k === goods) ? 'rice' : goods)); if (!el) return; el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }));
-    castle.on('removed', mine((s, destroyed) => { if (destroyed) Sound.play('collapse'); }));
+    castle.on('removed', mine((s, destroyed) => { if (destroyed) Sound.play('collapse', .6, [s.cx, s.cy]); }));
     siege.on('started', mine((wave, owner) => { $('report').hidden = true; Sound.play('gong', .9); Sound.play('horn', .55); if (!owner) Sound.voice('seru-gelombang', 30); if (!owner) toast(`${siege.skin ? SKINS[siege.skin].name[0].toUpperCase() + SKINS[siege.skin].name.slice(1) : 'Gelombang ' + siege.wave} datang dari ${SIDE_NAME[siege.side]}`); }));
     for (const r of next.rivals) {
       r.on('warn', mine(days => { Sound.play('gong', .35); Sound.voice('seru-kabar', 30); toast(`Paduka, ${r.name} menghimpun pasukan. Mereka bergerak ${days > 1 ? days + ' hari lagi' : 'besok'}.`, 4200, true); }));
       r.on('march', mine(kinds => { const [hx, hy] = r.home; Sound.voice('seru-serang', 30); toast(`${r.lord.realm} menyerang! ${kinds.length} orang bergerak dari ${sideOf({ x: hx, y: hy })}.`, 4200, true); view.alerts.push({ x: hx, y: hy, t: 0 }); }));
+      r.on('tribute', mine(gold => { next.castle.stock.gold += gold; Sound.play('coin', .5); toast(`Upeti ${gold} kepeng dari sekutu ${r.lord.realm}.`, 2600); }));
+      r.on('betrayed', mine(() => { warn(`Persekutuan dengan ${r.lord.realm} putus. Mereka bersiap menyerang.`); }));
       r.on('fallen', mine(loot => { Sound.play('chime', .9); Sound.voice('seru-jatuh', 0); Profile.count('rivals'); toast(`Keraton ${r.lord.realm} jatuh! ${r.name} takluk. Rampasan ${loot.gold} kepeng, ${loot.wood} kayu, ${loot.brick} bata.`, 6000); keep(); if (next.won) setTimeout(mine(victory), 1400); }));
     }
     siege.on('cleared', mine((wave, r) => { Sound.play('chime', .7); Sound.play('cheer', .45); Sound.voice('seru-mundur', 30); if (!next.war && !next.castle.unlimited) Profile.best('best', wave); warned = false; report(wave, r); keep(); }));
     siege.on('climbed', mine(() => { if (quiet()) warn('Musuh naik ke tembok!'); Sound.voice('seru-tembok', 60); }));
     next.nature.on('season', mine(season => { Sound.voice(season === 'hujan' ? 'seru-hujan' : 'seru-kemarau', 0); toast(season === 'hujan' ? 'Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.' : 'Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.', 5200); }));
     siege.on('defeated', mine(reason => { Sound.play('gong', 1); Sound.sting('gugur'); Sound.voice('seru-kalah', 0); Profile.count('losses'); saved = null; Store.set('save', null); const n = siege.wave - 1; const gap = next.log?.breach, beaten = next.rivals.filter(r => r.fallen).length; $('defeat-text').textContent = reason === 'ruler' ? `${next.leader.title} ${next.leader.name} gugur di medan laga. Tanpa pemimpinnya, Wilwatikta tercerai-berai.` : (next.war ? `Keraton Wilwatikta direbut ${next.log?.from ? 'pasukan ' + next.log.from : 'musuh'} pada hari ${next.village.day + 1}. ${beaten ? `Anda sempat menundukkan ${beaten} dari ${next.rivals.length} kerajaan.` : 'Belum satu kerajaan pun tertunduk.'}` : (n ? `Benteng Anda menahan ${n} gelombang.` : 'Benteng jebol pada gelombang pertama.')) + (gap ? ` Pertahanan pertama kali ditembus di sisi ${sideOf(gap)}.` : ''); const ch = chapterOf(next); setText($('defeat-again'), ch ? 'Ulangi babak' : 'Coba lagi di peta ini'); setText($('defeat-new'), ch ? 'Kembali ke Jejak' : 'Pertempuran baru'); open('defeat'); }));
-    next.navy.on('trade', mine(gold => { Sound.play('coin', .6); toast(`Perahu dagang singgah di dermaga: +${gold} kepeng.`, 2600); }));
+    next.navy.on('trade', mine((gold, s) => { Sound.play('coin', .6, [s.cx, s.cy]); toast(`Perahu dagang singgah di dermaga: +${gold} kepeng.`, 2600); }));
     next.navy.on('landing', mine(n => { Sound.play('horn', .5); toast(`Perahu musuh membawa ${n} orang menuju pantai!`, 4200, true); }));
     next.navy.on('landed', mine(n => { if (quiet()) warn(`${n} penyerbu mendarat di pantai.`); }));
     next.navy.on('sunk', mine(b => { if (b.kind === 'musuh') { Sound.play('collapse', .5); toast('Jong perang menenggelamkan perahu musuh!', 3000); } }));
     session.army.on('deserted', mine(() => { warn('Kepeng habis. Seorang prajurit pulang karena tidak diupah.'); Sound.voice('seru-kas', 240); }));
     session.army.on('fallen', mine(() => { if (quiet()) warn('Seorang prajurit gugur.'); }));
     session.army.on('enlisted', mine(() => Sound.play('place', .5)));
-    siege.on('effect', mine(kind => { if (kind === 'clash') Sound.play('clash', .22); else if (kind === 'arrow') Sound.play('arrow', .25); else if (kind === 'cannon') Sound.play('cannon', .6); else if (kind === 'hit') Sound.play('place', .2); else if (kind === 'impact') Sound.play('collapse', .25); else if (kind === 'throw') Sound.play('remove', .5); else if (kind === 'ladder') { Sound.play('place', .7); if (quiet()) warn('Musuh memasang tangga di tembok!'); } else if (kind === 'pushed') { Sound.play('remove', .7); if (quiet()) toast('Tangga musuh didorong jatuh.'); } }));
+    siege.on('effect', mine((kind, x, y) => { const at = Number.isFinite(x) ? [x, y] : null; if (kind === 'clash') Sound.play('clash', .22, at); else if (kind === 'arrow') Sound.play('arrow', .25, at); else if (kind === 'cannon') Sound.play('cannon', .6, at); else if (kind === 'hit') Sound.play('place', .2, at); else if (kind === 'impact') Sound.play('collapse', .25, at); else if (kind === 'throw') Sound.play('remove', .5, at); else if (kind === 'ladder') { Sound.play('place', .7, at); if (quiet()) warn('Musuh memasang tangga di tembok!'); } else if (kind === 'pushed') { Sound.play('remove', .7); if (quiet()) toast('Tangga musuh didorong jatuh.'); } }));
     keep();
   }
   const sideOf = p => { const k = session.castle.keraton, dx = p.x - k.cx, dy = p.y - k.cy; return Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'timur' : 'barat' : dy > 0 ? 'utara' : 'selatan'; };
@@ -465,12 +470,56 @@ function start(hot) {
     const theme = chosen === true ? 'dark' : chosen === false ? 'light' : 'auto';
     for (const b of $('s-theme').children) b.setAttribute('aria-pressed', b.dataset.v === theme);
     for (const b of $('s-quality').children) b.setAttribute('aria-pressed', b.dataset.v === quality());
+    for (const b of $('s-text').children) b.setAttribute('aria-pressed', +b.dataset.v === (Store.get('textSize') || 1));
+    for (const b of $('s-lang').children) b.setAttribute('aria-pressed', b.dataset.v === (Lang.english ? 'en' : 'id'));
+    $('s-colorblind').setAttribute('aria-pressed', Store.get('colorblind') === true);
     $('s-cycle').setAttribute('aria-pressed', !!view.cycle); $('s-routes').setAttribute('aria-pressed', view.showRoutes); $('s-mini').setAttribute('aria-pressed', showMini);
     $('s-cursor').setAttribute('aria-pressed', Controls.cursor); $('s-invert').setAttribute('aria-pressed', Controls.turnSign < 0); $('s-edge').setAttribute('aria-pressed', Controls.edge);
     paintModelTab();
     const z = Math.round(Controls.zoomSpeed * 100); if (document.activeElement !== $('s-zoom')) $('s-zoom').value = z; setText($('s-zoom').nextElementSibling, z + '%');
   }
   function setQuality(q) { Store.set('quality', q); view.setQuality(q); }
+  // ---------------------------------------------------------------- Language
+  // Static texts of the page are swapped in place (the Indonesian kept to switch back); texts the game writes go through say().
+  const ORIGINAL = new WeakMap(), ATTRS = ['title', 'aria-label', 'placeholder'];
+  function translateTree(node) {
+    if (node.nodeType === 3) { swapText(node); return; }
+    if (node.nodeType !== 1 || node.closest?.('script,style,svg')) return;
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) swapText(n);
+    for (const el of [node, ...node.querySelectorAll('[title],[aria-label],[placeholder]')]) for (const a of ATTRS) {
+      if (!el.hasAttribute?.(a)) continue;
+      const key = 'data-id-' + a, src = el.getAttribute(key) ?? el.getAttribute(a), out = Lang.english ? tr(src) : src;
+      if (out !== src && !el.hasAttribute(key)) el.setAttribute(key, src);
+      if (el.getAttribute(a) !== out) el.setAttribute(a, out);
+    }
+  }
+  function swapText(n) {
+    if (n.parentElement?.closest('script,style,#story-text')) return;
+    const src = ORIGINAL.get(n) ?? n.data, t = src.trim();
+    if (!t || !/[a-z]/i.test(t)) return;
+    const out = Lang.english ? src.replace(t, tr(t)) : src;
+    if (out !== src) ORIGINAL.set(n, src);
+    if (n.data !== out) n.data = out;
+  }
+  function setLanguage(english) {
+    Lang.english = english;
+    root.lang = english ? 'en' : 'id';
+    translateTree(document.body);
+    paintSettings(); if (!playing) paintHome();
+  }
+  new MutationObserver(list => {
+    if (!Lang.english) return;
+    for (const m of list) { if (m.type === 'characterData') swapText(m.target); else for (const n of m.addedNodes) translateTree(n); }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  /** Text size for the cards and dialogs, and the colour-blind team colours. */
+  function applyAccess() {
+    const zoom = [1, 1.15, 1.3].includes(Store.get('textSize')) ? Store.get('textSize') : 1;
+    if (zoom === 1) delete root.dataset.text; else root.dataset.text = '';
+    root.style.setProperty('--text-zoom', zoom);
+    setTeamColors(Store.get('colorblind') === true);
+  }
   // ---------------------------------------------------------------- Models edited in Blender
   /** A small key-value store in IndexedDB, for files too big for localStorage. Fails quietly. */
   const Vault = {
@@ -489,23 +538,23 @@ function start(hot) {
   };
   let modelNote = '';
   /** Puts a .glb from Blender in use. Returns a sentence for the player; throws when the file cannot be read. */
-  function applyModels(buffer, from) {
-    const { models, skipped } = ModelLibrary.fromGLB(buffer);
+  function applyModels(buffer, from, pictures = {}) {
+    const { models, skipped, frames } = ModelLibrary.fromGLB(buffer, pictures);
     if (!models.size) throw new Error('Tidak ada objek bernama kunci model (misalnya s:house:0:0) di berkas ini.');
-    ModelLibrary.use(models, from);
+    ModelLibrary.use(models, from, frames);
     view.resetModels(); paintIcons();
     const unknown = [...models.keys()].filter(k => !ModelLibrary.known().has(k));
-    return `${models.size} model dimuat dari ${from.name}.` + (unknown.length ? ` Nama tidak dikenal, diabaikan: ${unknown.slice(0, 4).join(', ')}${unknown.length > 4 ? ', ...' : ''}.` : '') + (skipped.length ? ` ${skipped.length} objek tanpa nama kunci dilewati.` : '');
+    return `${models.size} model dimuat dari ${from.name}${frames.size ? `, ${frames.size} beranimasi` : ''}.` + (unknown.length ? ` Nama tidak dikenal, diabaikan: ${unknown.slice(0, 4).join(', ')}${unknown.length > 4 ? ', ...' : ''}.` : '') + (skipped.length ? ` ${skipped.length} objek tanpa nama kunci dilewati.` : '');
   }
   /** At start: the player's own file from this browser, else the site's models/library.glb, else the built-in models. */
   async function loadModels() {
     try {
       const own = await Vault.get('models');
-      if (own?.data) { modelNote = applyModels(own.data, { kind: 'local', name: own.name }); return; }
+      if (own?.data) { modelNote = applyModels(own.data, { kind: 'local', name: own.name }, await ModelLibrary.texturesOf(own.data)); return; }
     } catch { /* a broken stored file falls through to the site's library */ }
     try {
       const r = await fetch('models/library.glb', { cache: 'no-cache' });
-      if (r.ok) modelNote = applyModels(await r.arrayBuffer(), { kind: 'site', name: 'models/library.glb' });
+      if (r.ok) { const data = await r.arrayBuffer(); modelNote = applyModels(data, { kind: 'site', name: 'models/library.glb' }, await ModelLibrary.texturesOf(data)); }
     } catch { /* built-in models */ }
   }
   async function loadModelFile(file) {
@@ -513,7 +562,7 @@ function start(hot) {
     if (file.size > 60e6) { modelSay('Berkas terlalu besar (lebih dari 60 MB).'); return; }
     try {
       const data = await file.arrayBuffer();
-      modelNote = applyModels(data, { kind: 'local', name: file.name });
+      modelNote = applyModels(data, { kind: 'local', name: file.name }, await ModelLibrary.texturesOf(data));
       await Vault.put('models', { name: file.name, data, at: Date.now() });
       modelSay(modelNote); toast(`Model dari ${file.name} dipakai`);
     } catch (err) { modelSay(`Berkas tidak bisa dipakai: ${err.message || err}`); }
@@ -552,6 +601,10 @@ function start(hot) {
    Panduan lengkap ada di Text Editor Blender, teks PANDUAN.
 3. Ubah bentuk di Edit Mode. Warna mengikuti NAMA material: nama palet (Brick, Wood, Gold, ...)
    memakai warna palet; nama baru memakai Base Color.
+   Tekstur gambar (Image Texture ke Base Color, dengan UV) juga dibaca: warnanya diambil di
+   setiap titik sudut, jadi detail di antara titik hilang. Tambah potongan (Subdivide) untuk detail.
+   Animasi (keyframe posisi, rotasi, skala pada objek model atau anaknya) dibakar menjadi
+   8 pose yang diputar berulang di dalam game.
 4. File > Export > glTF 2.0, Format glTF Binary (.glb), pengaturan bawaan. Simpan sebagai library.glb.
 5. Di permainan: Pengaturan > Model 3D > Muat .glb dari Blender, atau seret berkasnya ke halaman.
    Untuk dipasang permanen di situs: taruh di public/models/library.glb pada repo.
@@ -934,6 +987,9 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   }
   function paintTrail() {
     const done = Profile.data.trail.done;
+    // The table leans toward the chosen chapter, as if the player bent over the sand map.
+    const at = CHAPTERS[picked]?.at;
+    if (at) { const board = $('trail-board').style; board.setProperty('--pan-x', `${(500 - at[0]) / 1000 * 22}%`); board.setProperty('--pan-y', `${(250 - at[1]) / 500 * 14}%`); board.setProperty('--pan-zoom', 1.08); }
     [...$('trail-pins').children].forEach((pin, i) => {
       const ch = CHAPTERS[i], b = pin.querySelector('button'), state = done.includes(ch.id) ? 'done' : unlocked(i) ? 'open' : 'locked';
       pin.className = `pin ${state}${i === picked ? ' picked' : ''}`;
@@ -984,13 +1040,13 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     }
     if (kind === 'dalang') for (const s of ['L', 'R']) $('fig-' + s).classList.remove('talk');
     setText($('story-who'), NAMES[kind] || kind);
-    story.full = text; story.shown = 0; $('story-text').textContent = '';
+    story.full = say(text); story.shown = 0; $('story-text').textContent = '';
     setText($('story-next'), story.i === ch.scene.length - 1 ? 'Mulai babak' : 'Lanjut');
   }
   function typeStory(dt) {
     if (dialog !== 'story' || story.shown >= story.full.length) return;
     story.shown = Math.min(story.full.length, story.shown + dt * (calm ? 1e4 : 42));
-    setText($('story-text'), story.full.slice(0, Math.floor(story.shown)));
+    $('story-text').textContent = story.full.slice(0, Math.floor(story.shown));
   }
   function endStory() { const ch = story.ch; story.full = ''; close(); startChapter(ch); }
 
@@ -1006,7 +1062,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   function toast(text, time = 3400, warn = false) {
     const el = $('toast');
     lastToast = performance.now();
-    el.textContent = text; el.classList.toggle('warn', warn); el.classList.add('show');
+    el.textContent = say(text); el.classList.toggle('warn', warn); el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), time);
   }
@@ -1440,6 +1496,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('t-help', commands.help); click('t-settings', () => openSettings('sound'));
   click('t-credits', () => open('credits')); click('credits-close', close);
   click('event-close', hideEvent);
+  click('diplo-close', close);
   click('t-load', openSlots); click('o-slots', openSlots); click('slots-close', () => (playing ? openOptions() : close()));
   click('t-story', openTrail);
   click('h-settings', () => openSettings('sound')); click('o-settings', () => openSettings('sound'));
@@ -1498,6 +1555,9 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('s-mute', () => { commands.sound(); paintSettings(); });
   for (const b of $('s-theme').children) b.onclick = () => { chosen = b.dataset.v === 'auto' ? null : b.dataset.v === 'dark'; Store.set('night', chosen); applyLight(); paintSettings(); };
   for (const b of $('s-quality').children) b.onclick = () => { setQuality(b.dataset.v); paintSettings(); };
+  for (const b of $('s-lang').children) b.onclick = () => { Store.set('lang', b.dataset.v); setLanguage(b.dataset.v === 'en'); };
+  for (const b of $('s-text').children) b.onclick = () => { Store.set('textSize', +b.dataset.v); applyAccess(); paintSettings(); };
+  click('s-colorblind', () => { Store.set('colorblind', Store.get('colorblind') !== true); applyAccess(); paintSettings(); });
   click('s-cycle', () => { view.cycle = !view.cycle; Store.set('cycle', view.cycle); view.lightKey = null; paintSettings(); });
   click('s-routes', () => { commands.routes(); paintSettings(); });
   click('s-mini', () => { commands.mini(); paintSettings(); });
@@ -1599,21 +1659,50 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   /** One plaque per rival kingdom: when its army marches, and how its keraton stands. Click to look at it. */
   let rivalKey = '';
   function paintRivals() {
-    const list = session.rivals, key = JSON.stringify(list.map(r => [r.fallen, r.eta, Math.ceil(r.castle.keraton.health * 20), r.attacks]));
+    const list = session.rivals, key = JSON.stringify(list.map(r => [r.fallen, r.eta, Math.ceil(r.castle.keraton.health * 20), r.attacks, r.allied]));
     if (key === rivalKey) return;
     rivalKey = key;
     $('rivals').replaceChildren(...list.map(r => {
       const b = document.createElement('button'), flag = document.createElement('i'), name = document.createElement('b'), when = document.createElement('em'), note = document.createElement('small');
       flag.style.background = `linear-gradient(${r.lord.colors[0]} 50%, ${r.lord.colors[1]} 50%)`;
       name.textContent = r.lord.realm;
-      when.textContent = r.fallen ? 'takluk' : r.eta ? `${r.eta} hari` : 'bergerak';
+      when.textContent = r.fallen ? 'takluk' : r.allied ? 'sekutu' : r.eta ? `${r.eta} hari` : 'bergerak';
       note.textContent = r.fallen ? `${r.name} telah tunduk` : `${r.name}, keraton ${Math.ceil(r.castle.keraton.health * 100)}%`;
-      b.className = r.fallen ? 'fallen' : r.eta <= 2 ? 'soon' : '';
+      b.className = r.fallen ? 'fallen' : r.allied ? 'ally' : r.eta <= 2 ? 'soon' : '';
       b.title = `Lihat ${r.lord.realm}`;
       b.append(flag, name, when, note);
       b.onclick = () => { Sound.unlock(); view.focusTo = [...r.home]; view.sizeTo = Math.min(view.sizeTo, 14); };
       return b;
     }));
+    if (list.some(r => !r.fallen)) {
+      const d = document.createElement('button');
+      d.id = 'diplo-open'; d.className = 'diplo-open'; d.textContent = 'Diplomasi'; d.title = 'Kirim utusan: upeti, dagang, persekutuan';
+      d.onclick = () => { Sound.unlock(); open('diplo'); paintDiplo(); };
+      $('rivals').append(d);
+    }
+  }
+  /** The envoys' table: each rival's mood, with tribute, trade and alliance. */
+  function paintDiplo() {
+    const { castle } = session;
+    $('diplo-list').replaceChildren(...session.rivals.filter(r => !r.fallen).map(r => {
+      const li = document.createElement('li'), head = document.createElement('div'), flag = document.createElement('i'), name = document.createElement('b'), mood = document.createElement('span'), meter = document.createElement('div'), acts = document.createElement('div');
+      li.className = 'diplo';
+      flag.style.background = `linear-gradient(${r.lord.colors[0]} 50%, ${r.lord.colors[1]} 50%)`;
+      name.textContent = `${r.lord.realm}, ${r.name}`;
+      mood.textContent = r.mood; mood.className = 'mood';
+      meter.className = 'meter'; meter.style.setProperty('--v', r.relation / 100); meter.setAttribute('role', 'meter'); meter.setAttribute('aria-label', `Sikap ${r.mood}`); meter.setAttribute('aria-valuenow', Math.round(r.relation));
+      head.append(flag, name, mood);
+      const act = (label, fn, off = false) => { const b = document.createElement('button'); b.className = 'plain'; b.textContent = label; b.disabled = off; b.onclick = () => { const problem = fn(); if (problem) warn(problem); else { Sound.play('coin', .6); keep(); } paintDiplo(); rivalKey = ''; }; acts.append(b); };
+      acts.className = 'acts';
+      if (r.allied) { const p = document.createElement('p'); p.textContent = session.story ? 'Sekutu: tidak menyerang dan mengirim 25 kepeng tiap lima hari.' : 'Sekutu: tidak menyerang, mengirim 25 kepeng tiap lima hari, dan dihitung tunduk.'; acts.append(p); }
+      else act('Upeti 100 kepeng', () => r.gift(castle.stock));
+      act('Beli 50 bata (60 kepeng)', () => r.trade(castle.stock, 'brick'));
+      act('Jual 50 kayu (+35 kepeng)', () => r.trade(castle.stock, 'wood'));
+      if (!r.allied) act('Ajak bersekutu', () => { const p = r.ally(); if (!p) toast(`${r.lord.realm} kini sekutu Wilwatikta.`, 4200); return p; }, r.relation < 70);
+      li.append(head, meter, acts);
+      return li;
+    }));
+    setText($('diplo-note'), 'Upeti dan dagang menambah kepercayaan, yang perlahan pudar. Menyerang prajurit atau bangunan mereka merusaknya dan membatalkan persekutuan.');
   }
   function victory() {
     if (chapterOf(session)) { chapterCheck(true); return; }
@@ -1729,6 +1818,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     Sound.music(dialog === 'story' || dialog === 'trail' ? 'story' : !playing ? 'title' : dialog === 'defeat' ? 'story' : dialog === 'victory' ? 'title' : siege.phase === 'attack' ? 'battle' : 'peace');
     const dark = view.cycle ? view.daylight() : isNight() ? 1 : 0, rain = nature?.rain || 0;
     // Close views hear the village; far views hear the wind.
+    Sound.listen(view.focus[0], view.focus[1], view.yaw, view.size);
     const near = clamp(1.25 - view.size / 40, .15, 1);
     const [fx, fy] = view.focus, key = `${Math.round(fx / 3)}:${Math.round(fy / 3)}:${Math.round(view.size / 4)}`;
     if (key !== waterKey) {
@@ -1836,6 +1926,8 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   Sound.muted = Store.get('muted') === true;
   for (const k of VOLUMES) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
   applyLight();
+  applyAccess();
+  if (Store.get('lang') === 'en') setLanguage(true);
   view.setQuality(quality());
   loadModels();
   saved = hot?.save || Store.get('save');
@@ -1847,6 +1939,6 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     /** For checks: shows a generated world without playing it. */
     look(seed, size, kind) { const s = new Session(seed, generateWorld(seed, size, kind)); view.show(s); return s; },
     /** Plugs in an online account service; see Account. */
-    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, between, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
+    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, between, loadModels: async (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }, await ModelLibrary.texturesOf(buffer)) };
   requestAnimationFrame(frame);
 }

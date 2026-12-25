@@ -65,8 +65,8 @@ class MiniMap {
       ctx.fillStyle = color; ctx.fill();
     };
     dots(village.people, 1.2 * ratio, '#fff');
-    dots(army.soldiers, 2.1 * ratio, '#ffe04a', '#3a2408');
-    dots(siege.attackers.filter(a => !a.guard), 2.1 * ratio, '#ff3d2a', '#3d0603');
+    dots(army.soldiers, 2.1 * ratio, TEAM.dotMine, TEAM.rimMine);
+    dots(siege.attackers.filter(a => !a.guard), 2.1 * ratio, TEAM.dotFoe, TEAM.rimFoe);
     for (const r of session.rivals || []) dots(r.folk, 1 * ratio, '#d8c8b0');
     // The part of the map that is on the screen.
     ctx.beginPath();
@@ -77,7 +77,7 @@ class MiniMap {
       const [dx, dy] = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] }[siege.side], [x, y] = at(mid + dx * 30, mid + dy * 30), t = Math.atan2(half - y, half - x);
       const point = (angle, r) => [x + Math.cos(t + angle) * r * ratio, y + Math.sin(t + angle) * r * ratio];
       ctx.beginPath(); ctx.moveTo(...point(0, 9)); ctx.lineTo(...point(2.4, 8)); ctx.lineTo(...point(-2.4, 8)); ctx.closePath();
-      ctx.fillStyle = '#ff3d2a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * ratio; ctx.stroke(); ctx.fill();
+      ctx.fillStyle = TEAM.alert; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5 * ratio; ctx.stroke(); ctx.fill();
     }
     for (const p of view.alerts) {
       const [x, y] = at(p.x, p.y), k = p.t % 1;

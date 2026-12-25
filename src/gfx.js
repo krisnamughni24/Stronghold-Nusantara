@@ -1,4 +1,12 @@
 // ---------- Drawing. Reads the session, never changes it.
+/** Colours that tell own and enemy units apart: the usual green and red, or blue and orange for colour-blind players. */
+const TEAM = {};
+function setTeamColors(safe) {
+  Object.assign(TEAM, safe
+    ? { mine: [.3, .62, 1, 1], foe: [1, .6, .12, 1], rival: [1, .55, .1, 1], good: [.3, .62, 1, 1], mid: [.95, .85, .3, 1], bad: [1, .55, .1, 1], dotMine: '#4aa3ff', rimMine: '#0b2a4a', dotFoe: '#ff9a1f', rimFoe: '#4a2300', alert: '#ff9a1f' }
+    : { mine: [.4, .85, .45, 1], foe: [.95, .35, .28, 1], rival: [.9, .3, .25, 1], good: [.45, .8, .4, 1], mid: [.95, .68, .25, 1], bad: [.95, .35, .28, 1], dotMine: '#ffe04a', rimMine: '#3a2408', dotFoe: '#ff3d2a', rimFoe: '#3d0603', alert: '#ff3d2a' });
+}
+setTeamColors(false);
 function terrainMesh(map) {
   const mesh = { p: [], n: [], c: [] }, size = map.size;
   const isMoat = (x, y) => isDitch(map.structure(x, y));
@@ -237,6 +245,9 @@ class View {
 
   /** x and z are map coordinates; yaw is clockwise from north, in degrees. */
   put(batch, key, x, y, z, yaw = 0, scale = 1, scaleY = scale, pitch = 0) {
+    // A model animated in Blender plays its baked poses in a loop.
+    const loop = ModelLibrary.active && ModelLibrary.animated(key);
+    if (loop) key += '@' + (Math.floor(this.time / loop * ModelLibrary.FRAMES) % ModelLibrary.FRAMES);
     this.euler.set(-pitch * RAD, -yaw * RAD, 0);
     batch.put(key, this.matrix.compose(this.position.set(x, y, -z), this.turn.setFromEuler(this.euler), this.scale.set(scale, scaleY, scale)));
   }
@@ -405,6 +416,8 @@ class View {
     // The volcano breathes.
     if (map.crater && dt && (this.puff = (this.puff || 0) - dt) <= 0) { this.puff = .45; const [x, z] = map.crater; this.smoke(x + Math.random() * 2 - 1, groundHeight(map, Math.floor(x), Math.floor(z)) + .4, z + Math.random() * 2 - 1, 1); }
     if (this.terrainDirty) { this.terrainDirty = false; this.terrain.geometry.dispose(); this.terrain.geometry = toGeometry(terrainMesh(map)); }
+    // Scenery is laid out once; with animated library models it is laid out again for each new pose.
+    if (ModelLibrary.animations) { const tick = Math.floor(this.time * ModelLibrary.FRAMES); if (tick !== this.poseTick) { this.poseTick = tick; this.sceneryDirty = true; } }
     if (this.sceneryDirty) { this.sceneryDirty = false; this.drawScenery(map); }
     this.actors.begin();
     this.drawStructures(dt);
@@ -786,9 +799,9 @@ class View {
       box(-width / 2, -width / 2 + width * clamp(value, 0, 1), 2.5, -2.5, color);
     };
     for (const s of castle.structures) if (s.health < 1 && s.kind !== 'trap' && s.kind !== 'keraton')
-      bar(s.cx, s.def.tall + .25, s.cy, 34, s.health, s.health > .6 ? [.45, .8, .4, 1] : s.health > .3 ? [.95, .68, .25, 1] : [.95, .35, .28, 1]);
+      bar(s.cx, s.def.tall + .25, s.cy, 34, s.health, s.health > .6 ? TEAM.good : s.health > .3 ? TEAM.mid : TEAM.bad);
     for (const r of this.session.rivals) for (const s of r.castle.structures) if (s.health < 1 && s.kind !== 'trap')
-      bar(s.cx, s.def.tall + .25, s.cy, s.kind === 'keraton' ? 50 : 34, s.health, [.9, .3, .25, 1]);
+      bar(s.cx, s.def.tall + .25, s.cy, s.kind === 'keraton' ? 50 : 34, s.health, TEAM.rival);
     // An exclamation mark over any workplace that stands still.
     const { village } = this.session, blink = .75 + Math.sin(this.time * 4) * .25;
     for (const s of village.workplaces) {
@@ -799,8 +812,8 @@ class View {
       box(-9, 9, 28, -2, [.16, .1, .05, .85]);
       box(-2.5, 2.5, 24, 9, [1, .8, .3, blink]); box(-2.5, 2.5, 6, 1.5, [1, .8, .3, blink]);
     }
-    for (const s of this.session.army.soldiers) if (s.hp < s.def.hp || this.selected.has(s)) bar(s.x, 1.3 + (this.heights.get(s) ?? 0), s.y, 24, s.hp / s.def.hp, [.4, .85, .45, 1]);
-    for (const a of siege.attackers) if (a.hp < a.maxHp) bar(a.x, ({ ram: 1.6, catapult: 2.2, belfry: 3.2 }[a.def.kind] || 1.25) + (this.heights.get(a) ?? 0), a.y, 24, a.hp / a.maxHp, [.95, .35, .28, 1]);
+    for (const s of this.session.army.soldiers) if (s.hp < s.def.hp || this.selected.has(s)) bar(s.x, 1.3 + (this.heights.get(s) ?? 0), s.y, 24, s.hp / s.def.hp, TEAM.mine);
+    for (const a of siege.attackers) if (a.hp < a.maxHp) bar(a.x, ({ ram: 1.6, catapult: 2.2, belfry: 3.2 }[a.def.kind] || 1.25) + (this.heights.get(a) ?? 0), a.y, 24, a.hp / a.maxHp, TEAM.foe);
     b.end();
   }
 

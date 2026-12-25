@@ -176,7 +176,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 #trail{position:fixed;inset:0;z-index:4;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#5b3a1f 0,#2e1c0e 62%,#160c05 100%);color:var(--ink)}
 :root.night #trail{background:radial-gradient(ellipse at 50% 60%,#3d2715 0,#1c1108 62%,#0b0603 100%)}
 #trail-table{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 0}
-#trail-board{position:absolute;left:50%;top:50%;width:min(1180px,128vh,96vw);aspect-ratio:2/1;transform:translate(-58%,-44%) rotateX(46deg);transform-style:preserve-3d;border-radius:10px;box-shadow:0 0 0 14px #4a2c14,0 0 0 18px #2a170a,0 0 0 20px #c99a45,0 60px 80px rgb(0 0 0/.6)}
+#trail-board{position:absolute;left:50%;top:50%;width:min(1180px,128vh,96vw);aspect-ratio:2/1;transform:translate(calc(-58% + var(--pan-x,0%)),calc(-44% + var(--pan-y,0%))) rotateX(46deg) scale(var(--pan-zoom,1));transition:transform .9s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;border-radius:10px;box-shadow:0 0 0 14px #4a2c14,0 0 0 18px #2a170a,0 0 0 20px #c99a45,0 60px 80px rgb(0 0 0/.6)}
 #trail-map{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;display:block}
 #trail-map .sea1{stop-color:#4e8aa0}#trail-map .sea2{stop-color:#22526a}
 #trail-map .wave{fill:none;stroke:#bfe1ea;stroke-width:1.2;opacity:.18}
@@ -209,6 +209,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .pin.picked .stand{filter:drop-shadow(0 0 6px #ffe29a) drop-shadow(0 0 2px #ffe29a)}
 .pin .cloth:hover,.pin .cloth:focus-visible{filter:brightness(1.18)}
 @keyframes flap{50%{transform:skewY(-5deg) scaleX(.94)}}
+@media(prefers-reduced-motion:reduce){#trail-board{transition:none}}
 #trail-head{position:absolute;left:24px;top:18px;color:#f6e6bf;text-shadow:0 2px 6px rgb(0 0 0/.6)}
 #trail-head h2{margin:0;font:400 44px/1 Rakkas,Georgia,serif;color:#f2c25a}
 #trail-head p{margin:2px 0 0;font-size:16px;font-weight:700}
@@ -737,6 +738,8 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .sheet dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;margin:0 0 20px}
 .sheet dt{font-weight:700;color:var(--bad)}
 .sheet dd{margin:0}
+/* Larger text: the cards and dialogs that are read grow; the play area and the bottom panel keep their size. */
+:root[data-text] :is(.sheet>div,#toast,#hint,#event,#coach,#goals,#report,#editor,#title,#home-card){zoom:var(--text-zoom)}
 #slot-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
 .slot{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px}
 .slot>div:first-child{flex:1;display:grid;gap:2px}
@@ -745,6 +748,22 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .slot small{font-size:14px;color:var(--soft)}
 .slot-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .slot-acts button{padding:8px 12px;min-height:40px}
+#diplo-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.diplo{padding:12px 14px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px}
+.diplo>div:first-child{display:flex;align-items:center;gap:10px}
+.diplo i{width:22px;height:22px;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.3);flex:none}
+.diplo b{flex:1;font-size:17px}
+.diplo .mood{font-weight:700;color:var(--soft)}
+.diplo .meter{height:8px;margin:8px 0 10px;border-radius:4px;background:var(--track);overflow:hidden}
+.diplo .meter::before{content:"";display:block;height:100%;width:calc(var(--v) * 100%);background:var(--good)}
+.diplo .acts{display:flex;flex-wrap:wrap;gap:8px}
+.diplo .acts button{padding:8px 12px;min-height:40px;font-size:15px}
+.diplo .acts button:disabled{opacity:.5;cursor:default}
+.diplo .acts p{margin:0 0 4px;width:100%;font-size:15px;color:var(--good);font-weight:700}
+#rivals .diplo-open{pointer-events:auto;display:block;width:100%;margin-top:6px;padding:8px 10px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px;font-weight:700;color:var(--ink)}
+#rivals .diplo-open:hover{background:var(--pick)}
+@media(max-width:700px){#rivals .diplo-open{width:auto;margin-top:0;padding:2px 8px;font-size:13px}}
+#rivals button.ally{opacity:.85}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .row.left{justify-content:flex-start;margin-bottom:10px}
 .sheet .note{font-size:15px;color:var(--soft);margin:12px 0}
@@ -895,6 +914,11 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <p class="note">Musik digubah untuk permainan ini dan dimainkan dengan rekaman alat musik orkestra sungguhan, dipadu gamelan. Suara alam, warga, dan pertempuran berubah mengikuti apa yang terlihat di kamera.</p>
  </section>
  <section id="spane-view" role="tabpanel" aria-labelledby="stab-view" hidden>
+  <h3>Bahasa / Language</h3>
+  <div id="s-lang" class="choice three" role="group" aria-label="Bahasa / Language"><button data-v="id"><b>Indonesia</b><span>bahasa asli</span></button><button data-v="en"><b>English</b><span>terjemahan</span></button></div>
+  <h3>Ukuran teks</h3>
+  <div id="s-text" class="choice three" role="group" aria-label="Ukuran teks"><button data-v="1"><b>Biasa</b><span>100%</span></button><button data-v="1.15"><b>Besar</b><span>115%</span></button><button data-v="1.3"><b>Sangat besar</b><span>130%</span></button></div>
+  <div class="toggles"><button id="s-colorblind" aria-pressed="false">Warna ramah buta warna: pasukan sendiri biru, musuh jingga</button></div>
   <h3>Tema antarmuka</h3>
   <div id="s-theme" class="choice three" role="group" aria-label="Tema"><button data-v="light"><b>Terang</b><span>daun lontar</span></button><button data-v="dark"><b>Gelap</b><span>kayu jati</span></button><button data-v="auto"><b>Ikuti perangkat</b><span>otomatis</span></button></div>
   <h3>Kualitas grafis</h3>
@@ -913,7 +937,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <p id="m-note" class="note" role="status"></p>
   <ol class="steps">
    <li>Unduh paket Blender, lalu buka berkas <b>.blend</b> di dalamnya. Setiap objek adalah satu model, dan namanya adalah kunci model, misalnya <b>s:house:0:0</b>.</li>
-   <li>Ubah bentuk di Edit Mode, atau tambahkan objek sebagai anak (parent) sebuah model. Warna mengikuti nama material.</li>
+   <li>Ubah bentuk di Edit Mode, atau tambahkan objek sebagai anak (parent) sebuah model. Warna mengikuti nama material; tekstur gambar dibaca per titik sudut, dan animasi keyframe diputar berulang.</li>
    <li>Ekspor lewat File &gt; Export &gt; glTF 2.0 dengan format glTF Binary (.glb), lalu muat di sini atau seret berkasnya ke halaman. Model yang tidak diubah tetap memakai versi bawaan.</li>
   </ol>
  </section>
@@ -948,6 +972,12 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
  </dl>
  <div class="row"><button id="credits-close" class="main">Kembali</button></div>
 </div></div>
+<div id="diplo" class="sheet" role="dialog" aria-modal="true" aria-labelledby="diplo-title" hidden><div>
+ <h2 id="diplo-title">Diplomasi</h2>
+ <p id="diplo-note"></p>
+ <ol id="diplo-list"></ol>
+ <div class="row"><button id="diplo-close" class="main">Kembali</button></div>
+</div></div>
 <div id="slots" class="sheet" role="dialog" aria-modal="true" aria-labelledby="slots-title" hidden><div>
  <h2 id="slots-title">Simpan atau muat</h2>
  <p id="slots-note"></p>
@@ -973,7 +1003,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <dt>Di atas tembok</dt><dd>Pasang tangga di sisi dalam tembok, lalu kirim prajurit ke atas. Pemanah di sana menembak lebih jauh dan lebih terlindung.</dd>
   <dt>Menara</dt><dd>Setiap menara dan meriam perlu satu warga sebagai penjaga. Yang bertanda seru masih kosong dan tidak menembak.</dd>
   <dt>Tembok</dt><dd>Pilih alat, lalu seret di peta. Tombol Kotak (atau Shift) langsung menggambar kelilingnya. Gapura dan menara dipasang di atas tembok.</dd>
-  <dt>Kentongan</dt><dd>Pukul (L) supaya semua warga selain penjaga berlindung di keraton. Pukul lagi untuk kembali bekerja.</dd>
+  <dt>Dermaga dan perahu</dt><dd>Di peta berair, dermaga mendatangkan perahu dagang pembawa kepeng dan menjaga pantai dengan jong perang. Di pesisir, sebagian penyerbu bisa mendarat dari laut.</dd><dt>Diplomasi</dt><dd>Dalam Perang Kerajaan, kirim upeti, berdagang, atau ajak bersekutu lewat tombol Diplomasi di bawah daftar kerajaan. Sekutu tidak menyerang dan mengirim upeti.</dd><dt>Penyunting Peta</dt><dd>Gambar medan sendiri dari menu utama, pasang bangunan awal, atur tujuan, lalu mainkan atau simpan sebagai berkas.</dd><dt>Kentongan</dt><dd>Pukul (L) supaya semua warga selain penjaga berlindung di keraton. Pukul lagi untuk kembali bekerja.</dd>
   <dt>Tetikus</dt><dd>Seret tanpa alat untuk menggeser, roda untuk memperbesar, arahkan ke bangunan untuk melihat keadaannya.</dd>
   <dt>Papan ketik</dt><dd>1 sampai 9 memilih bangunan, C menukar kategori, K membuka kitab juru tulis, J peta mini, Spasi menjeda, Esc membuka menu, X membongkar, WASD, Q, E, dan Ctrl+Z.</dd>
   <dt>Layar sentuh</dt><dd>Satu jari membangun, dua jari menggeser dan memperbesar. Sentuh bangunan untuk melihat keadaannya.</dd>

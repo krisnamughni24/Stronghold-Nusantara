@@ -91,7 +91,8 @@ class Session {
     else if (this.siege.phase === 'peace' && !this.castle.unlimited && !this.peaceful && (this.siege.wait -= dt) <= 0) this.siege.startWave();
   }
   /** Every rival keraton has fallen. */
-  get won() { return !!this.rivals.length && this.rivals.every(r => r.fallen); }
+  /** Every rival taken, or (outside the story, where history wants conquest) bound by alliance. */
+  get won() { return !!this.rivals.length && this.rivals.every(r => r.fallen || (r.allied && !this.story)); }
   /** The rival whose army marches soonest. */
   get nextRival() { return this.rivals.filter(r => !r.fallen).sort((a, b) => a.eta - b.eta)[0] || null; }
   get enclosure() { return this.cached ||= analyzeEnclosure(this.map, this.castle.keraton); }
