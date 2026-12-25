@@ -9,6 +9,8 @@ const Controls = {
   turnSign: Store.get('invert') ? -1 : 1, zoomSpeed: Store.get('zoomSpeed') || 1, cursor: Store.get('cursor') !== false, edge: Store.get('edge') === true,
   set(key, value) { Store.set(key, value); if (key === 'invert') this.turnSign = value ? -1 : 1; else if (key === 'zoomSpeed') this.zoomSpeed = value; else if (key === 'cursor') this.cursor = value; else if (key === 'edge') this.edge = value; }
 };
+/** The player's own save slots, besides the automatic save behind Lanjutkan. Each holds { at, save }. */
+const SLOT_KEYS = ['slot-1', 'slot-2', 'slot-3'];
 /** Keys of the settings that travel with an exported progress file. */
 const SETTING_KEYS = ['muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
 
@@ -43,7 +45,9 @@ const Profile = (() => {
     bundle() {
       const settings = {};
       for (const k of SETTING_KEYS) { const v = Store.get(k); if (v !== null && v !== undefined) settings[k] = v; }
-      return { game: 'stronghold-nusantara', v: 1, at: new Date().toISOString(), profile: data, settings, save: Store.get('save') };
+      const slots = {};
+      for (const k of SLOT_KEYS) { const v = Store.get(k); if (v) slots[k] = v; }
+      return { game: 'stronghold-nusantara', v: 1, at: new Date().toISOString(), profile: data, settings, save: Store.get('save'), slots };
     },
     /** Applies a bundle from bundle(); returns an error text, or '' when it worked. */
     restore(b) {
@@ -51,10 +55,11 @@ const Profile = (() => {
       data = clean(b.profile);
       for (const k of SETTING_KEYS) if (b.settings && k in b.settings && ['boolean', 'number', 'string', 'object'].includes(typeof b.settings[k])) Store.set(k, b.settings[k]);
       if (b.save && typeof b.save === 'object') Store.set('save', b.save);
+      for (const k of SLOT_KEYS) if (b.slots?.[k] && typeof b.slots[k] === 'object') Store.set(k, b.slots[k]);
       this.save();
       return '';
     },
-    reset() { data = blank(); Store.set('profile', null); for (const k of [...SETTING_KEYS, 'save', 'account']) Store.set(k, null); }
+    reset() { data = blank(); Store.set('profile', null); for (const k of [...SETTING_KEYS, ...SLOT_KEYS, 'save', 'account']) Store.set(k, null); }
   };
 })();
 
@@ -286,11 +291,70 @@ function start(hot) {
   function toTitle() { keep(); close(); demo(); offerResume(); }
   function offerResume() {
     paintHome();
-    const ok = (saved?.v === 1 || saved?.v === 2) && Array.isArray(saved.built) && (saved.built.length || saved.wave);
+    const ok = usable(saved);
     $('t-resume').hidden = !ok;
-    const ch = CHAPTERS.find(x => x.id === saved?.story);
-    if (ok && ch) setText($('t-resume-note'), `Kisah: ${ch.title}, ${ch.year}`);
-    else if (ok) setText($('t-resume-note'), (saved.war ? `Perang melawan ${saved.war.lords.map(id => LORDS[id]?.realm).join(', ')}` : saved.wave ? `Setelah gelombang ${saved.wave}` : 'Benteng terakhir') + (saved.world ? `, ${WORLDS[saved.world.kind]?.name.toLowerCase() || 'medan'} ${saved.world.size}\u00d7${saved.world.size}` : ', peta klasik'));
+    if (ok) setText($('t-resume-note'), describe(saved));
+    const kept = SLOT_KEYS.filter(k => usable(Store.get(k)?.save)).length;
+    $('t-load').hidden = !kept;
+    setText($('t-load-note'), `${kept} dari ${SLOT_KEYS.length} slot terisi`);
+  }
+  /** Whether a saved game can be loaded. */
+  const usable = s => (s?.v === 1 || s?.v === 2) && Array.isArray(s.built) && (s.built.length || s.wave);
+  /** One line about a saved game: the chapter, or the war, or the waves held, and the map. */
+  function describe(s) {
+    const ch = CHAPTERS.find(x => x.id === s?.story);
+    if (ch) return `Kisah: ${ch.title}, ${ch.year}`;
+    return (s.war ? `Perang melawan ${s.war.lords.map(id => LORDS[id]?.realm).join(', ')}` : s.wave ? `Setelah gelombang ${s.wave}` : 'Benteng terakhir') + (s.world ? `, ${WORLDS[s.world.kind]?.name.toLowerCase() || 'medan'} ${s.world.size}\u00d7${s.world.size}` : ', peta klasik');
+  }
+
+  // ---------------------------------------------------------------- Save slots
+  /** Opens the list of slots; while playing they can be written, from the main menu only loaded. */
+  function openSlots() {
+    open('slots');
+    paintSlots();
+  }
+  function paintSlots() {
+    const list = $('slot-list'), canSave = playing;
+    setText($('slots-title'), canSave ? 'Simpan atau muat' : 'Muat simpanan');
+    setText($('slots-note'), canSave ? 'Simpan benteng ini ke salah satu slot, atau muat simpanan lain. Menyimpan hanya bisa saat tidak diserang.' : 'Pilih simpanan untuk dilanjutkan.');
+    list.replaceChildren();
+    const row = (title, entry, key) => {
+      const li = document.createElement('li'), info = document.createElement('div'), acts = document.createElement('div');
+      li.className = 'slot'; acts.className = 'slot-acts';
+      const b = document.createElement('b'), span = document.createElement('span'), small = document.createElement('small');
+      b.textContent = title;
+      const ok = usable(entry?.save);
+      span.textContent = ok ? describe(entry.save) : 'Kosong';
+      small.textContent = ok && entry.at ? new Date(entry.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      info.append(b, span, small);
+      const act = (label, fn, cls = 'plain') => { const btn = document.createElement('button'); btn.className = cls; btn.textContent = label; btn.onclick = fn; acts.append(btn); return btn; };
+      if (key && canSave) act('Simpan di sini', () => saveSlot(key));
+      if (ok) act('Muat', () => loadSlot(entry.save));
+      if (key && ok) {
+        const del = act('Hapus', () => {
+          if (del.dataset.sure) { Store.set(key, null); paintSlots(); if (!playing) offerResume(); return; }
+          del.dataset.sure = '1'; del.textContent = 'Yakin hapus?';
+        });
+      }
+      li.append(info, acts);
+      list.append(li);
+    };
+    const auto = playing ? null : saved;
+    if (auto && usable(auto)) row('Simpanan otomatis', { save: auto, at: null }, null);
+    SLOT_KEYS.forEach((k, i) => row(`Slot ${i + 1}`, Store.get(k), k));
+  }
+  function saveSlot(key) {
+    if (session.siege.phase !== 'peace') { warn('Tidak bisa menyimpan saat diserang'); return; }
+    const entry = { at: new Date().toISOString(), save: session.save() };
+    Store.set(key, entry);
+    keep();
+    Sound.play('chime', .5);
+    toast(`Tersimpan di Slot ${SLOT_KEYS.indexOf(key) + 1}.`);
+    paintSlots();
+  }
+  function loadSlot(save) {
+    try { const s = Session.load(save); close(); applyChapter(s, false); use(s, true); }
+    catch { warn('Simpanan ini tidak bisa dimuat'); }
   }
 
   // ---------------------------------------------------------------- Choosing a world
@@ -380,7 +444,8 @@ function start(hot) {
   let settingsTab = 'sound';
   const SETTING_TABS = ['sound', 'view', 'control', 'model', 'data'];
   const VOLUMES = ['master', 'music', 'ambience', 'effects'];
-  const quality = () => Store.get('quality') || (matchMedia('(pointer: coarse)').matches ? 'mid' : 'high');
+  /** The chosen quality; until the player chooses, the level the game settled on by itself (high to begin with). */
+  const quality = () => Store.get('quality') || Store.get('quality-auto') || 'high';
   function openSettings(tabName = settingsTab) { open('settings'); showSettings(tabName); }
   function showSettings(name) {
     settingsTab = name;
@@ -533,7 +598,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     if (ch.every) s.siege.on('cleared', () => { s.siege.wait = ch.every * DAY; });
   }
   function startChapter(ch) {
-    const war = ch.mode === 'war' ? { lords: ch.lords, difficulty: ch.level || 'sedang' } : null;
+    const war = ch.mode === 'war' ? { lords: ch.lords, difficulty: ch.level || 'sedang', pace: ch.pace } : null;
     const next = made(ch.world.seed, ch.world, ch.stock, war, { ...ch.leader });
     next.story = ch.id;
     applyChapter(next, true);
@@ -682,7 +747,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   function open(id) { close(); $('options').hidden = true; dialog = id; $(id).hidden = false; root.classList.add('dialog'); $(id).querySelector('button')?.focus({ preventScroll: true }); }
   function openOptions() {
     open('options');
-    for (const id of ['o-free', 'o-map', 'o-quit', 'o-routes']) $(id).hidden = !playing;
+    for (const id of ['o-free', 'o-map', 'o-quit', 'o-routes', 'o-slots']) $(id).hidden = !playing;
     setText($('options-title'), playing ? 'Menu permainan' : 'Pengaturan'); setText($('o-close'), playing ? 'Lanjutkan permainan' : 'Kembali');
   }
   function close() { if (dialog) $(dialog).hidden = true; dialog = null; root.classList.remove('dialog'); if (!playing) paintHome(); }
@@ -1099,6 +1164,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('t-sample', () => play(4, true));
   click('t-help', commands.help); click('t-settings', () => openSettings('sound'));
   click('t-credits', () => open('credits')); click('credits-close', close);
+  click('t-load', openSlots); click('o-slots', openSlots); click('slots-close', () => (playing ? openOptions() : close()));
   click('t-story', openTrail);
   click('h-settings', () => openSettings('sound')); click('o-settings', () => openSettings('sound'));
   click('h-sound', () => { commands.sound(); paintHome(); });
@@ -1408,17 +1474,52 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     });
   }
 
+  // With no quality chosen, the game steps down by itself while frames stay slow (under about 32 per second).
+  const frames = { times: [], wait: 6 };
+  function watchFrames(dt) {
+    if (Store.get('quality') || !playing || paused || dialog || document.hidden) { frames.times.length = 0; return; }
+    if ((frames.wait -= dt) > 0) return;          // the first seconds build models and shadows
+    frames.times.push(dt);
+    if (frames.times.length < 240) return;
+    const median = frames.times.sort((a, b) => a - b)[120], now = quality();
+    frames.times.length = 0; frames.wait = 4;
+    if (median <= 1 / 32 || now === 'low') return;
+    const next = now === 'high' ? 'mid' : 'low';
+    Store.set('quality-auto', next); view.setQuality(next);
+    toast(`Grafis diturunkan ke ${next === 'mid' ? 'Sedang' : 'Hemat'} agar permainan lancar. Ubah di Pengaturan.`, 5200);
+  }
+
   // ---------------------------------------------------------------- Loop
   const STEP = 1 / 30;
   let before = performance.now();
+  /** Everything that walks, rides, flies or swims: drawn between its last two simulation steps. */
+  const movers = () => [session.village.people, session.army.soldiers, session.siege.attackers, session.nature?.animals || [], ...session.rivals.map(r => r.folk), session.boats || []];
+  function rememberPositions() {
+    for (const list of movers()) for (const e of list) { e._px = e.x; e._py = e.y; }
+  }
+  /** Moves every mover to where it is between steps (alpha 0..1), and returns a function that puts them back. */
+  function between(alpha) {
+    const moved = [];
+    for (const list of movers()) for (const e of list) {
+      if (e._px === undefined || (e._px === e.x && e._py === e.y)) continue;
+      const dx = e.x - e._px, dy = e.y - e._py;
+      if (dx * dx + dy * dy > 4) continue;            // a jump (into a building, a respawn) is not drawn as a slide
+      moved.push(e, e.x, e.y);
+      e.x = e._px + dx * alpha; e.y = e._py + dy * alpha;
+    }
+    const flying = session.siege.projectiles;
+    for (const p of flying) { moved.push(p, p.time, null); p.time = Math.min(p.duration, p.time + alpha * STEP); }
+    return () => { for (let i = 0; i < moved.length; i += 3) { const e = moved[i]; if (moved[i + 2] === null) e.time = moved[i + 1]; else { e.x = moved[i + 1]; e.y = moved[i + 2]; } } };
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = clamp((now - before) / 1000, 0, .1);
     before = now;
     if (playing && !dialog) steer(dt);
+    watchFrames(dt);
     if (session.siege.phase !== 'defeat' && !paused && !dialog && (playing || !calm)) {
       clock += dt * (playing ? speed : .8);
-      while (clock >= STEP) { clock -= STEP; session.tick(STEP); }
+      while (clock >= STEP) { clock -= STEP; rememberPositions(); session.tick(STEP); }
     }
     if (!playing) {
       aimTitle();
@@ -1428,12 +1529,26 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     updatePreview();
     inspect();
     if (playing) refresh();
-    view.render(calm && !playing ? 0 : dt);
+    const running = session.siege.phase !== 'defeat' && !paused && !dialog && (playing || !calm);
+    const restore = running && Controls.smooth !== false ? between(clamp(clock / STEP, 0, 1)) : null;
+    try { view.render(calm && !playing ? 0 : dt); } finally { restore?.(); }
     soundscape(dt);
     typeStory(dt);
     if (playing && showMini) mini.draw(view, session, isNight(), dt);
   }
 
+  // Made for PC: a phone or small touch screen is told so first, and may carry on anyway.
+  {
+    const small = Math.min(screen.width, screen.height) < 600 || matchMedia('(max-width: 759px)').matches;
+    const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem('kutaraja.pc-ok') === '1'; } catch {}
+    if ((small || touchOnly) && !seen) {
+      $('pc-only').hidden = false;
+      $('pc-go').focus();
+      $('pc-go').onclick = () => { $('pc-only').hidden = true; try { sessionStorage.setItem('kutaraja.pc-ok', '1'); } catch {} };
+    }
+  }
   Sound.muted = Store.get('muted') === true;
   for (const k of ['master', 'music', 'ambience', 'effects']) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
   applyLight();
@@ -1448,6 +1563,6 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     /** For checks: shows a generated world without playing it. */
     look(seed, size, kind) { const s = new Session(seed, generateWorld(seed, size, kind)); view.show(s); return s; },
     /** Plugs in an online account service; see Account. */
-    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
+    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, between, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
   requestAnimationFrame(frame);
 }

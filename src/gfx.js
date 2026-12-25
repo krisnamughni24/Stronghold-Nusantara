@@ -1,30 +1,63 @@
 // ---------- Drawing. Reads the session, never changes it.
 function terrainMesh(map) {
-  const mesh = { p: [], n: [], c: [] };
+  const mesh = { p: [], n: [], c: [] }, size = map.size;
   const isMoat = (x, y) => isDitch(map.structure(x, y));
-  for (let y = 0; y < map.size; y++) for (let x = 0; x < map.size; x++) {
+  const rgb = name => { const hex = PALETTE[name]; return [(hex >> 16) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255]; };
+  /** The ground colour of each cell; neighbours on the same level blend into each other at the corners. */
+  const colorOf = (x, y) => {
     const h = groundHeight(map, x, y), t = map.at(x, y), moat = isMoat(x, y);
     const next = (k) => CARDINALS.some(([dx, dy]) => map.inside(x + dx, y + dy) && map.at(x + dx, y + dy) === k);
-    const nearRiver = next(RIVER) || next(FORD), shade = map.shade?.[y * map.size + x] || 0, odd = (x + y) % 2;
-    const color = moat ? 'MoatWater' : t === RIVER ? 'Water' : t === FORD ? 'Shallows' : t === PADDY ? 'PaddyWater' : t === ROCK ? 'Soil'
+    const nearRiver = next(RIVER) || next(FORD), shade = map.shade?.[y * size + x] || 0, odd = (x + y) % 2;
+    return moat ? 'MoatWater' : t === RIVER ? 'Water' : t === FORD ? 'Shallows' : t === PADDY ? 'PaddyWater' : t === ROCK ? 'Soil'
       : t === SEA ? (next(SAND) || next(MARSH) || next(GRASS) ? 'SeaShallow' : 'SeaDeep') : t === SAND ? (next(SEA) ? 'SandWet' : 'Sand')
-      : t === MARSH ? (odd && (x * 7 + y * 3) % 5 < 2 ? 'MarshWater' : 'Marsh') : t === DRY ? ['DryA', 'DryB', 'DryC'][shade] && (odd ? ['DryB', 'DryA', 'DryC'][shade] : ['DryA', 'DryB', 'DryC'][shade])
-      : t === ORE ? (odd ? 'Ore' : 'OreLight') : t === PEAK ? (shade === 3 ? 'Lava' : h < 1.7 ? 'GrassAsh' : h < 3.6 ? 'Rock' : 'RockLight')
-      : nearRiver ? 'Sand' : shade === 1 ? (odd ? 'GrassLush' : 'GrassB') : shade === 2 ? (odd ? 'GrassPale' : 'GrassA') : shade === 3 ? (odd ? 'GrassAsh' : 'GrassLush') : odd ? 'GrassB' : 'GrassA';
-    pushQuad(mesh, [x, h, y], [x, h, y + 1], [x + 1, h, y + 1], [x + 1, h, y], color);
+      : t === MARSH ? (odd && (x * 7 + y * 3) % 5 < 2 ? 'MarshWater' : 'Marsh') : t === DRY ? ['DryA', 'DryB', 'DryC'][shade]
+      : t === ORE ? 'Ore' : t === PEAK ? (shade === 3 ? 'Lava' : h < 1.7 ? 'GrassAsh' : h < 3.6 ? 'Rock' : 'RockLight')
+      : nearRiver ? 'Sand' : shade === 1 ? 'GrassB' : shade === 2 ? 'GrassPale' : shade === 3 ? 'GrassLush' : 'GrassA';
+  };
+  const names = [], heights = new Float32Array(size * size), colors = [];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = y * size + x; names[i] = colorOf(x, y); heights[i] = groundHeight(map, x, y); colors[i] = rgb(names[i]); }
+  // Soft patches of lighter and darker ground, and a little grain, instead of a checkerboard.
+  const grain = (x, y, wet) => { const big = noise3(x * .16, y * .16, 3.7), fine = noise3(x * .9, y * .9, 8.1); return 1 + (big - .5) * (wet ? .05 : .13) + (fine - .5) * (wet ? .02 : .06); };
+  const corner = (cx, cy, h, own, wet) => {
+    const sum = [0, 0, 0]; let count = 0;
+    for (const [x, y] of [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]]) {
+      if (x < 0 || y < 0 || x >= size || y >= size) continue;
+      const i = y * size + x;
+      if (Math.abs(heights[i] - h) > .01) continue;
+      for (let k = 0; k < 3; k++) sum[k] += colors[i][k];
+      count++;
+    }
+    const g = grain(cx, cy, wet);
+    return count ? sum.map(v => v / count * g) : own.map(v => v * g);
+  };
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y * size + x, h = heights[i], t = map.at(x, y), moat = isMoat(x, y), color = names[i], own = colors[i];
+    const wet = moat || t === RIVER || t === FORD || t === SEA || t === PADDY;
+    pushQuadRGB(mesh, [x, h, y], [x, h, y + 1], [x + 1, h, y + 1], [x + 1, h, y], corner(x, y, h, own, wet), corner(x, y + 1, h, own, wet), corner(x + 1, y + 1, h, own, wet), corner(x + 1, y, h, own, wet));
     if (t === PADDY) for (let i = 0; i < 3; i++) {
       const z = y + .2 + i * .3, a = [x + .08, h, z], b = [x + .92, h, z], c = [x + .92, h + .2, z], d = [x + .08, h + .2, z];
       pushQuad(mesh, a, d, c, b, 'PaddyGreen');
       pushQuad(mesh, b, c, d, a, 'PaddyGreen');
     }
-    // Banks: a vertical face wherever a neighbour lies lower.
-    const side = moat || t === RIVER || t === FORD || t === SEA ? color : t === PEAK ? (shade === 3 ? 'Ash' : 'RockDark') : 'Soil';
+    // Banks: a vertical face wherever a neighbour lies lower, shaded darker toward its foot.
+    const side = rgb(moat || t === RIVER || t === FORD || t === SEA ? color : t === PEAK ? (cellShade(map, x, y) === 3 ? 'Ash' : 'RockDark') : 'Soil');
+    const foot = side.map(v => v * .72);
     [[0, 1, x + 1, y + 1, x, y + 1], [1, 0, x + 1, y, x + 1, y + 1], [0, -1, x, y, x + 1, y], [-1, 0, x, y + 1, x, y]].forEach(([dx, dy, lx, lz, rx, rz]) => {
-      const low = map.inside(x + dx, y + dy) ? groundHeight(map, x + dx, y + dy) : -1.6;
-      if (low < h - .001) pushQuad(mesh, [lx, low, lz], [lx, h, lz], [rx, h, rz], [rx, low, rz], side);
+      const low = map.inside(x + dx, y + dy) ? heights[(y + dy) * size + x + dx] : -1.6;
+      if (low < h - .001) pushQuadRGB(mesh, [lx, low, lz], [lx, h, lz], [rx, h, rz], [rx, low, rz], foot, side, side, foot);
     });
   }
   return mesh;
+}
+const cellShade = (map, x, y) => map.shade?.[y * map.size + x] || 0;
+/** As pushQuad, with a colour (three numbers) for each corner. */
+function pushQuadRGB(mesh, a, b, c, d, ca, cb, cc, cd) {
+  const tri = (a, b, c, ka, kb, kc) => {
+    const n = cross(a, b, c), l = Math.hypot(...n);
+    if (l < 1e-7) return;
+    for (const [v, k] of [[a, ka], [c, kc], [b, kb]]) { mesh.p.push(v[0], v[1], -v[2]); mesh.n.push(n[0] / l, n[1] / l, -n[2] / l); mesh.c.push(k[0], k[1], k[2]); }
+  };
+  tri(a, b, c, ca, cb, cc); tri(a, c, d, ca, cc, cd);
 }
 /** A drawbridge lies over its moat, so the ditch stays. */
 const isDitch = s => s?.kind === 'moat' || s?.kind === 'bridge';
@@ -56,6 +89,8 @@ function toGeometry(mesh, tint, strength = 0) {
   return g;
 }
 
+/** Models too small to matter from far away, or for a shadow. */
+const FINE = /^decor:(tuft|flower|reed|dry)$/;
 /** Every model is described again each frame; equal models are drawn together in one call. */
 class Batches {
   constructor(scene, material, geometry) { this.scene = scene; this.material = material; this.geometry = geometry; this.map = new Map(); }
@@ -65,14 +100,21 @@ class Batches {
     if (!b) this.map.set(key, b = { n: 0, mesh: null });
     if (!b.mesh || b.n >= b.mesh.instanceMatrix.count) {
       const next = new THREE.InstancedMesh(b.mesh ? b.mesh.geometry : this.geometry(key), this.material, b.mesh ? b.mesh.instanceMatrix.count * 2 : 8);
-      next.castShadow = next.receiveShadow = true;
+      next.receiveShadow = true;
+      next.castShadow = !FINE.test(key);   // too small for a shadow to show
       next.frustumCulled = false;
       if (b.mesh) { next.instanceMatrix.array.set(b.mesh.instanceMatrix.array); this.scene.remove(b.mesh); b.mesh.dispose(); }
       this.scene.add(b.mesh = next);
     }
     matrix.toArray(b.mesh.instanceMatrix.array, b.n++ * 16);
   }
-  end() { for (const b of this.map.values()) if (b.mesh) { b.mesh.count = b.n; b.mesh.visible = b.n > 0; b.mesh.instanceMatrix.needsUpdate = true; } }
+  end() { for (const [key, b] of this.map) if (b.mesh) { b.mesh.count = b.n; b.mesh.visible = b.n > 0 && !(this.far && FINE.test(key)); b.mesh.instanceMatrix.needsUpdate = true; } }
+  /** Far out, grass, flowers and reeds are smaller than a pixel: they are not drawn. */
+  setFar(far) {
+    if (this.far === far) return;
+    this.far = far;
+    for (const [key, b] of this.map) if (b.mesh && FINE.test(key)) b.mesh.visible = b.n > 0 && !far;
+  }
   /** Forgets every model, so each is built again (after the model library changes). */
   reset() { for (const b of this.map.values()) if (b.mesh) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.dispose(); } this.map.clear(); }
 }
@@ -270,11 +312,15 @@ class View {
   setQuality(q) {
     const coarse = matchMedia('(pointer: coarse)').matches;
     this.quality = q;
+    // Rounded, smooth shapes except on the low setting, which keeps the original blocky models.
+    const detail = q === 'low' ? 0 : 1;
+    if (ModelBuilder.detail !== detail) { ModelBuilder.detail = detail; if (this.scenery) this.resetModels(); }
     this.maxRatio = q === 'low' ? 1 : q === 'mid' ? 1.5 : coarse ? 1.75 : 2;
     this.sun.castShadow = q !== 'low';
     const size = q === 'high' && !coarse ? 2048 : 1536;
     if (this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.setScalar(size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-    this.w = 0;
+    // Forces a resize with the new pixel ratio. (Not w = 0: the zoom limits divide by w until then.)
+    this.ratio = 0;
   }
   resize() {
     const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1, ratio = Math.min(devicePixelRatio || 1, this.maxRatio);
@@ -286,7 +332,7 @@ class View {
   /** Half the visible height that still shows a whole castle on a narrow screen. */
   /** How far out the camera may pull: further on larger maps. */
   get farthest() { return Math.max(26, this.homeSize * 1.5, (this.session?.map.size || 64) * .4); }
-  get homeSize() { return Math.max(12, 12.2 * this.h / this.w); }
+  get homeSize() { const w = this.w || this.canvas.clientWidth || 1, h = this.h || this.canvas.clientHeight || 1; return Math.max(12, 12.2 * h / w); }
   home(instant) {
     this.focusTo = [this.session.map.size / 2, this.session.map.size / 2];
     this.sizeTo = this.homeSize;
@@ -326,7 +372,7 @@ class View {
     const ease = 1 - Math.exp(-12 * dt), slow = 1 - Math.exp(-4 * dt), mix = (a, b, k = ease) => a + (b - a) * k;
     this.focus = this.focus.map((v, i) => mix(v, this.focusTo[i]));
     this.shift = this.shift.map((v, i) => mix(v, this.shiftTo[i], slow));
-    this.size = mix(this.size, this.sizeTo);
+    this.size = Number.isFinite(this.size) ? mix(this.size, this.sizeTo) : this.sizeTo;   // never stuck on NaN
     this.yaw = mix(this.yaw, this.yawTo);
     this.pitch = mix(this.pitch, this.pitchTo);
     const yaw = this.yaw * RAD, pitch = this.pitch * RAD, aspect = this.w / this.h, s = this.size, c = this.camera;
@@ -353,6 +399,7 @@ class View {
     this.time += dt;
     this.alerts = this.alerts.filter(a => (a.t += dt) < 5);
     this.placeCamera(dt);
+    this.scenery.setFar(this.size > 22);
     const { map } = this.session;
     // The volcano breathes.
     if (map.crater && dt && (this.puff = (this.puff || 0) - dt) <= 0) { this.puff = .45; const [x, z] = map.crater; this.smoke(x + Math.random() * 2 - 1, groundHeight(map, Math.floor(x), Math.floor(z)) + .4, z + Math.random() * 2 - 1, 1); }

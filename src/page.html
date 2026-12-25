@@ -59,6 +59,15 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 #title-buttons #t-war small,#title-buttons #t-resume small{color:var(--onred);opacity:.9}
 #title-buttons #t-war:hover,#title-buttons #t-resume:hover{background:var(--red2)}
 #title-foot{margin:14px 0 0;text-align:center;font-size:14px;color:var(--soft)}
+#title-pc{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--soft)}
+#title-pc svg{width:18px;height:18px;flex:none}
+#pc-only{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgb(20 12 4/.72)}
+#pc-card{max-width:420px;background:var(--leaf);color:var(--ink);border:2px solid var(--edge);border-radius:10px;padding:24px 22px 20px;text-align:center;box-shadow:0 18px 40px rgb(0 0 0/.4)}
+#pc-card svg{width:64px;height:48px;color:var(--red)}
+#pc-card h2{font:400 30px/1.1 Rakkas,serif;margin:8px 0 10px}
+#pc-card p{margin:0 0 10px}
+#pc-card .pc-hint{color:var(--soft);font-size:15px}
+#pc-go{margin-top:6px;padding:10px 18px;min-height:44px}
 #title-buttons #t-story{background:var(--red);color:var(--onred);border-color:var(--red2)}
 #title-buttons #t-story small{color:var(--onred);opacity:.9}
 #title-buttons #t-story:hover{background:var(--red2)}
@@ -127,14 +136,25 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
  <p id="title-text">Wilwatikta, 1293. Bangun kastel bata di sekeliling keraton, hidupi rakyat, tempa senjata, lalu tundukkan kerajaan saingan.</p>
  <nav id="title-buttons" aria-label="Menu utama">
   <button id="t-resume" hidden>Lanjutkan<small id="t-resume-note"></small></button>
+  <button id="t-load" hidden>Muat simpanan<small id="t-load-note"></small></button>
   <button id="t-story">Kisah Wilwatikta<small id="t-story-note">Dari Alas Tarik 1292 sampai Sirna 1478</small></button>
   <button id="t-war">Perang Kerajaan<small>Lawan satu sampai empat kerajaan bot</small></button>
   <button id="t-new">Pertempuran Bebas<small>Bertahan dari gelombang penyerbu</small></button>
   <button id="t-sample">Benteng Contoh<small>Kastel siap pakai di lembah sungai</small></button>
   <div id="title-small"><button id="t-settings">Pengaturan</button><button id="t-help">Cara Bermain</button><button id="t-credits">Kredit</button></div>
  </nav>
+ <p id="title-pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Mode PC: mainkan dengan mouse dan keyboard</p>
  <p id="title-foot">Purwarupa buatan penggemar, terilhami Stronghold Crusader. Tidak berafiliasi dengan FireFly Studios.</p>
 </section>
+<div id="pc-only" role="dialog" aria-modal="true" aria-labelledby="pc-title" hidden>
+ <div id="pc-card">
+  <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="6" y="4" width="52" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M22 44h20M32 36v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+  <h2 id="pc-title">Dibuat untuk PC</h2>
+  <p>Stronghold: Nusantara dirancang untuk layar komputer atau laptop, dengan mouse dan keyboard. Belum ada versi untuk ponsel.</p>
+  <p class="pc-hint">Buka alamat ini di PC untuk pengalaman terbaik.</p>
+  <button id="pc-go" class="plain">Tetap buka di sini</button>
+ </div>
+</div>
 <header id="home-bar" aria-label="Akun dan suara">
  <button id="h-profile" class="leaf" aria-label="Profil"><span class="avatar" id="h-avatar" aria-hidden="true"></span><span><b id="h-name">Tamu</b><small id="h-account">Progres di perangkat ini</small></span></button>
  <button id="h-sound" class="leaf round" aria-pressed="true" aria-label="Suara" title="Suara (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -654,6 +674,14 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .sheet dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;margin:0 0 20px}
 .sheet dt{font-weight:700;color:var(--bad)}
 .sheet dd{margin:0}
+#slot-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px}
+.slot>div:first-child{flex:1;display:grid;gap:2px}
+.slot b{font-size:17px}
+.slot span{font-size:16px}
+.slot small{font-size:14px;color:var(--soft)}
+.slot-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.slot-acts button{padding:8px 12px;min-height:40px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .row.left{justify-content:flex-start;margin-bottom:10px}
 .sheet .note{font-size:15px;color:var(--soft);margin:12px 0}
@@ -758,6 +786,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <button id="o-settings">Pengaturan lengkap</button>
   <button id="o-help">Cara bermain<kbd>H</kbd></button>
   <button id="o-map">Pertempuran baru<kbd>N</kbd></button>
+  <button id="o-slots">Simpan atau muat</button>
   <button id="o-quit">Simpan dan keluar ke menu utama</button>
  </div>
  <div class="row"><button id="o-close" class="main">Lanjutkan permainan</button></div>
@@ -805,7 +834,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <h3>Tema antarmuka</h3>
   <div id="s-theme" class="choice three" role="group" aria-label="Tema"><button data-v="light"><b>Terang</b><span>daun lontar</span></button><button data-v="dark"><b>Gelap</b><span>kayu jati</span></button><button data-v="auto"><b>Ikuti perangkat</b><span>otomatis</span></button></div>
   <h3>Kualitas grafis</h3>
-  <div id="s-quality" class="choice three" role="group" aria-label="Kualitas grafis"><button data-v="low"><b>Hemat</b><span>tanpa bayangan</span></button><button data-v="mid"><b>Sedang</b><span>untuk ponsel</span></button><button data-v="high"><b>Tinggi</b><span>layar tajam</span></button></div>
+  <div id="s-quality" class="choice three" role="group" aria-label="Kualitas grafis"><button data-v="low"><b>Hemat</b><span>bentuk sederhana, tanpa bayangan</span></button><button data-v="mid"><b>Sedang</b><span>bentuk halus, lebih ringan</span></button><button data-v="high"><b>Tinggi</b><span>bentuk halus, layar tajam</span></button></div>
   <div class="toggles"><button id="s-cycle" aria-pressed="true">Siang dan malam bergulir<kbd>Y</kbd></button><button id="s-routes" aria-pressed="true">Jalur musuh<kbd>V</kbd></button><button id="s-mini" aria-pressed="true">Peta mini<kbd>J</kbd></button></div>
  </section>
  <section id="spane-control" role="tabpanel" aria-labelledby="stab-control" hidden>
@@ -854,6 +883,12 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <dt>Sejarah</dt><dd>Peristiwa dan tokoh diambil dari sejarah Majapahit, 1292 sampai 1478, dengan penyederhanaan demi permainan.</dd>
  </dl>
  <div class="row"><button id="credits-close" class="main">Kembali</button></div>
+</div></div>
+<div id="slots" class="sheet" role="dialog" aria-modal="true" aria-labelledby="slots-title" hidden><div>
+ <h2 id="slots-title">Simpan atau muat</h2>
+ <p id="slots-note"></p>
+ <ol id="slot-list"></ol>
+ <div class="row"><button id="slots-close" class="main">Kembali</button></div>
 </div></div>
 <div id="help" class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden><div>
  <h2 id="help-title">Bangun kastel, lalu uji kekuatannya</h2>

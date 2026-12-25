@@ -4,12 +4,23 @@ A fan-made castle-building and siege game in the browser, inspired by Stronghold
 
 Not affiliated with FireFly Studios.
 
+The game is made for PC (mouse and keyboard). On a phone it shows a notice first; there is no phone version.
+
 ## Play modes
 
 - **Kisah Wilwatikta**: a 12-chapter story from the clearing of Alas Tarik (1292) to *Sirna Ilang Kertaning Bumi* (1478). It has a sand-table trail map and wayang kulit story scenes.
 - **Perang Kerajaan**: war against one to four bot kingdoms (Daha, Tuban, Lamajang, Wirabhumi).
 - **Pertempuran Bebas**: survive waves of raiders on generated worlds (valley, coast, mountains, savanna, river delta, islands), up to 224×224 cells.
 - **Benteng Contoh**: a ready-made castle to explore.
+
+Progress is kept in the browser: an automatic save behind *Lanjutkan*, plus three save slots (menu → *Simpan atau muat*, or *Muat simpanan* on the main menu).
+
+## Graphics quality
+
+- **Tinggi** and **Sedang**: rounded shapes (bevelled edges, smooth curves, round tree crowns, faceted boulders) and soft ground colours. Moving units are drawn between simulation steps, so motion stays smooth at any frame rate.
+- **Hemat**: the original blocky shapes and no shadows, for slow computers.
+
+Until a player picks a level, the game starts on Tinggi and steps down by itself if frames stay slow.
 
 ## Project layout
 
@@ -23,6 +34,7 @@ src/               Game source: rules (core, world, village, nature, army, rival
 build.py           Joins src/ into public/index.html
 tools/audio/       How the audio was made (optional; see below)
 tools/models/      Exports the built-in models for Blender and builds the .blend
+tools/balance/     Plays the story chapters without a browser to check difficulty (see its README)
 vercel.json        Static hosting settings for Vercel
 ```
 

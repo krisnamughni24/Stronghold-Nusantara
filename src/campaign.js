@@ -31,7 +31,8 @@ const GOALS = {
  * The chapters. Fields:
  *   id, year, title, place, at: [x, y] on the trail map (0..1000, 0..500), leader: { name, title, female }
  *   world: { kind, size, seed }, mode: 'peace' (no attacks) | 'waves' (attack waves) | 'war' (rival kingdoms)
- *   lords (war), level (war difficulty), skin (waves), wait (days before the first wave), every (days between waves),
+ *   lords (war), level (war difficulty), pace (war: below 1 the rivals march sooner and more often),
+ *   skin (waves), wait (days before the first wave), every (days between waves),
  *   from (waves already behind, so the first one comes stronger), stock, troops (soldiers at the start), names (speakers)
  *   goals: [[kind, n, k]], brief: one paragraph for the trail, scene: lines for the wayang screen, after: the closing line
  * Scene lines: [who, text], who is 'dalang' (narration) or a figure from FIGURES, with 'L' or 'R' for the side.
@@ -99,7 +100,7 @@ const CHAPTERS = [
   },
   {
     id: 'lamajang', year: 1316, title: 'Lamajang', place: 'Lamajang', at: [494, 346],
-    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'gunung', size: 128, seed: 1316 }, mode: 'war', lords: ['lamajang'], level: 'sedang',
+    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'gunung', size: 128, seed: 1316 }, mode: 'war', lords: ['lamajang'], level: 'sedang', pace: .75,
     goals: [['subdue']],
     brief: 'Kertarajasa telah wafat. Di masa putranya, Jayanegara, fitnah merebak dan patih Nambi bertahan di Lamajang.',
     scene: [
@@ -113,7 +114,7 @@ const CHAPTERS = [
   {
     id: 'badander', year: 1319, title: 'Badander', place: 'Badander (Dander, Bojonegoro)', at: [220, 170],
     names: { musuh: 'Ra Kuti' }, every: 7,
-    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'lembah', size: 96, seed: 1319 }, mode: 'waves', skin: 'kuti', wait: 6,
+    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'lembah', size: 96, seed: 1319 }, mode: 'waves', skin: 'kuti', wait: 6, from: 1,
     stock: { wood: 160, brick: 260, gold: 260 }, troops: ['bhayangkara', 'bhayangkara', 'bhayangkara', 'bhayangkara', 'bhayangkara', 'panah', 'panah'],
     goals: [['waves', 3]],
     brief: 'Ra Kuti merebut ibu kota. Gajah Mada, bekel pasukan Bhayangkara, membawa Jayanegara mengungsi ke desa Badander.',
@@ -157,7 +158,7 @@ const CHAPTERS = [
   },
   {
     id: 'bali', year: 1343, title: 'Bali', place: 'Bedahulu, Bali', at: [910, 426],
-    leader: { name: 'Tribhuwana Tunggadewi', title: 'Sri Maharani', female: true }, world: { kind: 'pulau', size: 160, seed: 1343 }, mode: 'war', lords: ['bedahulu'], level: 'sedang',
+    leader: { name: 'Tribhuwana Tunggadewi', title: 'Sri Maharani', female: true }, world: { kind: 'pulau', size: 160, seed: 1343 }, mode: 'war', lords: ['bedahulu'], level: 'sulit',
     goals: [['subdue']],
     brief: 'Kerajaan Bedahulu di Bali menolak tunduk. Gajah Mada dan Adityawarman menyeberangi selat.',
     scene: [
@@ -170,7 +171,7 @@ const CHAPTERS = [
   },
   {
     id: 'puncak', year: 1365, title: 'Puncak Wilwatikta', place: 'Ibu kota Majapahit', at: [352, 262],
-    leader: { name: 'Hayam Wuruk', title: 'Sri Rajasanagara' }, world: { kind: 'delta', size: 160, seed: 1365 }, mode: 'waves', wait: 20,
+    leader: { name: 'Hayam Wuruk', title: 'Sri Rajasanagara' }, world: { kind: 'delta', size: 160, seed: 1365 }, mode: 'waves', wait: 20, from: 1,
     stock: { wood: 300, brick: 300, gold: 300 },
     goals: [['pop', 70], ['foods', 3], ['build', 2, 'candi'], ['waves', 2]],
     brief: 'Masa Hayam Wuruk dan Gajah Mada: Majapahit di puncak kejayaannya. Mpu Prapanca menulis Nagarakretagama tentang ibu kota yang megah.',

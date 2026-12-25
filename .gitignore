@@ -6,3 +6,4 @@ __pycache__/
 tools/audio/vsco/
 tools/audio/oga/
 tools/audio/out/
+*.blend1

@@ -85,7 +85,9 @@ class Rival extends Emitter {
     this.clock = 0; this.day = 0; this.step = 0; this.attacks = 0; this.fallen = false; this.warned = false; this.buildTimer = 1; this.lordAlive = true; this.falling = false;
     // The lord himself: when he dies, his kingdom falls, as in the old castle games.
     session.siege.on('slain', a => { if (a.owner === this && a.post === 'lord') { this.lordAlive = false; this.falling = true; } });
-    this.next = lord.style.wait * DAY / Math.sqrt(this.power);
+    /** A story chapter may hurry a rival (below 1) or hold it back. */
+    this.pace = session.war?.pace || 1;
+    this.next = lord.style.wait * DAY * this.pace / Math.sqrt(this.power);
     this.folk = []; this.paths = new Footpaths(map, true, this.castle); this.random = new NetRandom(session.seed * 31 + LORD_IDS.indexOf(id));
     this.castle.on('removed', (s, destroyed) => {
       if (s === this.castle.keraton && destroyed) { this.fall(); return; }
@@ -186,7 +188,7 @@ class Rival extends Emitter {
     if (total > this.castle.stock.gold) { this.next = this.clock + DAY; return; }
     this.castle.stock.gold -= total;
     this.attacks++; this.warned = false;
-    this.next = this.clock + s.every * DAY * (.85 + this.random.next() * .3) / Math.sqrt(this.power);
+    this.next = this.clock + s.every * DAY * this.pace * (.85 + this.random.next() * .3) / Math.sqrt(this.power);
     const [mx, my] = this.turn(...MUSTER);
     this.siege.launch(kinds, mx, my, this, 1 + this.attacks * .05);
     this.emit('march', kinds);

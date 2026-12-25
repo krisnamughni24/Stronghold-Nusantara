@@ -6,7 +6,7 @@ const LEADERS = {
 };
 const STARTING_STOCK = cost(300, 480, 160);
 class Session {
-  /** war: { lords, difficulty } for a war against rival kingdoms, on a world made with homes for them. */
+  /** war: { lords, difficulty, pace } for a war against rival kingdoms, on a world made with homes for them. pace below 1 makes them march sooner and more often. */
   /** leader: { name, title, female } of the player's ruler. */
   constructor(seed, map = generateMap(seed), stock = STARTING_STOCK, war = null, leader = null) {
     this.seed = seed; this.map = map;
@@ -30,7 +30,7 @@ class Session {
     });
     if (map.sides && !map.sides.includes(this.siege.side)) this.siege.side = map.sides[0];
     this.rivals = [];
-    this.war = war?.lords?.length && map.homes?.length ? { lords: war.lords.slice(0, map.homes.length), difficulty: war.difficulty || 'sedang' } : null;
+    this.war = war?.lords?.length && map.homes?.length ? { lords: war.lords.slice(0, map.homes.length), difficulty: war.difficulty || 'sedang', ...(war.pace > 0 && war.pace !== 1 ? { pace: war.pace } : {}) } : null;
     if (this.war) {
       this.siege.war = true;
       // Several rivals share out the pressure, so each sends a smaller army.
@@ -133,7 +133,7 @@ class Session {
   }
   static load(data) {
     const w = data.world, world = w && WORLDS[w.kind] && WORLD_SIZES.some(([n]) => n === w.size) ? generateWorld(data.seed | 0, w.size, w.kind, Math.min(4, w.rivals | 0)) : undefined;
-    const war = data.war && Array.isArray(data.war.lords) ? { lords: data.war.lords.filter(id => LORDS[id]), difficulty: DIFFICULTY[data.war.difficulty] ? data.war.difficulty : 'sedang', loading: true } : null;
+    const war = data.war && Array.isArray(data.war.lords) ? { lords: data.war.lords.filter(id => LORDS[id]), difficulty: DIFFICULTY[data.war.difficulty] ? data.war.difficulty : 'sedang', pace: +data.war.pace > 0 ? Math.min(2, Math.max(.5, +data.war.pace)) : 1, loading: true } : null;
     const leader = data.leader && typeof data.leader.name === 'string' ? { name: data.leader.name.slice(0, 40), title: String(data.leader.title || 'Raja').slice(0, 20), female: !!data.leader.female, loading: true } : { loading: true };
     const g = new Session(data.seed | 0, world, undefined, war, leader), { castle, siege } = g;
     let towers = 0;

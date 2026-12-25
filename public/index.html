@@ -59,6 +59,15 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 #title-buttons #t-war small,#title-buttons #t-resume small{color:var(--onred);opacity:.9}
 #title-buttons #t-war:hover,#title-buttons #t-resume:hover{background:var(--red2)}
 #title-foot{margin:14px 0 0;text-align:center;font-size:14px;color:var(--soft)}
+#title-pc{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--soft)}
+#title-pc svg{width:18px;height:18px;flex:none}
+#pc-only{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgb(20 12 4/.72)}
+#pc-card{max-width:420px;background:var(--leaf);color:var(--ink);border:2px solid var(--edge);border-radius:10px;padding:24px 22px 20px;text-align:center;box-shadow:0 18px 40px rgb(0 0 0/.4)}
+#pc-card svg{width:64px;height:48px;color:var(--red)}
+#pc-card h2{font:400 30px/1.1 Rakkas,serif;margin:8px 0 10px}
+#pc-card p{margin:0 0 10px}
+#pc-card .pc-hint{color:var(--soft);font-size:15px}
+#pc-go{margin-top:6px;padding:10px 18px;min-height:44px}
 #title-buttons #t-story{background:var(--red);color:var(--onred);border-color:var(--red2)}
 #title-buttons #t-story small{color:var(--onred);opacity:.9}
 #title-buttons #t-story:hover{background:var(--red2)}
@@ -127,14 +136,25 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
  <p id="title-text">Wilwatikta, 1293. Bangun kastel bata di sekeliling keraton, hidupi rakyat, tempa senjata, lalu tundukkan kerajaan saingan.</p>
  <nav id="title-buttons" aria-label="Menu utama">
   <button id="t-resume" hidden>Lanjutkan<small id="t-resume-note"></small></button>
+  <button id="t-load" hidden>Muat simpanan<small id="t-load-note"></small></button>
   <button id="t-story">Kisah Wilwatikta<small id="t-story-note">Dari Alas Tarik 1292 sampai Sirna 1478</small></button>
   <button id="t-war">Perang Kerajaan<small>Lawan satu sampai empat kerajaan bot</small></button>
   <button id="t-new">Pertempuran Bebas<small>Bertahan dari gelombang penyerbu</small></button>
   <button id="t-sample">Benteng Contoh<small>Kastel siap pakai di lembah sungai</small></button>
   <div id="title-small"><button id="t-settings">Pengaturan</button><button id="t-help">Cara Bermain</button><button id="t-credits">Kredit</button></div>
  </nav>
+ <p id="title-pc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Mode PC: mainkan dengan mouse dan keyboard</p>
  <p id="title-foot">Purwarupa buatan penggemar, terilhami Stronghold Crusader. Tidak berafiliasi dengan FireFly Studios.</p>
 </section>
+<div id="pc-only" role="dialog" aria-modal="true" aria-labelledby="pc-title" hidden>
+ <div id="pc-card">
+  <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="6" y="4" width="52" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M22 44h20M32 36v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+  <h2 id="pc-title">Dibuat untuk PC</h2>
+  <p>Stronghold: Nusantara dirancang untuk layar komputer atau laptop, dengan mouse dan keyboard. Belum ada versi untuk ponsel.</p>
+  <p class="pc-hint">Buka alamat ini di PC untuk pengalaman terbaik.</p>
+  <button id="pc-go" class="plain">Tetap buka di sini</button>
+ </div>
+</div>
 <header id="home-bar" aria-label="Akun dan suara">
  <button id="h-profile" class="leaf" aria-label="Profil"><span class="avatar" id="h-avatar" aria-hidden="true"></span><span><b id="h-name">Tamu</b><small id="h-account">Progres di perangkat ini</small></span></button>
  <button id="h-sound" class="leaf round" aria-pressed="true" aria-label="Suara" title="Suara (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -654,6 +674,14 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 .sheet dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px 18px;margin:0 0 20px}
 .sheet dt{font-weight:700;color:var(--bad)}
 .sheet dd{margin:0}
+#slot-list{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--leaf2);border:2px solid var(--edge);border-radius:6px}
+.slot>div:first-child{flex:1;display:grid;gap:2px}
+.slot b{font-size:17px}
+.slot span{font-size:16px}
+.slot small{font-size:14px;color:var(--soft)}
+.slot-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.slot-acts button{padding:8px 12px;min-height:40px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .row.left{justify-content:flex-start;margin-bottom:10px}
 .sheet .note{font-size:15px;color:var(--soft);margin:12px 0}
@@ -758,6 +786,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <button id="o-settings">Pengaturan lengkap</button>
   <button id="o-help">Cara bermain<kbd>H</kbd></button>
   <button id="o-map">Pertempuran baru<kbd>N</kbd></button>
+  <button id="o-slots">Simpan atau muat</button>
   <button id="o-quit">Simpan dan keluar ke menu utama</button>
  </div>
  <div class="row"><button id="o-close" class="main">Lanjutkan permainan</button></div>
@@ -805,7 +834,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <h3>Tema antarmuka</h3>
   <div id="s-theme" class="choice three" role="group" aria-label="Tema"><button data-v="light"><b>Terang</b><span>daun lontar</span></button><button data-v="dark"><b>Gelap</b><span>kayu jati</span></button><button data-v="auto"><b>Ikuti perangkat</b><span>otomatis</span></button></div>
   <h3>Kualitas grafis</h3>
-  <div id="s-quality" class="choice three" role="group" aria-label="Kualitas grafis"><button data-v="low"><b>Hemat</b><span>tanpa bayangan</span></button><button data-v="mid"><b>Sedang</b><span>untuk ponsel</span></button><button data-v="high"><b>Tinggi</b><span>layar tajam</span></button></div>
+  <div id="s-quality" class="choice three" role="group" aria-label="Kualitas grafis"><button data-v="low"><b>Hemat</b><span>bentuk sederhana, tanpa bayangan</span></button><button data-v="mid"><b>Sedang</b><span>bentuk halus, lebih ringan</span></button><button data-v="high"><b>Tinggi</b><span>bentuk halus, layar tajam</span></button></div>
   <div class="toggles"><button id="s-cycle" aria-pressed="true">Siang dan malam bergulir<kbd>Y</kbd></button><button id="s-routes" aria-pressed="true">Jalur musuh<kbd>V</kbd></button><button id="s-mini" aria-pressed="true">Peta mini<kbd>J</kbd></button></div>
  </section>
  <section id="spane-control" role="tabpanel" aria-labelledby="stab-control" hidden>
@@ -854,6 +883,12 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <dt>Sejarah</dt><dd>Peristiwa dan tokoh diambil dari sejarah Majapahit, 1292 sampai 1478, dengan penyederhanaan demi permainan.</dd>
  </dl>
  <div class="row"><button id="credits-close" class="main">Kembali</button></div>
+</div></div>
+<div id="slots" class="sheet" role="dialog" aria-modal="true" aria-labelledby="slots-title" hidden><div>
+ <h2 id="slots-title">Simpan atau muat</h2>
+ <p id="slots-note"></p>
+ <ol id="slot-list"></ol>
+ <div class="row"><button id="slots-close" class="main">Kembali</button></div>
 </div></div>
 <div id="help" class="sheet" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden><div>
  <h2 id="help-title">Bangun kastel, lalu uji kekuatannya</h2>
@@ -3290,7 +3325,9 @@ class Rival extends Emitter {
     this.clock = 0; this.day = 0; this.step = 0; this.attacks = 0; this.fallen = false; this.warned = false; this.buildTimer = 1; this.lordAlive = true; this.falling = false;
     // The lord himself: when he dies, his kingdom falls, as in the old castle games.
     session.siege.on('slain', a => { if (a.owner === this && a.post === 'lord') { this.lordAlive = false; this.falling = true; } });
-    this.next = lord.style.wait * DAY / Math.sqrt(this.power);
+    /** A story chapter may hurry a rival (below 1) or hold it back. */
+    this.pace = session.war?.pace || 1;
+    this.next = lord.style.wait * DAY * this.pace / Math.sqrt(this.power);
     this.folk = []; this.paths = new Footpaths(map, true, this.castle); this.random = new NetRandom(session.seed * 31 + LORD_IDS.indexOf(id));
     this.castle.on('removed', (s, destroyed) => {
       if (s === this.castle.keraton && destroyed) { this.fall(); return; }
@@ -3391,7 +3428,7 @@ class Rival extends Emitter {
     if (total > this.castle.stock.gold) { this.next = this.clock + DAY; return; }
     this.castle.stock.gold -= total;
     this.attacks++; this.warned = false;
-    this.next = this.clock + s.every * DAY * (.85 + this.random.next() * .3) / Math.sqrt(this.power);
+    this.next = this.clock + s.every * DAY * this.pace * (.85 + this.random.next() * .3) / Math.sqrt(this.power);
     const [mx, my] = this.turn(...MUSTER);
     this.siege.launch(kinds, mx, my, this, 1 + this.attacks * .05);
     this.emit('march', kinds);
@@ -3525,7 +3562,8 @@ const GOALS = {
  * The chapters. Fields:
  *   id, year, title, place, at: [x, y] on the trail map (0..1000, 0..500), leader: { name, title, female }
  *   world: { kind, size, seed }, mode: 'peace' (no attacks) | 'waves' (attack waves) | 'war' (rival kingdoms)
- *   lords (war), level (war difficulty), skin (waves), wait (days before the first wave), every (days between waves),
+ *   lords (war), level (war difficulty), pace (war: below 1 the rivals march sooner and more often),
+ *   skin (waves), wait (days before the first wave), every (days between waves),
  *   from (waves already behind, so the first one comes stronger), stock, troops (soldiers at the start), names (speakers)
  *   goals: [[kind, n, k]], brief: one paragraph for the trail, scene: lines for the wayang screen, after: the closing line
  * Scene lines: [who, text], who is 'dalang' (narration) or a figure from FIGURES, with 'L' or 'R' for the side.
@@ -3593,7 +3631,7 @@ const CHAPTERS = [
   },
   {
     id: 'lamajang', year: 1316, title: 'Lamajang', place: 'Lamajang', at: [494, 346],
-    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'gunung', size: 128, seed: 1316 }, mode: 'war', lords: ['lamajang'], level: 'sedang',
+    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'gunung', size: 128, seed: 1316 }, mode: 'war', lords: ['lamajang'], level: 'sedang', pace: .75,
     goals: [['subdue']],
     brief: 'Kertarajasa telah wafat. Di masa putranya, Jayanegara, fitnah merebak dan patih Nambi bertahan di Lamajang.',
     scene: [
@@ -3607,7 +3645,7 @@ const CHAPTERS = [
   {
     id: 'badander', year: 1319, title: 'Badander', place: 'Badander (Dander, Bojonegoro)', at: [220, 170],
     names: { musuh: 'Ra Kuti' }, every: 7,
-    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'lembah', size: 96, seed: 1319 }, mode: 'waves', skin: 'kuti', wait: 6,
+    leader: { name: 'Jayanegara', title: 'Sri' }, world: { kind: 'lembah', size: 96, seed: 1319 }, mode: 'waves', skin: 'kuti', wait: 6, from: 1,
     stock: { wood: 160, brick: 260, gold: 260 }, troops: ['bhayangkara', 'bhayangkara', 'bhayangkara', 'bhayangkara', 'bhayangkara', 'panah', 'panah'],
     goals: [['waves', 3]],
     brief: 'Ra Kuti merebut ibu kota. Gajah Mada, bekel pasukan Bhayangkara, membawa Jayanegara mengungsi ke desa Badander.',
@@ -3651,7 +3689,7 @@ const CHAPTERS = [
   },
   {
     id: 'bali', year: 1343, title: 'Bali', place: 'Bedahulu, Bali', at: [910, 426],
-    leader: { name: 'Tribhuwana Tunggadewi', title: 'Sri Maharani', female: true }, world: { kind: 'pulau', size: 160, seed: 1343 }, mode: 'war', lords: ['bedahulu'], level: 'sedang',
+    leader: { name: 'Tribhuwana Tunggadewi', title: 'Sri Maharani', female: true }, world: { kind: 'pulau', size: 160, seed: 1343 }, mode: 'war', lords: ['bedahulu'], level: 'sulit',
     goals: [['subdue']],
     brief: 'Kerajaan Bedahulu di Bali menolak tunduk. Gajah Mada dan Adityawarman menyeberangi selat.',
     scene: [
@@ -3664,7 +3702,7 @@ const CHAPTERS = [
   },
   {
     id: 'puncak', year: 1365, title: 'Puncak Wilwatikta', place: 'Ibu kota Majapahit', at: [352, 262],
-    leader: { name: 'Hayam Wuruk', title: 'Sri Rajasanagara' }, world: { kind: 'delta', size: 160, seed: 1365 }, mode: 'waves', wait: 20,
+    leader: { name: 'Hayam Wuruk', title: 'Sri Rajasanagara' }, world: { kind: 'delta', size: 160, seed: 1365 }, mode: 'waves', wait: 20, from: 1,
     stock: { wood: 300, brick: 300, gold: 300 },
     goals: [['pop', 70], ['foods', 3], ['build', 2, 'candi'], ['waves', 2]],
     brief: 'Masa Hayam Wuruk dan Gajah Mada: Majapahit di puncak kejayaannya. Mpu Prapanca menulis Nagarakretagama tentang ibu kota yang megah.',
@@ -3721,7 +3759,7 @@ const LEADERS = {
 };
 const STARTING_STOCK = cost(300, 480, 160);
 class Session {
-  /** war: { lords, difficulty } for a war against rival kingdoms, on a world made with homes for them. */
+  /** war: { lords, difficulty, pace } for a war against rival kingdoms, on a world made with homes for them. pace below 1 makes them march sooner and more often. */
   /** leader: { name, title, female } of the player's ruler. */
   constructor(seed, map = generateMap(seed), stock = STARTING_STOCK, war = null, leader = null) {
     this.seed = seed; this.map = map;
@@ -3745,7 +3783,7 @@ class Session {
     });
     if (map.sides && !map.sides.includes(this.siege.side)) this.siege.side = map.sides[0];
     this.rivals = [];
-    this.war = war?.lords?.length && map.homes?.length ? { lords: war.lords.slice(0, map.homes.length), difficulty: war.difficulty || 'sedang' } : null;
+    this.war = war?.lords?.length && map.homes?.length ? { lords: war.lords.slice(0, map.homes.length), difficulty: war.difficulty || 'sedang', ...(war.pace > 0 && war.pace !== 1 ? { pace: war.pace } : {}) } : null;
     if (this.war) {
       this.siege.war = true;
       // Several rivals share out the pressure, so each sends a smaller army.
@@ -3848,7 +3886,7 @@ class Session {
   }
   static load(data) {
     const w = data.world, world = w && WORLDS[w.kind] && WORLD_SIZES.some(([n]) => n === w.size) ? generateWorld(data.seed | 0, w.size, w.kind, Math.min(4, w.rivals | 0)) : undefined;
-    const war = data.war && Array.isArray(data.war.lords) ? { lords: data.war.lords.filter(id => LORDS[id]), difficulty: DIFFICULTY[data.war.difficulty] ? data.war.difficulty : 'sedang', loading: true } : null;
+    const war = data.war && Array.isArray(data.war.lords) ? { lords: data.war.lords.filter(id => LORDS[id]), difficulty: DIFFICULTY[data.war.difficulty] ? data.war.difficulty : 'sedang', pace: +data.war.pace > 0 ? Math.min(2, Math.max(.5, +data.war.pace)) : 1, loading: true } : null;
     const leader = data.leader && typeof data.leader.name === 'string' ? { name: data.leader.name.slice(0, 40), title: String(data.leader.title || 'Raja').slice(0, 20), female: !!data.leader.female, loading: true } : { loading: true };
     const g = new Session(data.seed | 0, world, undefined, war, leader), { castle, siege } = g;
     let towers = 0;
@@ -3913,10 +3951,12 @@ const RAD = Math.PI / 180;
 /**
  * Assembles models from tapered boxes and tapered cylinders. Recipes use Unity's axes (z is north);
  * triangles are stored with z mirrored, which is three.js's convention.
+ * With detail 1, boxes get rounded edges and cylinders get more sides and smooth shading;
+ * detail 0 is the original blocky look, kept for the low quality setting.
  */
 class ModelBuilder {
   /** mesh: p positions, n normals, c colours (three numbers per corner), m the palette name of each triangle. */
-  constructor() { this.mesh = { p: [], n: [], c: [], m: [] }; this.offset = [0, 0, 0]; this.yaw = 0; }
+  constructor() { this.mesh = { p: [], n: [], c: [], m: [] }; this.offset = [0, 0, 0]; this.yaw = 0; this.soft = 1; }
   At(x, y, z, yaw = 0) { this.offset = [x, y, z]; this.yaw = yaw; return this; }
   Append(other, dx) {
     for (let i = 0; i < other.p.length; i++) { this.mesh.p.push(other.p[i] + (i % 3 ? 0 : dx)); this.mesh.n.push(other.n[i]); this.mesh.c.push(other.c[i]); }
@@ -3926,11 +3966,64 @@ class ModelBuilder {
   Box(color, x, y, z, sx, height, sz, yaw = 0, tilt = 0) { return this.Taper(color, x, y, z, sx, sz, sx, sz, height, yaw, tilt); }
   Taper(color, x, y, z, bx, bz, tx, tz, height, yaw = 0, tilt = 0) {
     const ring = (w, d, h) => [[-w / 2, h, -d / 2], [w / 2, h, -d / 2], [w / 2, h, d / 2], [-w / 2, h, d / 2]];
-    return this.convex(color, ring(bx, bz, 0), ring(tx, tz, height), [x, y, z], yaw, tilt);
+    const small = Math.min(Math.max(bx, tx), Math.max(bz, tz));
+    if (!ModelBuilder.detail || this.lite || Math.min(small, height) < 0.03) return this.convex(color, ring(bx, bz, 0), ring(tx, tz, height), [x, y, z], yaw, tilt);
+    // Corners cut and the top edge rounded over; the normals blend across the cuts, so they read as soft edges.
+    // soft > 1 (people and animals): much rounder corners, nearly oval.
+    const s = this.soft, cap = s > 1 ? 0.42 : 0.3, c = Math.min(0.045 * s, small * 0.16 * s);
+    const cut = (w, d, h, inset = 0) => {
+      w = Math.max(0, w - 2 * inset); d = Math.max(0, d - 2 * inset);
+      const k = Math.min(c, Math.min(w, d) * cap), P = ring(w, d, h), out = [];
+      for (let i = 0; i < 4; i++) {
+        const p = P[i];
+        for (const o of [P[(i + 3) % 4], P[(i + 1) % 4]]) { const dx = o[0] - p[0], dz = o[2] - p[2], l = Math.hypot(dx, dz) || 1; out.push([p[0] + dx / l * k, h, p[2] + dz / l * k]); }
+      }
+      return out;
+    };
+    const size = h => [bx + (tx - bx) * h / height, bz + (tz - bz) * h / height];
+    const tall = s > 1 ? 0.35 : 0.25, b = Math.min(c, height * tall, Math.min(tx, tz) * cap), b0 = Math.min(c, height * tall, Math.min(bx, bz) * cap);
+    const ends = [!!tilt && b0 > 0.006, b > 0.006], rings = [];
+    if (ends[0]) rings.push(cut(bx, bz, 0, b0), cut(...size(b0), b0)); else rings.push(cut(bx, bz, 0));
+    if (ends[1]) rings.push(cut(...size(height - b), height - b), cut(tx, tz, height, b)); else rings.push(cut(tx, tz, height));
+    return this.rings(color, rings, [x, y, z], yaw, tilt, true, ends, s > 1 ? 1 : 4);
   }
   Round(color, x, y, z, r0, r1, height, sides = 8, yaw = 0, tilt = 0) {
-    const ring = (r, h) => Array.from({ length: sides }, (_, i) => { const a = Math.PI * 2 * (i + .5) / sides; return [Math.cos(a) * r, h, Math.sin(a) * r]; });
-    return this.convex(color, ring(r0, 0), ring(r1, height), [x, y, z], yaw, tilt);
+    const ring = (r, h, n) => Array.from({ length: n }, (_, i) => { const a = Math.PI * 2 * (i + .5) / n; return [Math.cos(a) * r, h, Math.sin(a) * r]; });
+    if (!ModelBuilder.detail || this.lite || sides <= 4) return this.convex(color, ring(r0, 0, sides), ring(r1, height, sides), [x, y, z], yaw, tilt);
+    const big = Math.max(r0, r1), n = Math.max(sides, big < .05 ? 7 : big < .12 ? 10 : big < .3 ? 14 : big < .6 ? 18 : 24);
+    const at = h => r0 + (r1 - r0) * h / height;
+    const s = this.soft, b = Math.min(0.04 * s, r1 * (s > 1 ? 0.42 : 0.3), height * 0.25 * Math.min(s, 1.4)), b0 = Math.min(0.04 * s, r0 * (s > 1 ? 0.42 : 0.3), height * 0.25 * Math.min(s, 1.4));
+    const ends = [!!tilt && b0 > 0.006, b > 0.006], rings = [];
+    if (ends[0]) rings.push(ring(r0 - b0, 0, n), ring(at(b0), b0, n)); else rings.push(ring(r0, 0, n));
+    if (ends[1]) rings.push(ring(at(height - b), height - b, n), ring(r1 - b, height, n)); else rings.push(ring(r1, height, n));
+    return this.rings(color, rings, [x, y, z], yaw, tilt, true, ends);
+  }
+  /**
+   * A rounded lump around a slightly noisy sphere: foliage (smooth) or stone (faceted).
+   * y is its lowest point, like the other parts; rough is how far the surface wanders (0 is an even ellipsoid).
+   */
+  Blob(color, x, y, z, rx, ry, rz, seed = 0, rough = 0.14, faceted = false, yaw = 0) {
+    const { v, f } = icosphere(ModelBuilder.detail ? 1 : 0);
+    const P = v.map(([a, b, c]) => {
+      const k = rough ? 1 + rough * (noise3(a * 1.6 + seed * 3.1, b * 1.6 + seed * 1.7, c * 1.6 - seed * 2.3) * 2 - 1) : 1;
+      return this.place([a * rx * k, ry + b * ry * k, c * rz * k], [x, y, z], yaw, 0);
+    });
+    const center = this.place([0, ry, 0], [x, y, z], yaw, 0);
+    if (faceted || !ModelBuilder.detail) { for (const [i, j, k] of f) this.face(P[i], P[j], P[k], center, color); return this; }
+    const N = P.map(() => [0, 0, 0]), tris = [];
+    for (let [i, j, k] of f) {
+      let n = cross(P[i], P[j], P[k]);
+      if (n[0] * (P[i][0] - center[0]) + n[1] * (P[i][1] - center[1]) + n[2] * (P[i][2] - center[2]) < 0) { [j, k] = [k, j]; n = n.map(q => -q); }
+      for (const q of [i, j, k]) for (let a = 0; a < 3; a++) N[q][a] += n[a];
+      tris.push([i, j, k, n]);
+    }
+    for (const [i, j, k, n] of tris) pushTriangleN(this.mesh, P[i], P[j], P[k], unit(N[i], n), unit(N[j], n), unit(N[k], n), color);
+    return this;
+  }
+  /** A head: an even ellipsoid filling the same space as the old six-sided one. */
+  Head(color, x, y, z, r, height) {
+    if (!ModelBuilder.detail) return this.Round(color, x, y, z, r, r * 0.95, height, 6);
+    return this.Blob(color, x, y, z, r * 1.04, height / 2, r * 1.08, 0, 0);
   }
   convex(color, bottom, top, at, yaw, tilt) {
     const n = bottom.length, place = v => this.place(v, at, yaw, tilt), B = bottom.map(place), T = top.map(place);
@@ -3938,6 +4031,59 @@ class ModelBuilder {
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; this.face(B[i], T[i], T[j], center, color); this.face(B[i], T[j], B[j], center, color); }
     for (let i = 1; i < n - 1; i++) { this.face(T[0], T[i], T[i + 1], center, color); this.face(B[0], B[i], B[i + 1], center, color); }
     return this;
+  }
+  /**
+   * Rings of the same corner count stacked into one convex solid, capped at both ends.
+   * smooth: normals blend around each ring, weighted toward the longer side (so cut corners round off, cylinders look round).
+   * bevel: [bottom, top] whether the end band rounds over into its cap.
+   * pow: how strongly the longer side wins the blend (1 shades a cut box almost like a cylinder).
+   */
+  rings(color, rings, at, yaw, tilt, smooth, bevel = [false, false], pow = 4) {
+    const R = rings.map(r => r.map(v => this.place(v, at, yaw, tilt))), n = R[0].length, last = R.length - 1, all = R.flat();
+    const center = [0, 1, 2].map(k => all.reduce((s, v) => s + v[k], 0) / all.length);
+    const away = (v, from) => (v[0] * (from[0] - center[0]) + v[1] * (from[1] - center[1]) + v[2] * (from[2] - center[2]) < 0 ? v.map(q => -q) : v);
+    const mean = ps => [0, 1, 2].map(k => ps.reduce((s, v) => s + v[k], 0) / ps.length);
+    const cap = ring => {
+      const v = [0, 0, 0];
+      for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n]; v[0] += (a[1] - b[1]) * (a[2] + b[2]); v[1] += (a[2] - b[2]) * (a[0] + b[0]); v[2] += (a[0] - b[0]) * (a[1] + b[1]); }
+      return unit(away(v, mean(ring)), away([0, 1, 0], mean(ring)));
+    };
+    const caps = [cap(R[0]), cap(R[last])], bands = [];
+    for (let r = 0; r < last; r++) {
+      const B = R[r], T = R[r + 1], Q = [], L = [];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, d1 = sub(T[j], B[i]), d2 = sub(T[i], B[j]);
+        Q.push(unit(away([d1[1] * d2[2] - d1[2] * d2[1], d1[2] * d2[0] - d1[0] * d2[2], d1[0] * d2[1] - d1[1] * d2[0]], mean([B[i], B[j], T[i], T[j]])), caps[1]));
+        L.push(Math.hypot(...sub(B[j], B[i])) + Math.hypot(...sub(T[j], T[i])));
+      }
+      const blend = i => { const a = (i + n - 1) % n, wa = L[a] ** pow, wb = L[i] ** pow; return unit([0, 1, 2].map(k => Q[a][k] * wa + Q[i][k] * wb), Q[i]); };
+      const at = Array.from({ length: n }, (_, i) => (smooth ? blend(i) : null));
+      bands.push({ Q, low: at, high: at });
+    }
+    // A bevel band starts with the normals of the band beside it and ends with its cap's.
+    if (bevel[1] && last > 1) Object.assign(bands[last - 1], { low: bands[last - 2].high, high: bands[last - 1].Q.map(() => caps[1]) });
+    if (bevel[0] && last > 1) Object.assign(bands[0], { low: bands[0].Q.map(() => caps[0]), high: bands[1].low });
+    for (let r = 0; r < last; r++) {
+      const B = R[r], T = R[r + 1], { Q, low, high } = bands[r];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, q = Q[i];
+        // In a flat-shaded band each side keeps its own normal.
+        const fb = k => (smooth ? low[k] : q), ft = k => (smooth ? high[k] : q);
+        this.tri(B[i], T[i], T[j], fb(i), ft(i), ft(j), q, color);
+        this.tri(B[i], T[j], B[j], fb(i), ft(j), fb(j), q, color);
+      }
+    }
+    for (let i = 1; i < n - 1; i++) {
+      this.tri(R[last][0], R[last][i], R[last][i + 1], caps[1], caps[1], caps[1], caps[1], color);
+      this.tri(R[0][0], R[0][i], R[0][i + 1], caps[0], caps[0], caps[0], caps[0], color);
+    }
+    return this;
+  }
+  /** One triangle with its own corner normals, wound so its front faces along `front`. */
+  tri(a, b, c, na, nb, nc, front, color) {
+    const n = cross(a, b, c);
+    if (n[0] * front[0] + n[1] * front[1] + n[2] * front[2] < 0) pushTriangleN(this.mesh, a, c, b, na, nc, nb, color);
+    else pushTriangleN(this.mesh, a, b, c, na, nb, nc, color);
   }
   /** Every part is convex, so the side facing away from its centre is the front. */
   face(a, b, c, center, color) {
@@ -3954,9 +4100,46 @@ class ModelBuilder {
     return [x + this.offset[0], y + at[1] + this.offset[1], z + this.offset[2]];
   }
 }
+/** 0: the original blocky shapes. 1: rounded edges, smoother curves, organic foliage. */
+ModelBuilder.detail = 1;
 function cross(a, b, c) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
   return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+}
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+/** v scaled to length one; `fallback` (already unit length or not) when v has no length. */
+function unit(v, fallback) {
+  const l = Math.hypot(v[0], v[1], v[2]);
+  if (l > 1e-9) return [v[0] / l, v[1] / l, v[2] / l];
+  const f = Math.hypot(fallback[0], fallback[1], fallback[2]) || 1;
+  return [fallback[0] / f, fallback[1] / f, fallback[2] / f];
+}
+/** A unit sphere from a subdivided icosahedron: v corners, f triangles. Cached per level. */
+const icosphere = (() => {
+  const cache = [];
+  return level => {
+    if (cache[level]) return cache[level];
+    const t = (1 + Math.sqrt(5)) / 2;
+    let v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(p => unit(p, p));
+    let f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    for (let l = 0; l < level; l++) {
+      const mid = new Map(), half = (a, b) => {
+        const key = a < b ? a * 1e4 + b : b * 1e4 + a;
+        if (!mid.has(key)) { mid.set(key, v.length); v.push(unit([(v[a][0] + v[b][0]) / 2, (v[a][1] + v[b][1]) / 2, (v[a][2] + v[b][2]) / 2], v[a])); }
+        return mid.get(key);
+      };
+      f = f.flatMap(([a, b, c]) => { const ab = half(a, b), bc = half(b, c), ca = half(c, a); return [[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]; });
+    }
+    return (cache[level] = { v, f });
+  };
+})();
+/** Smooth value noise in 0..1, the same on every run. */
+function noise3(x, y, z) {
+  const hash = (i, j, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1440662683); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), s = t => t * t * (3 - 2 * t);
+  const u = s(x - xi), w = s(y - yi), q = s(z - zi), mix = (a, b, t) => a + (b - a) * t;
+  const plane = k => mix(mix(hash(xi, yi, k), hash(xi + 1, yi, k), u), mix(hash(xi, yi + 1, k), hash(xi + 1, yi + 1, k), u), w);
+  return mix(plane(zi), plane(zi + 1), q);
 }
 /** Corners clockwise from the front in Unity's axes. Mirroring z flips that, so two corners are swapped. */
 function pushTriangle(mesh, a, b, c, color) {
@@ -3970,10 +4153,30 @@ function pushTriangle(mesh, a, b, c, color) {
     mesh.c.push(r, g, bl);
   }
 }
+/** As pushTriangle, with a normal for each corner (smooth shading). */
+function pushTriangleN(mesh, a, b, c, na, nb, nc, color) {
+  const n = cross(a, b, c);
+  if (Math.hypot(...n) < 1e-7) return;
+  const hex = PALETTE[color], r = (hex >> 16) / 255, g = (hex >> 8 & 255) / 255, bl = (hex & 255) / 255;
+  mesh.m?.push(color);
+  for (const [v, w] of [[a, na], [c, nc], [b, nb]]) {
+    mesh.p.push(v[0], v[1], -v[2]);
+    mesh.n.push(w[0], w[1], -w[2]);
+    mesh.c.push(r, g, bl);
+  }
+}
 const pushQuad = (mesh, a, b, c, d, color) => { pushTriangle(mesh, a, b, c, color); pushTriangle(mesh, a, c, d, color); };
 
 const Models = (() => {
 const C = Object.fromEntries(Object.keys(PALETTE).map(k => [k, k]));
+/** How much rounder people and animals are than buildings. */
+const FIGURE = 2.4;
+const figure = () => { const b = new ModelBuilder(); b.soft = FIGURE; return b; };
+/** Two bare arms hanging at the sides of a torso: x is the shoulder offset, y where the arms end. */
+function Arms(b, x, y) {
+  if (!ModelBuilder.detail) return;
+  for (const s of [-1, 1]) b.Round(C.Skin, s * x, y, 0.01, 0.03, 0.037, 0.25, 8, 0, 0);
+}
 const K = { Keraton: 'keraton', Palisade: 'palisade', BrickWall: 'wall', Gate: 'gate', ArcherTower: 'tower', CetbangBastion: 'bastion', Moat: 'moat', SpikeTrap: 'trap', House: 'house', Farm: 'farm', Logger: 'logger', Kiln: 'kiln', Store: 'store', Stage: 'stage', Barracks: 'barracks' };
 const A = { Spearman: 'spear', Ram: 'ram', Raider: 'raider' };
 
@@ -4213,22 +4416,24 @@ function BigRubble(b) {
   b.Box(C.Brick, 0.98, 0.2, 0.5, 0.24, 0.18, 0.34, 50);
 }
 
-function Gunner(b, x, y, z) {
+function Gunner(b, x, y, z) { const soft = b.soft; b.soft = FIGURE; try { GunnerBody(b, x, y, z); } finally { b.soft = soft; } }
+function GunnerBody(b, x, y, z) {
   b.At(x, y, z);
   b.Box(C.WoodDark, 0, 0, 0, 0.2, 0.28, 0.14);
   b.Box(C.ClothGuard, 0, 0.28, 0, 0.26, 0.3, 0.17);
-  b.Round(C.Skin, 0, 0.58, 0, 0.09, 0.09, 0.16, 6);
+  b.Head(C.Skin, 0, 0.58, 0, 0.09, 0.16);
   b.Box(C.Banner, 0, 0.68, 0, 0.2, 0.06, 0.2);
   b.Round(C.Wood, 0.16, 0.36, 0.06, 0.02, 0.02, 0.4, 5, 0, 60);
   b.Round(C.Ember, 0.16, 0.54, 0.4, 0.04, 0.01, 0.08, 5);
   b.At(0, 0, 0);
 }
 
-function Archer(b, x, y, z, yaw) {
+function Archer(b, x, y, z, yaw) { const soft = b.soft; b.soft = FIGURE; try { ArcherBody(b, x, y, z, yaw); } finally { b.soft = soft; } }
+function ArcherBody(b, x, y, z, yaw) {
   b.At(x, y, z, yaw);
   b.Box(C.WoodDark, 0, 0, 0, 0.2, 0.28, 0.14);
   b.Box(C.ClothGuard, 0, 0.28, 0, 0.26, 0.3, 0.17);
-  b.Round(C.Skin, 0, 0.58, 0, 0.09, 0.09, 0.16, 6);
+  b.Head(C.Skin, 0, 0.58, 0, 0.09, 0.16);
   b.Box(C.Banner, 0, 0.68, 0, 0.2, 0.06, 0.2);
   b.Box(C.Bamboo, 0.12, 0.12, 0.2, 0.04, 0.6, 0.04);
   b.At(0, 0, 0);
@@ -4407,6 +4612,7 @@ function Attacker(kind, owner) {
     try { return Attacker(kind); } finally { [PALETTE.ClothRaider, PALETTE.RaiderRed] = keep; }
   }
   const b = new ModelBuilder();
+  if (kind !== A.Ram && kind !== 'catapult' && kind !== 'belfry' && kind !== 'docked') b.soft = FIGURE;
   if (kind === 'lord') { Royal(b, false, C.ClothRaider, C.RaiderRed); return b.mesh; }
   if (kind === A.Ram) Ram(b);
   else if (kind === A.Raider) Raider(b);
@@ -4425,7 +4631,7 @@ function Spearman(b) {
   b.Box(C.Skin, 0.07, 0, 0, 0.09, 0.24, 0.1);
   b.Taper(C.ClothPale, 0, 0.2, 0, 0.28, 0.22, 0.24, 0.17, 0.16);
   b.Box(C.ClothRaider, 0, 0.36, 0, 0.27, 0.28, 0.17);
-  b.Round(C.Skin, 0, 0.64, 0, 0.09, 0.085, 0.17, 6);
+  b.Head(C.Skin, 0, 0.64, 0, 0.09, 0.17);
   b.Box(C.ClothRaider, 0, 0.75, 0, 0.2, 0.07, 0.2);
   b.Round(C.WoodDark, -0.2, 0.46, 0.06, 0.17, 0.17, 0.04, 8, 0, 90);
   b.Round(C.Bronze, -0.2, 0.46, 0.1, 0.06, 0.03, 0.04, 6, 0, 90);
@@ -4437,7 +4643,8 @@ function Body(b, cloth, hat) {
   for (const x of [-0.07, 0.07]) b.Box(C.Skin, x, 0, 0, 0.09, 0.24, 0.1);
   b.Taper(C.ClothPale, 0, 0.2, 0, 0.28, 0.22, 0.24, 0.17, 0.16);
   b.Box(cloth, 0, 0.36, 0, 0.27, 0.28, 0.17);
-  b.Round(C.Skin, 0, 0.64, 0, 0.09, 0.085, 0.17, 6);
+  Arms(b, 0.16, 0.36);
+  b.Head(C.Skin, 0, 0.64, 0, 0.09, 0.17);
   b.Box(hat, 0, 0.75, 0, 0.2, 0.07, 0.2);
 }
 
@@ -4561,9 +4768,9 @@ function Tree(variant) {
       break;
     case 2:
       b.Round(C.Trunk, 0, 0, 0, 0.14, 0.09, 0.8, 6);
-      b.Round(C.Leaf, 0, 0.6, 0, 0.36, 0.62, 0.4, 7);
-      b.Round(C.Leaf, 0, 1.0, 0, 0.62, 0.5, 0.35, 7);
-      b.Round(C.LeafLight, 0.05, 1.35, 0.04, 0.5, 0.18, 0.35, 7, 20);
+      b.Blob(C.Leaf, 0, 0.58, 0, 0.6, 0.36, 0.58, 2);
+      b.Blob(C.Leaf, 0.1, 0.9, -0.08, 0.5, 0.32, 0.48, 3);
+      b.Blob(C.LeafLight, -0.04, 1.16, 0.06, 0.36, 0.27, 0.36, 4);
       break;
     case 4: case 5: {
       // Cemara of the highlands: stacked cones.
@@ -4590,20 +4797,21 @@ function Tree(variant) {
       // Bakau: arching roots above the water and a low dark crown.
       for (let i = 0; i < 6; i++) b.Round(C.Trunk, Math.sin(i * 60 * RAD) * 0.22, 0, Math.cos(i * 60 * RAD) * 0.22, 0.03, 0.03, 0.5, 4, i * 60, -28);
       b.Round(C.Trunk, 0, 0.35, 0, 0.08, 0.06, 0.55, 6);
-      b.Round(C.Mangrove, 0, 0.7, 0, 0.58, 0.3, 0.5, 7);
-      b.Round(C.Leaf, 0.08, 1.1, 0.04, 0.38, 0.1, 0.22, 7, 25);
+      b.Blob(C.Mangrove, 0, 0.66, 0, 0.58, 0.27, 0.56, 8);
+      b.Blob(C.Leaf, 0.08, 0.95, 0.04, 0.38, 0.17, 0.36, 9);
       break;
     case 9:
       // A wide shade tree.
       b.Round(C.Trunk, 0, 0, 0, 0.2, 0.13, 1.0, 7);
-      b.Round(C.Leaf, 0, 0.8, 0, 0.75, 0.82, 0.5, 8);
-      b.Round(C.Leaf, 0, 1.25, 0, 0.85, 0.5, 0.42, 8, 20);
-      b.Round(C.LeafLight, 0.1, 1.62, 0.05, 0.55, 0.12, 0.3, 8, 40);
+      b.Blob(C.Leaf, 0, 0.78, 0, 0.82, 0.4, 0.8, 11);
+      b.Blob(C.Leaf, 0.12, 1.08, -0.06, 0.7, 0.38, 0.66, 12);
+      b.Blob(C.LeafLight, -0.06, 1.38, 0.08, 0.48, 0.27, 0.46, 13);
+      b.Blob(C.Leaf, -0.42, 0.98, 0.3, 0.36, 0.26, 0.34, 14);
       break;
     default:
       b.Round(C.Trunk, 0, 0, 0, 0.1, 0.07, 0.5, 6);
-      b.Round(C.Leaf, 0, 0.35, 0, 0.3, 0.44, 0.3, 6, 10);
-      b.Round(C.LeafLight, 0.03, 0.65, 0, 0.42, 0.12, 0.42, 6, 35);
+      b.Blob(C.Leaf, 0, 0.34, 0, 0.42, 0.29, 0.4, 21 + variant);
+      b.Blob(C.LeafLight, 0.04, 0.62, 0, 0.32, 0.23, 0.31, 22 + variant);
       break;
   }
   return b.mesh;
@@ -4635,16 +4843,22 @@ const RockVariants = 3;
 /** Small things on the ground that are only for the eye. */
 function Decor(kind) {
   const b = new ModelBuilder();
+  // Grass, flowers and reeds are too small for rounded edges to show; they stay light.
+  b.lite = kind === 'tuft' || kind === 'flower' || kind === 'reed' || kind === 'dry';
   switch (kind) {
     case 'ore': for (const [x, z, r] of [[0, 0, 0.2], [0.18, 0.1, 0.12], [-0.12, 0.14, 0.1]]) { b.Round(C.Ore, x, 0, z, r, r * 0.4, r * 0.9, 6); b.Round(C.OreLight, x, r * 0.7, z, r * 0.5, 0.03, r * 0.3, 5); } break;
     case 'tuft': for (let i = 0; i < 5; i++) b.Taper(i % 2 ? C.LeafLight : C.PaddyGreen, (i - 2) * 0.05, 0, 0, 0.05, 0.03, 0.01, 0.01, 0.2 + i % 3 * 0.05, i * 70, (i - 2) * 16); break;
     case 'flower': for (let i = 0; i < 4; i++) { const x = Math.sin(i * 90 * RAD) * 0.12, z = Math.cos(i * 90 * RAD) * 0.12; b.Round(C.LeafLight, x, 0, z, 0.012, 0.012, 0.16, 4); b.Round(i % 2 ? C.Flower : C.FlowerYellow, x, 0.16, z, 0.05, 0.03, 0.05, 5); } break;
-    case 'bush': b.Round(C.Leaf, 0, 0, 0, 0.26, 0.2, 0.3, 7); b.Round(C.LeafLight, 0.08, 0.22, 0.03, 0.16, 0.05, 0.14, 6); break;
+    case 'bush': b.Blob(C.Leaf, 0, -0.02, 0, 0.27, 0.17, 0.26, 31); b.Blob(C.LeafLight, 0.08, 0.16, 0.03, 0.17, 0.1, 0.16, 32); break;
     case 'reed': for (let i = 0; i < 6; i++) { const x = (i % 3 - 1) * 0.1, z = (i >> 1) * 0.06 - 0.08; b.Round(C.Reed, x, -0.05, z, 0.015, 0.01, 0.5 + i % 2 * 0.15, 4, i * 40, (i % 3 - 1) * 10); b.Round(C.Trunk, x * 1.1, 0.42 + i % 2 * 0.15, z, 0.03, 0.03, 0.1, 5); } break;
     case 'dry': for (let i = 0; i < 6; i++) b.Taper(C.Shrub, 0, 0, 0, 0.06, 0.04, 0.01, 0.01, 0.26, i * 60, 32); b.Round(C.DryC, 0, 0, 0, 0.12, 0.06, 0.08, 6); break;
     case 'mound': b.Round(C.Clay, 0, 0, 0, 0.22, 0.04, 0.7, 7); b.Round(C.Clay, 0.12, 0, 0.06, 0.1, 0.02, 0.4, 6); break;
-    case 'pebble': b.Round(C.RockLight, 0, -0.02, 0, 0.14, 0.08, 0.1, 6); b.Round(C.Rock, 0.16, -0.02, 0.1, 0.09, 0.05, 0.07, 5); break;
-    default: b.Round(C.RockDark, 0, -0.05, 0, 0.3, 0.18, 0.32, 6); b.Round(C.Rock, 0.2, -0.05, 0.12, 0.16, 0.08, 0.2, 5);
+    case 'pebble':
+      if (!ModelBuilder.detail) { b.Round(C.RockLight, 0, -0.02, 0, 0.14, 0.08, 0.1, 6); b.Round(C.Rock, 0.16, -0.02, 0.1, 0.09, 0.05, 0.07, 5); break; }
+      b.Blob(C.RockLight, 0, -0.06, 0, 0.14, 0.08, 0.12, 81, 0.22, true); b.Blob(C.Rock, 0.16, -0.05, 0.1, 0.09, 0.055, 0.08, 82, 0.22, true); break;
+    default:
+      if (!ModelBuilder.detail) { b.Round(C.RockDark, 0, -0.05, 0, 0.3, 0.18, 0.32, 6); b.Round(C.Rock, 0.2, -0.05, 0.12, 0.16, 0.08, 0.2, 5); break; }
+      b.Blob(C.RockDark, 0, -0.14, 0, 0.3, 0.24, 0.28, 83, 0.24, true); b.Blob(C.Rock, 0.2, -0.1, 0.12, 0.16, 0.14, 0.15, 84, 0.22, true);
   }
   return b.mesh;
 }
@@ -4652,8 +4866,14 @@ function Decor(kind) {
 function Rock(variant) {
   const b = new ModelBuilder();
   const h = 0.55 + variant * 0.28;
-  b.Taper(C.Rock, 0, -0.05, 0, 1.06, 1.02, 0.62, 0.5, h, variant * 37);
-  b.Taper(C.RockLight, 0.16, -0.05, -0.2, 0.62, 0.6, 0.3, 0.34, h * 0.72, 20 + variant * 51);
+  if (!ModelBuilder.detail) {
+    b.Taper(C.Rock, 0, -0.05, 0, 1.06, 1.02, 0.62, 0.5, h, variant * 37);
+    b.Taper(C.RockLight, 0.16, -0.05, -0.2, 0.62, 0.6, 0.3, 0.34, h * 0.72, 20 + variant * 51);
+    return b.mesh;
+  }
+  // Weathered boulders: faceted lumps sunk into the ground.
+  b.Blob(C.Rock, 0, -h * 0.42, 0, 0.55, h * 0.72, 0.52, 41 + variant, 0.24, true, variant * 37);
+  b.Blob(C.RockLight, 0.16, -h * 0.3, -0.2, 0.33, h * 0.5, 0.31, 47 + variant, 0.22, true, 20 + variant * 51);
   return b.mesh;
 }
 
@@ -4730,8 +4950,8 @@ function FarmHut(b) {
 function FruitTree(b, x, z, mango) {
   if (mango) {
     b.Round(C.Trunk, x, 0, z, 0.07, 0.05, 0.42, 6);
-    b.Round(C.Leaf, x, 0.34, z, 0.34, 0.24, 0.42, 7);
-    b.Round(C.LeafLight, x, 0.7, z, 0.22, 0.06, 0.14, 7, 30);
+    b.Blob(C.Leaf, x, 0.34, z, 0.35, 0.24, 0.34, 51 + x * 7 + z);
+    b.Blob(C.LeafLight, x, 0.62, z, 0.21, 0.12, 0.2, 52 + x * 7 + z);
     for (const [dx, dy, dz] of [[0.24, 0.5, 0.08], [-0.2, 0.44, 0.16], [0.05, 0.4, -0.27]]) b.Round(C.Mango, x + dx, dy, z + dz, 0.06, 0.05, 0.1, 5);
   } else {
     // Banana: a soft stem and long drooping leaves with a hanging bunch.
@@ -4852,13 +5072,13 @@ const JOB_CLOTH = { farm: 'ClothFarm', logger: 'Wood', kiln: 'RoofTile', stage: 
 
 /** Faces +Z. */
 function Villager(job, carry, tool) {
-  const b = new ModelBuilder(), cloth = JOB_CLOTH[job] || 'ClothIdle';
+  const b = figure(), cloth = JOB_CLOTH[job] || 'ClothIdle';
   for (const x of [-0.06, 0.06]) b.Box(C.Skin, x, 0, 0, 0.08, 0.16, 0.09);
   b.Taper(cloth, 0, 0.12, 0, 0.24, 0.2, 0.22, 0.16, 0.24);
   b.Box(job === 'stage' || job === 'none' ? C.ClothPale : C.Skin, 0, 0.36, 0, 0.23, 0.24, 0.15);
   b.Box(C.Skin, -0.14, 0.36, 0.02, 0.06, 0.22, 0.08);
   b.Box(C.Skin, 0.14, 0.36, 0.02, 0.06, 0.22, 0.08);
-  b.Round(C.Skin, 0, 0.6, 0, 0.085, 0.08, 0.15, 6);
+  b.Head(C.Skin, 0, 0.6, 0, 0.085, 0.15);
   if (job === 'stage') b.Box(C.Thatch, 0, 0.71, -0.01, 0.18, 0.07, 0.19);
   else b.Round(C.Straw, 0, 0.7, 0, 0.23, 0.01, 0.13, 8);
   if (carry === 'wood') for (const x of [-0.2, -0.1]) b.Round(C.Trunk, x, 0.63, -0.36, 0.055, 0.055, 0.76, 6, 0, 90);
@@ -4906,7 +5126,7 @@ function Raider(b) {
   for (const x of [-0.07, 0.07]) b.Box(C.Skin, x, 0, 0, 0.09, 0.24, 0.1);
   b.Taper(C.Thatch, 0, 0.2, 0, 0.28, 0.22, 0.24, 0.17, 0.16);
   b.Box(C.RaiderRed, 0, 0.36, 0, 0.26, 0.28, 0.17);
-  b.Round(C.Skin, 0, 0.64, 0, 0.09, 0.085, 0.17, 6);
+  b.Head(C.Skin, 0, 0.64, 0, 0.09, 0.17);
   b.Box(C.Thatch, 0, 0.74, 0, 0.21, 0.09, 0.21);
   b.Round(C.Wood, 0.19, 0.3, 0.08, 0.028, 0.028, 0.52, 5, 0, 14);
   b.Round(C.Ember, 0.19, 0.8, 0.2, 0.09, 0.05, 0.12, 6);
@@ -5048,8 +5268,8 @@ function Garden(b) {
   b.Box(C.Stone, 0.45, 0.04, 0.45, 0.7, 0.12, 0.7);
   for (const x of [0.15, 0.75]) for (const z of [0.15, 0.75]) b.Box(C.Wood, x, 0.16, z, 0.06, 0.62, 0.06);
   b.Taper(C.RoofTile, 0.45, 0.78, 0.45, 0.9, 0.9, 0.1, 0.1, 0.42);
-  for (const [x, z] of [[-0.55, 0.55], [-0.55, -0.5], [0.55, -0.55]]) { b.Round(C.Trunk, x, 0.04, z, 0.05, 0.04, 0.4, 5); b.Round(C.Leaf, x, 0.36, z, 0.24, 0.16, 0.24, 7); for (const [dx, dz] of [[0.12, 0.08], [-0.1, 0.12], [0.02, -0.14]]) b.Round(C.Frangipani, x + dx, 0.58, z + dz, 0.05, 0.03, 0.04, 5); }
-  for (const z of [-0.85, 0.85]) for (const x of [-0.85, 0.85]) b.Round(C.Shrub, x, 0.04, z, 0.12, 0.1, 0.18, 6);
+  for (const [x, z] of [[-0.55, 0.55], [-0.55, -0.5], [0.55, -0.55]]) { b.Round(C.Trunk, x, 0.04, z, 0.05, 0.04, 0.4, 5); b.Blob(C.Leaf, x, 0.34, z, 0.25, 0.15, 0.24, 61 + x * 5 + z); for (const [dx, dz] of [[0.12, 0.08], [-0.1, 0.12], [0.02, -0.14]]) b.Round(C.Frangipani, x + dx, 0.58, z + dz, 0.05, 0.03, 0.04, 5); }
+  for (const z of [-0.85, 0.85]) for (const x of [-0.85, 0.85]) b.Blob(C.Shrub, x, 0.03, z, 0.13, 0.1, 0.13, 71 + x * 5 + z);
   for (const [x, z] of [[-0.3, -0.75], [0.3, -0.2], [-0.3, 0.2]]) b.Round(C.Flower, x, 0.04, z, 0.05, 0.04, 0.08, 5);
 }
 
@@ -5100,26 +5320,28 @@ function Barracks(b) {
 function Soldier(kind) {
   if (kind === 'pendobrak') { const r = new ModelBuilder(); Ram(r, true); return r.mesh; }
   if (kind === 'ketapel') { const r = new ModelBuilder(); Catapult(r); r.Box(C.Banner, 0.42, 1.25, 0.1, 0.03, 0.14, 0.26); r.Box(C.BannerWhite, 0.42, 1.11, 0.1, 0.03, 0.14, 0.26); r.Box(C.Bamboo, 0.42, 0.5, 0.1, 0.03, 0.9, 0.03); return r.mesh; }
-  if (kind === 'raja' || kind === 'ratu') { const r = new ModelBuilder(); Royal(r, kind === 'ratu', C.Banner, C.BannerWhite); return r.mesh; }
-  if (kind === 'kavaleri') { const r = new ModelBuilder(); Rider(r); return r.mesh; }
+  if (kind === 'raja' || kind === 'ratu') { const r = figure(); Royal(r, kind === 'ratu', C.Banner, C.BannerWhite); return r.mesh; }
+  if (kind === 'kavaleri') { const r = figure(); Rider(r); return r.mesh; }
   if (kind === 'tameng') {
-    const r = new ModelBuilder();
+    const r = figure();
     for (const x of [-0.07, 0.07]) r.Box(C.Skin, x, 0, 0, 0.09, 0.24, 0.1);
     r.Taper(C.ClothPale, 0, 0.18, 0, 0.3, 0.24, 0.25, 0.18, 0.2);
     r.Box(C.ClothGuard, 0, 0.37, 0, 0.28, 0.28, 0.18); r.Box(C.Banner, 0, 0.36, 0, 0.3, 0.05, 0.2);
-    r.Round(C.Skin, 0, 0.65, 0, 0.09, 0.085, 0.17, 6); r.Box(C.Iron, 0, 0.76, 0, 0.22, 0.08, 0.22);
+    r.Head(C.Skin, 0, 0.65, 0, 0.09, 0.17); r.Box(C.Iron, 0, 0.76, 0, 0.22, 0.08, 0.22);
+    Arms(r, 0.165, 0.37);
     // A tall wooden shield painted red and white, and a short spear.
     r.Box(C.WoodDark, 0, 0.04, 0.2, 0.5, 0.82, 0.05); r.Box(C.Banner, 0, 0.45, 0.225, 0.42, 0.36, 0.02); r.Box(C.BannerWhite, 0, 0.12, 0.225, 0.42, 0.3, 0.02);
     r.Round(C.Gold, 0, 0.46, 0.235, 0.07, 0.03, 0.03, 6, 0, 90);
     r.Round(C.Bamboo, 0.2, 0.1, 0, 0.022, 0.022, 0.86, 5, 0, 8); r.Round(C.Iron, 0.2, 0.95, 0.12, 0.045, 0, 0.16, 4, 0, 8);
     return r.mesh;
   }
-  const b = new ModelBuilder(), elite = kind === 'bhayangkara', archer = kind === 'panah';
+  const b = figure(), elite = kind === 'bhayangkara', archer = kind === 'panah';
   for (const x of [-0.07, 0.07]) b.Box(C.Skin, x, 0, 0, 0.09, 0.24, 0.1);
   b.Taper(elite ? C.Banner : archer ? C.ClothFarm : C.ClothPale, 0, 0.18, 0, 0.3, 0.24, 0.25, 0.18, 0.2);
   b.Box(elite ? C.Thatch : C.ClothGuard, 0, 0.37, 0, 0.28, 0.28, 0.18);
   b.Box(elite ? C.Gold : C.Banner, 0, 0.36, 0, 0.3, 0.05, 0.2);
-  b.Round(C.Skin, 0, 0.65, 0, 0.09, 0.085, 0.17, 6);
+  b.Head(C.Skin, 0, 0.65, 0, 0.09, 0.17);
+  Arms(b, 0.165, 0.37);
   if (elite) {
     b.Box(C.Gold, 0, 0.5, 0.09, 0.16, 0.1, 0.02);
     b.Box(C.Gold, 0, 0.76, 0, 0.21, 0.05, 0.21);
@@ -5159,7 +5381,7 @@ function Royal(b, queen, cloth, sash) {
   b.Box(sash, 0.02, 0.48, 0, 0.32, 0.06, 0.21, 0, 0, 0, 38);
   for (const x of [-0.17, 0.17]) { b.Box(C.Skin, x, 0.4, 0.02, 0.07, 0.25, 0.09); b.Round(C.Gold, x, 0.56, 0.02, 0.05, 0.05, 0.04, 6); }
   b.Round(C.Gold, 0, 0.66, 0, 0.13, 0.13, 0.03, 8);
-  b.Round(C.Skin, 0, 0.69, 0, 0.095, 0.09, 0.18, 7);
+  b.Head(C.Skin, 0, 0.69, 0, 0.095, 0.18);
   // The makuta: a tall golden crown, a lotus bud on top; the queen's lower with a bun behind.
   if (queen) { b.Round(C.Thatch, 0, 0.82, -0.08, 0.09, 0.08, 0.1, 7); b.Taper(C.Gold, 0, 0.84, 0, 0.21, 0.21, 0.15, 0.15, 0.12); b.Round(C.Gold, 0, 0.96, 0, 0.04, 0, 0.1, 6); }
   else { b.Taper(C.Gold, 0, 0.83, 0, 0.21, 0.21, 0.12, 0.12, 0.22); b.Round(C.Gold, 0, 1.05, 0, 0.06, 0.02, 0.14, 6); b.Box(C.Banner, 0, 0.9, 0.11, 0.08, 0.06, 0.02); }
@@ -5185,17 +5407,18 @@ function Rider(b) {
   // The rider.
   for (const x of [-0.16, 0.16]) b.Box(C.ClothPale, x, 0.5, 0.02, 0.07, 0.22, 0.1);
   b.Box(C.ClothGuard, 0, 0.7, 0, 0.25, 0.26, 0.16); b.Box(C.Banner, 0, 0.7, 0, 0.27, 0.05, 0.18);
-  b.Round(C.Skin, 0, 0.97, 0, 0.085, 0.08, 0.16, 6); b.Box(C.Banner, 0, 1.08, 0, 0.2, 0.06, 0.2);
+  b.Head(C.Skin, 0, 0.97, 0, 0.085, 0.16); b.Box(C.Banner, 0, 1.08, 0, 0.2, 0.06, 0.2);
+  Arms(b, 0.152, 0.7);
   b.Round(C.Bamboo, 0.18, 0.55, -0.1, 0.02, 0.02, 1.25, 5, 0, 30); b.Round(C.Iron, 0.18, 1.62, 0.52, 0.045, 0, 0.18, 4, 0, 30);
 }
 
 /** Wild animals; they face +z. */
 function Animal(kind) {
-  const b = new ModelBuilder();
+  const b = figure();
   if (kind === 'kera') {
     for (const [x, z] of [[-0.06, 0.1], [0.06, 0.1], [-0.06, -0.1], [0.06, -0.1]]) b.Box(C.Monkey, x, 0, z, 0.05, 0.16, 0.05);
     b.Box(C.Monkey, 0, 0.15, 0, 0.16, 0.14, 0.3);
-    b.Round(C.Monkey, 0, 0.27, 0.17, 0.08, 0.08, 0.13, 6); b.Box(C.Skin, 0, 0.3, 0.24, 0.07, 0.05, 0.02);
+    b.Head(C.Monkey, 0, 0.27, 0.17, 0.08, 0.13); b.Box(C.Skin, 0, 0.3, 0.24, 0.07, 0.05, 0.02);
     b.Box(C.Monkey, 0, 0.2, -0.2, 0.03, 0.3, 0.03, 0, -40);
     return b.mesh;
   }
@@ -5341,17 +5564,17 @@ function Stable(b) {
 }
 
 function Child(variant) {
-  const b = new ModelBuilder(), cloth = [C.Banner, C.ClothGuard, C.ClothIdle, C.ClothFarm][variant];
+  const b = figure(), cloth = [C.Banner, C.ClothGuard, C.ClothIdle, C.ClothFarm][variant];
   for (const x of [-0.04, 0.04]) b.Box(C.Skin, x, 0, 0, 0.055, 0.13, 0.06);
   b.Taper(cloth, 0, 0.11, 0, 0.17, 0.13, 0.14, 0.11, 0.17);
   for (const x of [-0.1, 0.1]) b.Box(C.Skin, x, 0.2, 0.03, 0.04, 0.05, 0.12);
-  b.Round(C.Skin, 0, 0.28, 0, 0.07, 0.065, 0.12, 6);
+  b.Head(C.Skin, 0, 0.28, 0, 0.07, 0.12);
   b.Round(C.Thatch, 0, 0.36, -0.012, 0.076, 0.05, 0.065, 6);
   return b.mesh;
 }
 
 function Hen(variant) {
-  const b = new ModelBuilder(), body = variant ? C.ClothPale : C.Wood;
+  const b = figure(), body = variant ? C.ClothPale : C.Wood;
   b.Taper(body, 0, 0.05, 0, 0.08, 0.1, 0.11, 0.16, 0.1);
   b.Taper(variant ? C.ClothPale : C.Thatch, 0, 0.1, -0.1, 0.05, 0.05, 0.03, 0.04, 0.13, 0, -25);
   b.Box(body, 0, 0.12, 0.08, 0.05, 0.1, 0.05);
@@ -5718,31 +5941,64 @@ const ModelLibrary = (() => {
 
 // ---------- Drawing. Reads the session, never changes it.
 function terrainMesh(map) {
-  const mesh = { p: [], n: [], c: [] };
+  const mesh = { p: [], n: [], c: [] }, size = map.size;
   const isMoat = (x, y) => isDitch(map.structure(x, y));
-  for (let y = 0; y < map.size; y++) for (let x = 0; x < map.size; x++) {
+  const rgb = name => { const hex = PALETTE[name]; return [(hex >> 16) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255]; };
+  /** The ground colour of each cell; neighbours on the same level blend into each other at the corners. */
+  const colorOf = (x, y) => {
     const h = groundHeight(map, x, y), t = map.at(x, y), moat = isMoat(x, y);
     const next = (k) => CARDINALS.some(([dx, dy]) => map.inside(x + dx, y + dy) && map.at(x + dx, y + dy) === k);
-    const nearRiver = next(RIVER) || next(FORD), shade = map.shade?.[y * map.size + x] || 0, odd = (x + y) % 2;
-    const color = moat ? 'MoatWater' : t === RIVER ? 'Water' : t === FORD ? 'Shallows' : t === PADDY ? 'PaddyWater' : t === ROCK ? 'Soil'
+    const nearRiver = next(RIVER) || next(FORD), shade = map.shade?.[y * size + x] || 0, odd = (x + y) % 2;
+    return moat ? 'MoatWater' : t === RIVER ? 'Water' : t === FORD ? 'Shallows' : t === PADDY ? 'PaddyWater' : t === ROCK ? 'Soil'
       : t === SEA ? (next(SAND) || next(MARSH) || next(GRASS) ? 'SeaShallow' : 'SeaDeep') : t === SAND ? (next(SEA) ? 'SandWet' : 'Sand')
-      : t === MARSH ? (odd && (x * 7 + y * 3) % 5 < 2 ? 'MarshWater' : 'Marsh') : t === DRY ? ['DryA', 'DryB', 'DryC'][shade] && (odd ? ['DryB', 'DryA', 'DryC'][shade] : ['DryA', 'DryB', 'DryC'][shade])
-      : t === ORE ? (odd ? 'Ore' : 'OreLight') : t === PEAK ? (shade === 3 ? 'Lava' : h < 1.7 ? 'GrassAsh' : h < 3.6 ? 'Rock' : 'RockLight')
-      : nearRiver ? 'Sand' : shade === 1 ? (odd ? 'GrassLush' : 'GrassB') : shade === 2 ? (odd ? 'GrassPale' : 'GrassA') : shade === 3 ? (odd ? 'GrassAsh' : 'GrassLush') : odd ? 'GrassB' : 'GrassA';
-    pushQuad(mesh, [x, h, y], [x, h, y + 1], [x + 1, h, y + 1], [x + 1, h, y], color);
+      : t === MARSH ? (odd && (x * 7 + y * 3) % 5 < 2 ? 'MarshWater' : 'Marsh') : t === DRY ? ['DryA', 'DryB', 'DryC'][shade]
+      : t === ORE ? 'Ore' : t === PEAK ? (shade === 3 ? 'Lava' : h < 1.7 ? 'GrassAsh' : h < 3.6 ? 'Rock' : 'RockLight')
+      : nearRiver ? 'Sand' : shade === 1 ? 'GrassB' : shade === 2 ? 'GrassPale' : shade === 3 ? 'GrassLush' : 'GrassA';
+  };
+  const names = [], heights = new Float32Array(size * size), colors = [];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const i = y * size + x; names[i] = colorOf(x, y); heights[i] = groundHeight(map, x, y); colors[i] = rgb(names[i]); }
+  // Soft patches of lighter and darker ground, and a little grain, instead of a checkerboard.
+  const grain = (x, y, wet) => { const big = noise3(x * .16, y * .16, 3.7), fine = noise3(x * .9, y * .9, 8.1); return 1 + (big - .5) * (wet ? .05 : .13) + (fine - .5) * (wet ? .02 : .06); };
+  const corner = (cx, cy, h, own, wet) => {
+    const sum = [0, 0, 0]; let count = 0;
+    for (const [x, y] of [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]]) {
+      if (x < 0 || y < 0 || x >= size || y >= size) continue;
+      const i = y * size + x;
+      if (Math.abs(heights[i] - h) > .01) continue;
+      for (let k = 0; k < 3; k++) sum[k] += colors[i][k];
+      count++;
+    }
+    const g = grain(cx, cy, wet);
+    return count ? sum.map(v => v / count * g) : own.map(v => v * g);
+  };
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const i = y * size + x, h = heights[i], t = map.at(x, y), moat = isMoat(x, y), color = names[i], own = colors[i];
+    const wet = moat || t === RIVER || t === FORD || t === SEA || t === PADDY;
+    pushQuadRGB(mesh, [x, h, y], [x, h, y + 1], [x + 1, h, y + 1], [x + 1, h, y], corner(x, y, h, own, wet), corner(x, y + 1, h, own, wet), corner(x + 1, y + 1, h, own, wet), corner(x + 1, y, h, own, wet));
     if (t === PADDY) for (let i = 0; i < 3; i++) {
       const z = y + .2 + i * .3, a = [x + .08, h, z], b = [x + .92, h, z], c = [x + .92, h + .2, z], d = [x + .08, h + .2, z];
       pushQuad(mesh, a, d, c, b, 'PaddyGreen');
       pushQuad(mesh, b, c, d, a, 'PaddyGreen');
     }
-    // Banks: a vertical face wherever a neighbour lies lower.
-    const side = moat || t === RIVER || t === FORD || t === SEA ? color : t === PEAK ? (shade === 3 ? 'Ash' : 'RockDark') : 'Soil';
+    // Banks: a vertical face wherever a neighbour lies lower, shaded darker toward its foot.
+    const side = rgb(moat || t === RIVER || t === FORD || t === SEA ? color : t === PEAK ? (cellShade(map, x, y) === 3 ? 'Ash' : 'RockDark') : 'Soil');
+    const foot = side.map(v => v * .72);
     [[0, 1, x + 1, y + 1, x, y + 1], [1, 0, x + 1, y, x + 1, y + 1], [0, -1, x, y, x + 1, y], [-1, 0, x, y + 1, x, y]].forEach(([dx, dy, lx, lz, rx, rz]) => {
-      const low = map.inside(x + dx, y + dy) ? groundHeight(map, x + dx, y + dy) : -1.6;
-      if (low < h - .001) pushQuad(mesh, [lx, low, lz], [lx, h, lz], [rx, h, rz], [rx, low, rz], side);
+      const low = map.inside(x + dx, y + dy) ? heights[(y + dy) * size + x + dx] : -1.6;
+      if (low < h - .001) pushQuadRGB(mesh, [lx, low, lz], [lx, h, lz], [rx, h, rz], [rx, low, rz], foot, side, side, foot);
     });
   }
   return mesh;
+}
+const cellShade = (map, x, y) => map.shade?.[y * map.size + x] || 0;
+/** As pushQuad, with a colour (three numbers) for each corner. */
+function pushQuadRGB(mesh, a, b, c, d, ca, cb, cc, cd) {
+  const tri = (a, b, c, ka, kb, kc) => {
+    const n = cross(a, b, c), l = Math.hypot(...n);
+    if (l < 1e-7) return;
+    for (const [v, k] of [[a, ka], [c, kc], [b, kb]]) { mesh.p.push(v[0], v[1], -v[2]); mesh.n.push(n[0] / l, n[1] / l, -n[2] / l); mesh.c.push(k[0], k[1], k[2]); }
+  };
+  tri(a, b, c, ca, cb, cc); tri(a, c, d, ca, cc, cd);
 }
 /** A drawbridge lies over its moat, so the ditch stays. */
 const isDitch = s => s?.kind === 'moat' || s?.kind === 'bridge';
@@ -5774,6 +6030,8 @@ function toGeometry(mesh, tint, strength = 0) {
   return g;
 }
 
+/** Models too small to matter from far away, or for a shadow. */
+const FINE = /^decor:(tuft|flower|reed|dry)$/;
 /** Every model is described again each frame; equal models are drawn together in one call. */
 class Batches {
   constructor(scene, material, geometry) { this.scene = scene; this.material = material; this.geometry = geometry; this.map = new Map(); }
@@ -5783,14 +6041,21 @@ class Batches {
     if (!b) this.map.set(key, b = { n: 0, mesh: null });
     if (!b.mesh || b.n >= b.mesh.instanceMatrix.count) {
       const next = new THREE.InstancedMesh(b.mesh ? b.mesh.geometry : this.geometry(key), this.material, b.mesh ? b.mesh.instanceMatrix.count * 2 : 8);
-      next.castShadow = next.receiveShadow = true;
+      next.receiveShadow = true;
+      next.castShadow = !FINE.test(key);   // too small for a shadow to show
       next.frustumCulled = false;
       if (b.mesh) { next.instanceMatrix.array.set(b.mesh.instanceMatrix.array); this.scene.remove(b.mesh); b.mesh.dispose(); }
       this.scene.add(b.mesh = next);
     }
     matrix.toArray(b.mesh.instanceMatrix.array, b.n++ * 16);
   }
-  end() { for (const b of this.map.values()) if (b.mesh) { b.mesh.count = b.n; b.mesh.visible = b.n > 0; b.mesh.instanceMatrix.needsUpdate = true; } }
+  end() { for (const [key, b] of this.map) if (b.mesh) { b.mesh.count = b.n; b.mesh.visible = b.n > 0 && !(this.far && FINE.test(key)); b.mesh.instanceMatrix.needsUpdate = true; } }
+  /** Far out, grass, flowers and reeds are smaller than a pixel: they are not drawn. */
+  setFar(far) {
+    if (this.far === far) return;
+    this.far = far;
+    for (const [key, b] of this.map) if (b.mesh && FINE.test(key)) b.mesh.visible = b.n > 0 && !far;
+  }
   /** Forgets every model, so each is built again (after the model library changes). */
   reset() { for (const b of this.map.values()) if (b.mesh) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); b.mesh.dispose(); } this.map.clear(); }
 }
@@ -5988,11 +6253,15 @@ class View {
   setQuality(q) {
     const coarse = matchMedia('(pointer: coarse)').matches;
     this.quality = q;
+    // Rounded, smooth shapes except on the low setting, which keeps the original blocky models.
+    const detail = q === 'low' ? 0 : 1;
+    if (ModelBuilder.detail !== detail) { ModelBuilder.detail = detail; if (this.scenery) this.resetModels(); }
     this.maxRatio = q === 'low' ? 1 : q === 'mid' ? 1.5 : coarse ? 1.75 : 2;
     this.sun.castShadow = q !== 'low';
     const size = q === 'high' && !coarse ? 2048 : 1536;
     if (this.sun.shadow.mapSize.x !== size) { this.sun.shadow.mapSize.setScalar(size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
-    this.w = 0;
+    // Forces a resize with the new pixel ratio. (Not w = 0: the zoom limits divide by w until then.)
+    this.ratio = 0;
   }
   resize() {
     const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1, ratio = Math.min(devicePixelRatio || 1, this.maxRatio);
@@ -6004,7 +6273,7 @@ class View {
   /** Half the visible height that still shows a whole castle on a narrow screen. */
   /** How far out the camera may pull: further on larger maps. */
   get farthest() { return Math.max(26, this.homeSize * 1.5, (this.session?.map.size || 64) * .4); }
-  get homeSize() { return Math.max(12, 12.2 * this.h / this.w); }
+  get homeSize() { const w = this.w || this.canvas.clientWidth || 1, h = this.h || this.canvas.clientHeight || 1; return Math.max(12, 12.2 * h / w); }
   home(instant) {
     this.focusTo = [this.session.map.size / 2, this.session.map.size / 2];
     this.sizeTo = this.homeSize;
@@ -6044,7 +6313,7 @@ class View {
     const ease = 1 - Math.exp(-12 * dt), slow = 1 - Math.exp(-4 * dt), mix = (a, b, k = ease) => a + (b - a) * k;
     this.focus = this.focus.map((v, i) => mix(v, this.focusTo[i]));
     this.shift = this.shift.map((v, i) => mix(v, this.shiftTo[i], slow));
-    this.size = mix(this.size, this.sizeTo);
+    this.size = Number.isFinite(this.size) ? mix(this.size, this.sizeTo) : this.sizeTo;   // never stuck on NaN
     this.yaw = mix(this.yaw, this.yawTo);
     this.pitch = mix(this.pitch, this.pitchTo);
     const yaw = this.yaw * RAD, pitch = this.pitch * RAD, aspect = this.w / this.h, s = this.size, c = this.camera;
@@ -6071,6 +6340,7 @@ class View {
     this.time += dt;
     this.alerts = this.alerts.filter(a => (a.t += dt) < 5);
     this.placeCamera(dt);
+    this.scenery.setFar(this.size > 22);
     const { map } = this.session;
     // The volcano breathes.
     if (map.crater && dt && (this.puff = (this.puff || 0) - dt) <= 0) { this.puff = .45; const [x, z] = map.crater; this.smoke(x + Math.random() * 2 - 1, groundHeight(map, Math.floor(x), Math.floor(z)) + .4, z + Math.random() * 2 - 1, 1); }
@@ -6897,6 +7167,8 @@ const Controls = {
   turnSign: Store.get('invert') ? -1 : 1, zoomSpeed: Store.get('zoomSpeed') || 1, cursor: Store.get('cursor') !== false, edge: Store.get('edge') === true,
   set(key, value) { Store.set(key, value); if (key === 'invert') this.turnSign = value ? -1 : 1; else if (key === 'zoomSpeed') this.zoomSpeed = value; else if (key === 'cursor') this.cursor = value; else if (key === 'edge') this.edge = value; }
 };
+/** The player's own save slots, besides the automatic save behind Lanjutkan. Each holds { at, save }. */
+const SLOT_KEYS = ['slot-1', 'slot-2', 'slot-3'];
 /** Keys of the settings that travel with an exported progress file. */
 const SETTING_KEYS = ['muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
 
@@ -6931,7 +7203,9 @@ const Profile = (() => {
     bundle() {
       const settings = {};
       for (const k of SETTING_KEYS) { const v = Store.get(k); if (v !== null && v !== undefined) settings[k] = v; }
-      return { game: 'stronghold-nusantara', v: 1, at: new Date().toISOString(), profile: data, settings, save: Store.get('save') };
+      const slots = {};
+      for (const k of SLOT_KEYS) { const v = Store.get(k); if (v) slots[k] = v; }
+      return { game: 'stronghold-nusantara', v: 1, at: new Date().toISOString(), profile: data, settings, save: Store.get('save'), slots };
     },
     /** Applies a bundle from bundle(); returns an error text, or '' when it worked. */
     restore(b) {
@@ -6939,10 +7213,11 @@ const Profile = (() => {
       data = clean(b.profile);
       for (const k of SETTING_KEYS) if (b.settings && k in b.settings && ['boolean', 'number', 'string', 'object'].includes(typeof b.settings[k])) Store.set(k, b.settings[k]);
       if (b.save && typeof b.save === 'object') Store.set('save', b.save);
+      for (const k of SLOT_KEYS) if (b.slots?.[k] && typeof b.slots[k] === 'object') Store.set(k, b.slots[k]);
       this.save();
       return '';
     },
-    reset() { data = blank(); Store.set('profile', null); for (const k of [...SETTING_KEYS, 'save', 'account']) Store.set(k, null); }
+    reset() { data = blank(); Store.set('profile', null); for (const k of [...SETTING_KEYS, ...SLOT_KEYS, 'save', 'account']) Store.set(k, null); }
   };
 })();
 
@@ -7174,11 +7449,70 @@ function start(hot) {
   function toTitle() { keep(); close(); demo(); offerResume(); }
   function offerResume() {
     paintHome();
-    const ok = (saved?.v === 1 || saved?.v === 2) && Array.isArray(saved.built) && (saved.built.length || saved.wave);
+    const ok = usable(saved);
     $('t-resume').hidden = !ok;
-    const ch = CHAPTERS.find(x => x.id === saved?.story);
-    if (ok && ch) setText($('t-resume-note'), `Kisah: ${ch.title}, ${ch.year}`);
-    else if (ok) setText($('t-resume-note'), (saved.war ? `Perang melawan ${saved.war.lords.map(id => LORDS[id]?.realm).join(', ')}` : saved.wave ? `Setelah gelombang ${saved.wave}` : 'Benteng terakhir') + (saved.world ? `, ${WORLDS[saved.world.kind]?.name.toLowerCase() || 'medan'} ${saved.world.size}\u00d7${saved.world.size}` : ', peta klasik'));
+    if (ok) setText($('t-resume-note'), describe(saved));
+    const kept = SLOT_KEYS.filter(k => usable(Store.get(k)?.save)).length;
+    $('t-load').hidden = !kept;
+    setText($('t-load-note'), `${kept} dari ${SLOT_KEYS.length} slot terisi`);
+  }
+  /** Whether a saved game can be loaded. */
+  const usable = s => (s?.v === 1 || s?.v === 2) && Array.isArray(s.built) && (s.built.length || s.wave);
+  /** One line about a saved game: the chapter, or the war, or the waves held, and the map. */
+  function describe(s) {
+    const ch = CHAPTERS.find(x => x.id === s?.story);
+    if (ch) return `Kisah: ${ch.title}, ${ch.year}`;
+    return (s.war ? `Perang melawan ${s.war.lords.map(id => LORDS[id]?.realm).join(', ')}` : s.wave ? `Setelah gelombang ${s.wave}` : 'Benteng terakhir') + (s.world ? `, ${WORLDS[s.world.kind]?.name.toLowerCase() || 'medan'} ${s.world.size}\u00d7${s.world.size}` : ', peta klasik');
+  }
+
+  // ---------------------------------------------------------------- Save slots
+  /** Opens the list of slots; while playing they can be written, from the main menu only loaded. */
+  function openSlots() {
+    open('slots');
+    paintSlots();
+  }
+  function paintSlots() {
+    const list = $('slot-list'), canSave = playing;
+    setText($('slots-title'), canSave ? 'Simpan atau muat' : 'Muat simpanan');
+    setText($('slots-note'), canSave ? 'Simpan benteng ini ke salah satu slot, atau muat simpanan lain. Menyimpan hanya bisa saat tidak diserang.' : 'Pilih simpanan untuk dilanjutkan.');
+    list.replaceChildren();
+    const row = (title, entry, key) => {
+      const li = document.createElement('li'), info = document.createElement('div'), acts = document.createElement('div');
+      li.className = 'slot'; acts.className = 'slot-acts';
+      const b = document.createElement('b'), span = document.createElement('span'), small = document.createElement('small');
+      b.textContent = title;
+      const ok = usable(entry?.save);
+      span.textContent = ok ? describe(entry.save) : 'Kosong';
+      small.textContent = ok && entry.at ? new Date(entry.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      info.append(b, span, small);
+      const act = (label, fn, cls = 'plain') => { const btn = document.createElement('button'); btn.className = cls; btn.textContent = label; btn.onclick = fn; acts.append(btn); return btn; };
+      if (key && canSave) act('Simpan di sini', () => saveSlot(key));
+      if (ok) act('Muat', () => loadSlot(entry.save));
+      if (key && ok) {
+        const del = act('Hapus', () => {
+          if (del.dataset.sure) { Store.set(key, null); paintSlots(); if (!playing) offerResume(); return; }
+          del.dataset.sure = '1'; del.textContent = 'Yakin hapus?';
+        });
+      }
+      li.append(info, acts);
+      list.append(li);
+    };
+    const auto = playing ? null : saved;
+    if (auto && usable(auto)) row('Simpanan otomatis', { save: auto, at: null }, null);
+    SLOT_KEYS.forEach((k, i) => row(`Slot ${i + 1}`, Store.get(k), k));
+  }
+  function saveSlot(key) {
+    if (session.siege.phase !== 'peace') { warn('Tidak bisa menyimpan saat diserang'); return; }
+    const entry = { at: new Date().toISOString(), save: session.save() };
+    Store.set(key, entry);
+    keep();
+    Sound.play('chime', .5);
+    toast(`Tersimpan di Slot ${SLOT_KEYS.indexOf(key) + 1}.`);
+    paintSlots();
+  }
+  function loadSlot(save) {
+    try { const s = Session.load(save); close(); applyChapter(s, false); use(s, true); }
+    catch { warn('Simpanan ini tidak bisa dimuat'); }
   }
 
   // ---------------------------------------------------------------- Choosing a world
@@ -7268,7 +7602,8 @@ function start(hot) {
   let settingsTab = 'sound';
   const SETTING_TABS = ['sound', 'view', 'control', 'model', 'data'];
   const VOLUMES = ['master', 'music', 'ambience', 'effects'];
-  const quality = () => Store.get('quality') || (matchMedia('(pointer: coarse)').matches ? 'mid' : 'high');
+  /** The chosen quality; until the player chooses, the level the game settled on by itself (high to begin with). */
+  const quality = () => Store.get('quality') || Store.get('quality-auto') || 'high';
   function openSettings(tabName = settingsTab) { open('settings'); showSettings(tabName); }
   function showSettings(name) {
     settingsTab = name;
@@ -7421,7 +7756,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     if (ch.every) s.siege.on('cleared', () => { s.siege.wait = ch.every * DAY; });
   }
   function startChapter(ch) {
-    const war = ch.mode === 'war' ? { lords: ch.lords, difficulty: ch.level || 'sedang' } : null;
+    const war = ch.mode === 'war' ? { lords: ch.lords, difficulty: ch.level || 'sedang', pace: ch.pace } : null;
     const next = made(ch.world.seed, ch.world, ch.stock, war, { ...ch.leader });
     next.story = ch.id;
     applyChapter(next, true);
@@ -7570,7 +7905,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   function open(id) { close(); $('options').hidden = true; dialog = id; $(id).hidden = false; root.classList.add('dialog'); $(id).querySelector('button')?.focus({ preventScroll: true }); }
   function openOptions() {
     open('options');
-    for (const id of ['o-free', 'o-map', 'o-quit', 'o-routes']) $(id).hidden = !playing;
+    for (const id of ['o-free', 'o-map', 'o-quit', 'o-routes', 'o-slots']) $(id).hidden = !playing;
     setText($('options-title'), playing ? 'Menu permainan' : 'Pengaturan'); setText($('o-close'), playing ? 'Lanjutkan permainan' : 'Kembali');
   }
   function close() { if (dialog) $(dialog).hidden = true; dialog = null; root.classList.remove('dialog'); if (!playing) paintHome(); }
@@ -7987,6 +8322,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('t-sample', () => play(4, true));
   click('t-help', commands.help); click('t-settings', () => openSettings('sound'));
   click('t-credits', () => open('credits')); click('credits-close', close);
+  click('t-load', openSlots); click('o-slots', openSlots); click('slots-close', () => (playing ? openOptions() : close()));
   click('t-story', openTrail);
   click('h-settings', () => openSettings('sound')); click('o-settings', () => openSettings('sound'));
   click('h-sound', () => { commands.sound(); paintHome(); });
@@ -8296,17 +8632,52 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     });
   }
 
+  // With no quality chosen, the game steps down by itself while frames stay slow (under about 32 per second).
+  const frames = { times: [], wait: 6 };
+  function watchFrames(dt) {
+    if (Store.get('quality') || !playing || paused || dialog || document.hidden) { frames.times.length = 0; return; }
+    if ((frames.wait -= dt) > 0) return;          // the first seconds build models and shadows
+    frames.times.push(dt);
+    if (frames.times.length < 240) return;
+    const median = frames.times.sort((a, b) => a - b)[120], now = quality();
+    frames.times.length = 0; frames.wait = 4;
+    if (median <= 1 / 32 || now === 'low') return;
+    const next = now === 'high' ? 'mid' : 'low';
+    Store.set('quality-auto', next); view.setQuality(next);
+    toast(`Grafis diturunkan ke ${next === 'mid' ? 'Sedang' : 'Hemat'} agar permainan lancar. Ubah di Pengaturan.`, 5200);
+  }
+
   // ---------------------------------------------------------------- Loop
   const STEP = 1 / 30;
   let before = performance.now();
+  /** Everything that walks, rides, flies or swims: drawn between its last two simulation steps. */
+  const movers = () => [session.village.people, session.army.soldiers, session.siege.attackers, session.nature?.animals || [], ...session.rivals.map(r => r.folk), session.boats || []];
+  function rememberPositions() {
+    for (const list of movers()) for (const e of list) { e._px = e.x; e._py = e.y; }
+  }
+  /** Moves every mover to where it is between steps (alpha 0..1), and returns a function that puts them back. */
+  function between(alpha) {
+    const moved = [];
+    for (const list of movers()) for (const e of list) {
+      if (e._px === undefined || (e._px === e.x && e._py === e.y)) continue;
+      const dx = e.x - e._px, dy = e.y - e._py;
+      if (dx * dx + dy * dy > 4) continue;            // a jump (into a building, a respawn) is not drawn as a slide
+      moved.push(e, e.x, e.y);
+      e.x = e._px + dx * alpha; e.y = e._py + dy * alpha;
+    }
+    const flying = session.siege.projectiles;
+    for (const p of flying) { moved.push(p, p.time, null); p.time = Math.min(p.duration, p.time + alpha * STEP); }
+    return () => { for (let i = 0; i < moved.length; i += 3) { const e = moved[i]; if (moved[i + 2] === null) e.time = moved[i + 1]; else { e.x = moved[i + 1]; e.y = moved[i + 2]; } } };
+  }
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = clamp((now - before) / 1000, 0, .1);
     before = now;
     if (playing && !dialog) steer(dt);
+    watchFrames(dt);
     if (session.siege.phase !== 'defeat' && !paused && !dialog && (playing || !calm)) {
       clock += dt * (playing ? speed : .8);
-      while (clock >= STEP) { clock -= STEP; session.tick(STEP); }
+      while (clock >= STEP) { clock -= STEP; rememberPositions(); session.tick(STEP); }
     }
     if (!playing) {
       aimTitle();
@@ -8316,12 +8687,26 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     updatePreview();
     inspect();
     if (playing) refresh();
-    view.render(calm && !playing ? 0 : dt);
+    const running = session.siege.phase !== 'defeat' && !paused && !dialog && (playing || !calm);
+    const restore = running && Controls.smooth !== false ? between(clamp(clock / STEP, 0, 1)) : null;
+    try { view.render(calm && !playing ? 0 : dt); } finally { restore?.(); }
     soundscape(dt);
     typeStory(dt);
     if (playing && showMini) mini.draw(view, session, isNight(), dt);
   }
 
+  // Made for PC: a phone or small touch screen is told so first, and may carry on anyway.
+  {
+    const small = Math.min(screen.width, screen.height) < 600 || matchMedia('(max-width: 759px)').matches;
+    const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem('kutaraja.pc-ok') === '1'; } catch {}
+    if ((small || touchOnly) && !seen) {
+      $('pc-only').hidden = false;
+      $('pc-go').focus();
+      $('pc-go').onclick = () => { $('pc-only').hidden = true; try { sessionStorage.setItem('kutaraja.pc-ok', '1'); } catch {} };
+    }
+  }
   Sound.muted = Store.get('muted') === true;
   for (const k of ['master', 'music', 'ambience', 'effects']) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
   applyLight();
@@ -8336,7 +8721,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     /** For checks: shows a generated world without playing it. */
     look(seed, size, kind) { const s = new Session(seed, generateWorld(seed, size, kind)); view.show(s); return s; },
     /** Plugs in an online account service; see Account. */
-    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
+    useAccount(adapter) { Account.adapter = adapter; paintHome(); }, profile: Profile, sound: Sound, models: ModelLibrary, between, loadModels: (buffer, name = 'tes.glb') => applyModels(buffer, { kind: 'local', name }) };
   requestAnimationFrame(frame);
 }
 
