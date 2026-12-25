@@ -332,3 +332,58 @@ function shapeWorld(seed, size, kind, rivals = 0) {
   map.fords = fords;
   return map;
 }
+
+// ---------- Maps drawn in the editor: a blank start, the sides enemies can come from, and a compact text form.
+/** A plain grass map for the editor; the keraton stands in the middle as on every map. */
+function blankWorld(size = 96) {
+  const map = new GridMap(size);
+  map.kind = 'custom'; map.elev = new Float32Array(size * size); map.shade = new Uint8Array(size * size); map.homes = [];
+  map.sides = findSides(map);
+  return map;
+}
+/** The edges of the map that land joins to the middle: where attackers can enter. */
+function findSides(map) {
+  const n = map.size, seen = new Uint8Array(n * n), mid = (n >> 1), list = [mid * n + mid];
+  seen[list[0]] = 1;
+  for (let q = 0; q < list.length; q++) {
+    const i = list[q], x = i % n, y = (i / n) | 0;
+    for (const [dx, dy] of CARDINALS) { const a = x + dx, b = y + dy; if (map.walkable(a, b) && !seen[b * n + a]) { seen[b * n + a] = 1; list.push(b * n + a); } }
+  }
+  return SIDES.filter(side => [...Array(n).keys()].some(k => {
+    const [x, y] = side === 'north' ? [k, n - 1] : side === 'south' ? [k, 0] : side === 'east' ? [n - 1, k] : [0, k];
+    return seen[y * n + x];
+  }));
+}
+/** Runs of equal values as [value, count, value, count, ...]. */
+const packRuns = a => { const out = []; for (let i = 0; i < a.length;) { let j = i; while (j < a.length && a[j] === a[i]) j++; out.push(a[i], j - i); i = j; } return out; };
+function unpackRuns(runs, size) {
+  const out = new Uint8Array(size);
+  for (let i = 0, at = 0; i + 1 < runs.length && at < size; i += 2) { const v = runs[i] & 255, n = Math.min(runs[i + 1] | 0, size - at); out.fill(v, at, at + n); at += n; }
+  return out;
+}
+/** The map as plain data for a file or a save. */
+function packMap(map) {
+  const elev = [];
+  map.elev.forEach((h, i) => { if (h) elev.push(i, Math.round(h * 100) / 100); });
+  return { size: map.size, terrain: packRuns(map.terrain), trees: packRuns(map.trees), elev };
+}
+/** Back from packMap; null when the data is not a map. */
+function unpackMap(d) {
+  const n = d?.size | 0;
+  if (n < 32 || n > 256 || !Array.isArray(d.terrain) || !Array.isArray(d.trees)) return null;
+  const map = blankWorld(n);
+  map.terrain.set(unpackRuns(d.terrain, n * n));
+  map.trees.set(unpackRuns(d.trees, n * n));
+  for (let i = 0; i + 1 < (d.elev || []).length; i += 2) { const k = d.elev[i] | 0; if (k >= 0 && k < n * n) map.elev[k] = Math.max(0, Math.min(6, +d.elev[i + 1] || 0)); }
+  map.sides = findSides(map);
+  return map;
+}
+/** The rules of a drawn map, cleaned: name, mode (waves or peace), days before the first attack, the goal, the starting stock. */
+function customRules(r = {}) {
+  const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
+  return {
+    name: String(r.name || 'Peta tanpa nama').slice(0, 40), mode: r.mode === 'peace' ? 'peace' : 'waves',
+    wait: num(r.wait, 3, 60, 12), goal: num(r.goal, 1, 200, r.mode === 'peace' ? 40 : 5),
+    stock: { wood: num(r.stock?.wood, 0, 9999, 200), brick: num(r.stock?.brick, 0, 9999, 150), gold: num(r.stock?.gold, 0, 9999, 150) }
+  };
+}

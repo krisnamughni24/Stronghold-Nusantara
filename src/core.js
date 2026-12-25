@@ -51,6 +51,7 @@ const DEFS = {
   bastion: { name: 'Bastion cetbang', short: 'Bastion', text: 'Meriam perunggu. Lambat, tetapi ledakannya mengenai banyak musuh. Perlu satu penjaga.', w: 2, d: 2, hp: 1200, cost: cost(20, 60, 60), joins: true, tall: 2.7, top: 2, room: 1, weapon: { range: 7.5, damage: 30, cooldown: 2.8, speed: 12, splash: 1.6, height: 2.9 } },
   moat: { name: 'Parit', text: 'Musuh harus menimbunnya dulu sebelum bisa lewat.', hp: 360, cost: cost(3, 0, 2), line: true, tall: 0.1 },
   watchtower: { name: 'Menara pengintai', short: 'Pengintai', text: 'Menara kayu yang murah. Jangkauannya jauh tetapi panahnya ringan. Perlu satu penjaga.', w: 2, d: 2, hp: 420, cost: cost(40, 0, 10), tall: 4.6, room: 1, weapon: { range: 10.5, damage: 7, cooldown: .9, speed: 16, splash: 0, height: 4.2 } },
+  dermaga: { name: 'Dermaga', short: 'Dermaga', text: 'Pelabuhan kayu di tepi laut atau sungai besar. Perahu dagang singgah membawa kepeng, dan sebuah jong perang berjaga di depannya.', w: 2, d: 2, hp: 380, cost: cost(70, 0, 40), tall: 2.2 },
   mangonel: { name: 'Pelontar batu', short: 'Pelontar', text: 'Panggung pelontar batu. Sangat jauh dan menghantam kerumunan, tetapi lambat. Perlu satu penjaga.', w: 3, d: 3, hp: 900, cost: cost(60, 40, 50), tall: 2.6, room: 1, weapon: { range: 13, damage: 38, cooldown: 4.2, speed: 9, splash: 2.1, height: 2.4, lob: true } },
   stakes: { name: 'Pagar runcing', short: 'Runcing', text: 'Pagar bambu runcing. Melukai musuh yang mencoba menjebolnya.', hp: 300, cost: cost(6, 0, 1), line: true, joins: true, tall: 1.1, thorns: 3 },
   trap: { name: 'Ranjau sungga', short: 'Ranjau',  text: 'Bambu runcing. Tidak menahan musuh, tetapi melukai yang lewat.', hp: 4, cost: cost(5, 0, 1), line: true, passable: true, tall: 0.4 },
@@ -91,9 +92,9 @@ const DEFS = {
 };
 for (const kind in DEFS) Object.assign(DEFS[kind], { kind, w: DEFS[kind].w || 1, d: DEFS[kind].d || 1 });
 const BUILD_MENU = ['palisade', 'wall', 'gate', 'tower', 'bastion', 'moat', 'trap', 'stairs', 'bridge', 'stakes', 'watchtower', 'mangonel'];
-const VILLAGE_MENU = ['house', 'farm', 'logger', 'kiln', 'store', 'stage', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable'];
+const VILLAGE_MENU = ['house', 'farm', 'logger', 'kiln', 'store', 'stage', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable', 'dermaga'];
 /** Saved games store a kind as its position in this list, so only ever add to the end. */
-const SAVED_KINDS = ['palisade', 'wall', 'gate', 'tower', 'bastion', 'moat', 'trap', 'house', 'farm', 'logger', 'kiln', 'store', 'stage', 'barracks', 'stairs', 'bridge', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'watchtower', 'mangonel', 'stakes', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable'];
+const SAVED_KINDS = ['palisade', 'wall', 'gate', 'tower', 'bastion', 'moat', 'trap', 'house', 'farm', 'logger', 'kiln', 'store', 'stage', 'barracks', 'stairs', 'bridge', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'watchtower', 'mangonel', 'stakes', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable', 'dermaga'];
 const SPIKE_DAMAGE = 28;
 /** Differences from the Unity rules; the parity check switches them off. */
 /** ruler: a Raja or Ratu who fights and must survive. Switched off, with the rest, to check the old rules. */
@@ -509,7 +510,8 @@ class Siege extends Emitter {
     };
   }
   static reward(wave) { return scaleCost(cost(70 + wave * 15, 90 + wave * 20, 45 + wave * 12), RULES.reward); }
-  get remaining() { return this.attackers.filter(a => !a.guard).length + this.queue.length; }
+  /** Attackers still to come or still standing, with those at sea in landing boats (landing: set by the navy). */
+  get remaining() { return this.attackers.filter(a => !a.guard).length + this.queue.length + (this.landing || 0); }
 
   startWave() {
     // A side that land no longer joins to the keraton cannot send anyone; another one does.

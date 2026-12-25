@@ -197,6 +197,11 @@ class Village extends Emitter {
     if (def.kind === 'mine') { let ore = false; for (let j = -1; j <= def.d; j++) for (let i = -1; i <= def.w; i++) if (this.map.inside(x + i, y + j) && this.map.at(x + i, y + j) === ORE) ore = true; if (!ore) return 'Harus menempel pada bijih besi'; }
     if (def.kind === 'tapper' && !this.nearby(cx, cy, REACH.tapper, (a, b) => this.isPalm(a, b)).length) return 'Tidak ada pohon aren, kelapa, atau lontar di dekatnya';
     if (def.kind === 'fishery' && !this.nearby(cx, cy, REACH.fishery, (a, b) => this.isShore(a, b)).length) return 'Terlalu jauh dari air';
+    if (def.kind === 'dermaga') {
+      let water = 0;
+      for (let j = -1; j <= def.d; j++) for (let i = -1; i <= def.w; i++) if ((i < 0 || j < 0 || i >= def.w || j >= def.d) && this.map.inside(x + i, y + j) && [SEA, RIVER, FORD].includes(this.map.at(x + i, y + j))) water++;
+      if (water < 2) return 'Dermaga harus menempel pada laut atau sungai besar';
+    }
     if (def.kind === 'orchard') for (let j = 0; j < def.d; j++) for (let i = 0; i < def.w; i++) if (this.map.inside(x + i, y + j) && this.map.at(x + i, y + j) !== GRASS) return 'Kebun butuh tanah subur berumput hijau';
     if (def.kind === 'saltpan' && !this.nearby(cx, cy, REACH.saltpan, (a, b) => this.map.at(a, b) === SEA).length) return 'Tambak garam harus di pantai, dekat laut';
     if (def.kind === 'duck' && !this.nearby(cx, cy, REACH.duck, (a, b) => WATER(this.map.at(a, b)) || this.map.at(a, b) === MARSH || this.map.at(a, b) === PADDY).length) return 'Itik butuh air, rawa, atau sawah di dekatnya';

@@ -141,6 +141,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <button id="t-story">Kisah Wilwatikta<small id="t-story-note">Dari Alas Tarik 1292 sampai Sirna 1478</small></button>
   <button id="t-war">Perang Kerajaan<small>Lawan satu sampai empat kerajaan bot</small></button>
   <button id="t-new">Pertempuran Bebas<small>Bertahan dari gelombang penyerbu</small></button>
+  <button id="t-editor">Penyunting Peta<small>Gambar medan sendiri, lalu mainkan</small></button>
   <button id="t-sample">Benteng Contoh<small>Kastel siap pakai di lembah sungai</small></button>
   <div id="title-small"><button id="t-settings">Pengaturan</button><button id="t-help">Cara Bermain</button><button id="t-credits">Kredit</button></div>
  </nav>
@@ -336,6 +337,21 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 @keyframes coach-ring{50%{box-shadow:0 0 0 3px rgb(47 30 14/.55),0 0 26px 10px rgb(255 215 107/.95)}}
 @keyframes coach-arrow{to{transform:translate(-50%,-7px)}}
 @media(prefers-reduced-motion:reduce){#coach-ring,#coach-ring::after{animation:none}}
+#editor{position:absolute;left:10px;top:94px;bottom:calc(var(--h) + 12px);width:min(330px,calc(100% - 20px));padding:12px 14px;overflow:auto;z-index:3;color:var(--ink)}
+#editor h2{margin:0 0 4px;font:400 24px/1.1 Rakkas,Georgia,serif}
+#editor h3{margin:10px 0 6px;font-size:15px;color:var(--bad)}
+.ed-note{margin:0 0 4px;font-size:14px;color:var(--soft)}
+.ed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ed-grid button,.ed-row button{padding:6px 8px;min-height:36px;font-size:14px}
+.ed-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ed-row span{font-weight:700;font-size:14px}
+.ed-row select{font:inherit;font-size:14px;padding:6px;border-radius:6px;border:2px solid var(--edge);background:var(--leaf2);color:var(--ink)}
+.ed-field{display:grid;gap:2px;margin-top:8px;font-size:14px;font-weight:700}
+.ed-field input{font:inherit;font-weight:500;padding:6px 8px;border-radius:6px;border:2px solid var(--edge);background:var(--pick);color:var(--ink);width:100%}
+.ed-stock{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ed-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.ed-actions .main{grid-column:1/-1;padding:10px;min-height:44px}
+.ed-actions .plain{padding:8px;min-height:40px;font-size:14px}
 #event{position:absolute;top:156px;left:50%;width:min(560px,calc(100% - 340px));padding:12px 44px 12px 18px;transform:translateX(-50%);z-index:2;text-align:left}
 #event.show{animation:event-in .35s ease-out}
 @keyframes event-in{from{opacity:0;transform:translate(-50%,-10px)}}
@@ -641,6 +657,22 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <div class="coach-row"><button id="coach-next" class="main">Lanjut</button><button id="coach-menu" class="plain" hidden>Ke menu utama</button><button id="coach-skip" class="plain">Lewati tutorial</button></div>
  </aside>
  <div id="coach-ring" hidden></div>
+ <aside id="editor" class="leaf" hidden aria-label="Penyunting Peta">
+  <h2>Penyunting Peta</h2>
+  <p id="ed-note" class="ed-note"></p>
+  <h3>Medan</h3>
+  <div id="ed-brushes" class="ed-grid" role="group" aria-label="Kuas medan"></div>
+  <div id="ed-size" class="ed-row" role="group" aria-label="Ukuran kuas"><span>Kuas</span><button class="plain" data-v="1">1</button><button class="plain" data-v="3">3</button><button class="plain" data-v="5">5</button><button class="plain" data-v="9">9</button></div>
+  <h3>Aturan</h3>
+  <label class="ed-field"><span>Nama peta</span><input id="ed-name" maxlength="40"></label>
+  <div id="ed-mode" class="ed-row" role="group" aria-label="Jenis permainan"><button class="plain" data-v="waves">Bertahan</button><button class="plain" data-v="peace">Damai</button></div>
+  <label class="ed-field" id="ed-wait-row"><span>Serangan pertama, hari ke-</span><input id="ed-wait" type="number" min="3" max="60"></label>
+  <label class="ed-field"><span id="ed-goal-label">Menang setelah gelombang ke-</span><input id="ed-goal" type="number" min="1" max="200"></label>
+  <div class="ed-stock"><label class="ed-field"><span>Kayu</span><input id="ed-wood" type="number" min="0" max="9999"></label><label class="ed-field"><span>Bata</span><input id="ed-brick" type="number" min="0" max="9999"></label><label class="ed-field"><span>Kepeng</span><input id="ed-gold" type="number" min="0" max="9999"></label></div>
+  <div class="ed-actions"><button id="ed-play" class="main">Uji main</button><button id="ed-save" class="plain">Simpan berkas</button><button id="ed-open" class="plain">Buka berkas</button></div>
+  <div class="ed-row"><button id="ed-blank" class="plain">Peta kosong baru</button><select id="ed-blank-size" aria-label="Ukuran peta baru"><option value="64">64×64</option><option value="96" selected>96×96</option><option value="128">128×128</option><option value="160">160×160</option></select><button id="ed-quit" class="plain">Keluar</button></div>
+  <input id="ed-file" type="file" accept=".json,application/json" hidden>
+ </aside>
  <aside id="event" class="leaf" role="status" aria-live="polite" hidden><b id="event-who"></b><p id="event-text"></p><button id="event-close" aria-label="Tutup">×</button></aside>
  <section id="report" class="leaf" aria-labelledby="report-title" hidden>
   <h2 id="report-title"></h2><p id="report-gain"></p><dl id="report-list"></dl>

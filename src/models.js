@@ -283,6 +283,7 @@ function Structure(kind, mask, damageStage) {
     case 'smithy': Smithy(b); break;
     case 'garden': Garden(b); break;
     case 'pool': Pool(b); break;
+    case 'dermaga': Dermaga(b); break;
     case 'stocks': Stocks(b); break;
     case 'watchtower': Watchtower(b, damageStage); break;
     case 'mangonel': MangonelPlatform(b); break;
@@ -1665,5 +1666,59 @@ function Mortar() {
   return b.mesh;
 }
 
-return { JOB_CLOTH, Standard, Animal, Decor, FloraVariants, Stone, Ladder, CatapultArm, Soldier, Child, Hen, Mortar, Villager, Structure, Icon, DamageStage, Barrel, Attacker, Tree, Rock, Arrow, CannonBall, Chunk, MoatMarker, TreeVariants, RockVariants };
+/** A wooden pier on posts over the water, a little shed for the harbour master, and mooring posts. */
+function Dermaga(b) {
+  b.Box(C.StoneDark, 0, 0, 0, 1.9, 0.12, 1.9);
+  for (const x of [-0.75, -0.25, 0.25, 0.75]) for (const z of [-0.8, 0.8]) b.Round(C.WoodDark, x, -0.4, z, 0.06, 0.06, 0.66, 7);
+  b.Box(C.Wood, 0, 0.18, 0, 1.96, 0.08, 1.9);
+  for (let i = 0; i < 7; i++) b.Box(i % 2 ? C.Wood : C.BambooDark, -0.84 + i * 0.28, 0.26, 0, 0.24, 0.02, 1.86);
+  // The shed, with a thatched roof.
+  b.Box(C.Bamboo, -0.45, 0.28, -0.45, 0.8, 0.62, 0.7);
+  b.Box(C.WoodDark, -0.45, 0.28, -0.1, 0.24, 0.48, 0.03);
+  b.Taper(C.Thatch, -0.45, 0.88, -0.45, 1.06, 0.96, 0.12, 0.1, 0.46);
+  // Mooring posts and coiled rope on the open side.
+  for (const [x, z] of [[0.75, 0.75], [0.75, -0.2], [0.2, 0.8]]) { b.Round(C.WoodDark, x, 0.28, z, 0.07, 0.06, 0.32, 8); b.Round(C.Straw, x, 0.42, z, 0.1, 0.1, 0.04, 10); }
+  b.Round(C.Straw, 0.3, 0.28, 0.15, 0.16, 0.14, 0.06, 12);
+  // A lantern pole with a pennant.
+  b.Round(C.Bamboo, 0.8, 0.28, 0.35, 0.025, 0.02, 1.5, 6);
+  b.Box(C.Banner, 0.8, 1.55, 0.5, 0.02, 0.16, 0.28);
+  b.Round(C.Gold, 0.8, 1.32, 0.35, 0.06, 0.05, 0.1, 8);
+}
+
+/** Boats, facing +z: a trading jukung with outriggers, the war jong with two masts, and an enemy boat. */
+function Boat(kind) {
+  const b = new ModelBuilder();
+  if (kind === 'jong') {
+    // A broad hull narrowing to bow and stern, a deck house, two masts with slanted tanja sails, banners.
+    b.Taper(C.WoodDark, 0, -0.25, 0, 0.62, 2.1, 1.0, 2.9, 0.42);
+    b.Taper(C.WoodDark, 0, 0.17, 1.35, 0.9, 0.5, 0.3, 0.2, 0.32, 0, -20);
+    b.Taper(C.WoodDark, 0, 0.17, -1.35, 0.9, 0.5, 0.3, 0.2, 0.32, 0, 20);
+    b.Box(C.Wood, 0, 0.17, 0, 0.92, 0.06, 2.5);
+    b.Box(C.Bamboo, 0, 0.23, -0.7, 0.7, 0.36, 0.7);
+    b.Taper(C.Thatch, 0, 0.59, -0.7, 0.86, 0.86, 0.1, 0.1, 0.28);
+    for (const [z, h, yaw] of [[0.55, 2.1, 28], [-0.15, 1.7, -24]]) {
+      b.Round(C.WoodDark, 0, 0.23, z, 0.045, 0.035, h, 8);
+      b.Taper(C.ClothPale, 0, 0.55, z + 0.05, 0.04, 1.2, 0.04, 0.9, h * 0.7, yaw, 0);
+      b.Box(C.Banner, 0, 0.23 + h, z, 0.02, 0.14, 0.3);
+    }
+    for (const z of [-1.0, -0.3, 0.4, 1.0]) for (const s of [-1, 1]) b.Round(C.Banner, s * 0.47, 0.18, z, 0.13, 0.13, 0.04, 10, 90, 90);
+    return b.mesh;
+  }
+  const enemy = kind === 'musuh', hull = enemy ? C.Thatch : C.Wood, sail = enemy ? C.RaiderRed : C.ClothPale;
+  b.Taper(hull, 0, -0.2, 0, 0.36, 1.5, 0.56, 2.0, 0.32);
+  b.Taper(hull, 0, 0.12, 0.95, 0.5, 0.3, 0.16, 0.12, 0.26, 0, -24);
+  b.Taper(hull, 0, 0.12, -0.95, 0.5, 0.3, 0.16, 0.12, 0.26, 0, 24);
+  b.Box(C.BambooDark, 0, 0.12, 0, 0.5, 0.04, 1.7);
+  // Outriggers (cadik) on bamboo arms.
+  for (const z of [-0.45, 0.45]) b.Round(C.Bamboo, -1.05, 0.16, z, 0.025, 0.025, 2.1, 6, 90, 90);
+  for (const s of [-1, 1]) b.Round(C.Bamboo, s * 1.0, -0.02, -0.75, 0.05, 0.05, 1.5, 8, 0, 90);
+  b.Round(C.WoodDark, 0, 0.12, 0.15, 0.035, 0.03, 1.5, 8);
+  // A tanja sail, set at an angle to the wind.
+  b.Taper(sail, 0, 0.32, 0.18, 0.04, 1.1, 0.03, 0.3, 1.25, 32, 0);
+  if (enemy) for (let i = 0; i < 4; i++) { b.Round(C.ClothRaider, 0.12 * (i % 2 ? 1 : -1), 0.12, -0.6 + i * 0.3, 0.07, 0.06, 0.22, 8); b.Head(C.Skin, 0.12 * (i % 2 ? 1 : -1), 0.33, -0.6 + i * 0.3, 0.06, 0.11); }
+  else for (const z of [-0.5, -0.25]) b.Box(z < -0.3 ? C.Jar : C.Cloth2, 0, 0.16, z, 0.26, 0.16, 0.2);
+  return b.mesh;
+}
+
+return { Boat, JOB_CLOTH, Standard, Animal, Decor, FloraVariants, Stone, Ladder, CatapultArm, Soldier, Child, Hen, Mortar, Villager, Structure, Icon, DamageStage, Barrel, Attacker, Tree, Rock, Arrow, CannonBall, Chunk, MoatMarker, TreeVariants, RockVariants };
 })();

@@ -141,6 +141,7 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <button id="t-story">Kisah Wilwatikta<small id="t-story-note">Dari Alas Tarik 1292 sampai Sirna 1478</small></button>
   <button id="t-war">Perang Kerajaan<small>Lawan satu sampai empat kerajaan bot</small></button>
   <button id="t-new">Pertempuran Bebas<small>Bertahan dari gelombang penyerbu</small></button>
+  <button id="t-editor">Penyunting Peta<small>Gambar medan sendiri, lalu mainkan</small></button>
   <button id="t-sample">Benteng Contoh<small>Kastel siap pakai di lembah sungai</small></button>
   <div id="title-small"><button id="t-settings">Pengaturan</button><button id="t-help">Cara Bermain</button><button id="t-credits">Kredit</button></div>
  </nav>
@@ -336,6 +337,21 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
 @keyframes coach-ring{50%{box-shadow:0 0 0 3px rgb(47 30 14/.55),0 0 26px 10px rgb(255 215 107/.95)}}
 @keyframes coach-arrow{to{transform:translate(-50%,-7px)}}
 @media(prefers-reduced-motion:reduce){#coach-ring,#coach-ring::after{animation:none}}
+#editor{position:absolute;left:10px;top:94px;bottom:calc(var(--h) + 12px);width:min(330px,calc(100% - 20px));padding:12px 14px;overflow:auto;z-index:3;color:var(--ink)}
+#editor h2{margin:0 0 4px;font:400 24px/1.1 Rakkas,Georgia,serif}
+#editor h3{margin:10px 0 6px;font-size:15px;color:var(--bad)}
+.ed-note{margin:0 0 4px;font-size:14px;color:var(--soft)}
+.ed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ed-grid button,.ed-row button{padding:6px 8px;min-height:36px;font-size:14px}
+.ed-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ed-row span{font-weight:700;font-size:14px}
+.ed-row select{font:inherit;font-size:14px;padding:6px;border-radius:6px;border:2px solid var(--edge);background:var(--leaf2);color:var(--ink)}
+.ed-field{display:grid;gap:2px;margin-top:8px;font-size:14px;font-weight:700}
+.ed-field input{font:inherit;font-weight:500;padding:6px 8px;border-radius:6px;border:2px solid var(--edge);background:var(--pick);color:var(--ink);width:100%}
+.ed-stock{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ed-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.ed-actions .main{grid-column:1/-1;padding:10px;min-height:44px}
+.ed-actions .plain{padding:8px;min-height:40px;font-size:14px}
 #event{position:absolute;top:156px;left:50%;width:min(560px,calc(100% - 340px));padding:12px 44px 12px 18px;transform:translateX(-50%);z-index:2;text-align:left}
 #event.show{animation:event-in .35s ease-out}
 @keyframes event-in{from{opacity:0;transform:translate(-50%,-10px)}}
@@ -641,6 +657,22 @@ h1 small{display:block;font-size:30px;letter-spacing:.06em;color:var(--soft)}
   <div class="coach-row"><button id="coach-next" class="main">Lanjut</button><button id="coach-menu" class="plain" hidden>Ke menu utama</button><button id="coach-skip" class="plain">Lewati tutorial</button></div>
  </aside>
  <div id="coach-ring" hidden></div>
+ <aside id="editor" class="leaf" hidden aria-label="Penyunting Peta">
+  <h2>Penyunting Peta</h2>
+  <p id="ed-note" class="ed-note"></p>
+  <h3>Medan</h3>
+  <div id="ed-brushes" class="ed-grid" role="group" aria-label="Kuas medan"></div>
+  <div id="ed-size" class="ed-row" role="group" aria-label="Ukuran kuas"><span>Kuas</span><button class="plain" data-v="1">1</button><button class="plain" data-v="3">3</button><button class="plain" data-v="5">5</button><button class="plain" data-v="9">9</button></div>
+  <h3>Aturan</h3>
+  <label class="ed-field"><span>Nama peta</span><input id="ed-name" maxlength="40"></label>
+  <div id="ed-mode" class="ed-row" role="group" aria-label="Jenis permainan"><button class="plain" data-v="waves">Bertahan</button><button class="plain" data-v="peace">Damai</button></div>
+  <label class="ed-field" id="ed-wait-row"><span>Serangan pertama, hari ke-</span><input id="ed-wait" type="number" min="3" max="60"></label>
+  <label class="ed-field"><span id="ed-goal-label">Menang setelah gelombang ke-</span><input id="ed-goal" type="number" min="1" max="200"></label>
+  <div class="ed-stock"><label class="ed-field"><span>Kayu</span><input id="ed-wood" type="number" min="0" max="9999"></label><label class="ed-field"><span>Bata</span><input id="ed-brick" type="number" min="0" max="9999"></label><label class="ed-field"><span>Kepeng</span><input id="ed-gold" type="number" min="0" max="9999"></label></div>
+  <div class="ed-actions"><button id="ed-play" class="main">Uji main</button><button id="ed-save" class="plain">Simpan berkas</button><button id="ed-open" class="plain">Buka berkas</button></div>
+  <div class="ed-row"><button id="ed-blank" class="plain">Peta kosong baru</button><select id="ed-blank-size" aria-label="Ukuran peta baru"><option value="64">64×64</option><option value="96" selected>96×96</option><option value="128">128×128</option><option value="160">160×160</option></select><button id="ed-quit" class="plain">Keluar</button></div>
+  <input id="ed-file" type="file" accept=".json,application/json" hidden>
+ </aside>
  <aside id="event" class="leaf" role="status" aria-live="polite" hidden><b id="event-who"></b><p id="event-text"></p><button id="event-close" aria-label="Tutup">×</button></aside>
  <section id="report" class="leaf" aria-labelledby="report-title" hidden>
   <h2 id="report-title"></h2><p id="report-gain"></p><dl id="report-list"></dl>
@@ -1013,6 +1045,7 @@ const DEFS = {
   bastion: { name: 'Bastion cetbang', short: 'Bastion', text: 'Meriam perunggu. Lambat, tetapi ledakannya mengenai banyak musuh. Perlu satu penjaga.', w: 2, d: 2, hp: 1200, cost: cost(20, 60, 60), joins: true, tall: 2.7, top: 2, room: 1, weapon: { range: 7.5, damage: 30, cooldown: 2.8, speed: 12, splash: 1.6, height: 2.9 } },
   moat: { name: 'Parit', text: 'Musuh harus menimbunnya dulu sebelum bisa lewat.', hp: 360, cost: cost(3, 0, 2), line: true, tall: 0.1 },
   watchtower: { name: 'Menara pengintai', short: 'Pengintai', text: 'Menara kayu yang murah. Jangkauannya jauh tetapi panahnya ringan. Perlu satu penjaga.', w: 2, d: 2, hp: 420, cost: cost(40, 0, 10), tall: 4.6, room: 1, weapon: { range: 10.5, damage: 7, cooldown: .9, speed: 16, splash: 0, height: 4.2 } },
+  dermaga: { name: 'Dermaga', short: 'Dermaga', text: 'Pelabuhan kayu di tepi laut atau sungai besar. Perahu dagang singgah membawa kepeng, dan sebuah jong perang berjaga di depannya.', w: 2, d: 2, hp: 380, cost: cost(70, 0, 40), tall: 2.2 },
   mangonel: { name: 'Pelontar batu', short: 'Pelontar', text: 'Panggung pelontar batu. Sangat jauh dan menghantam kerumunan, tetapi lambat. Perlu satu penjaga.', w: 3, d: 3, hp: 900, cost: cost(60, 40, 50), tall: 2.6, room: 1, weapon: { range: 13, damage: 38, cooldown: 4.2, speed: 9, splash: 2.1, height: 2.4, lob: true } },
   stakes: { name: 'Pagar runcing', short: 'Runcing', text: 'Pagar bambu runcing. Melukai musuh yang mencoba menjebolnya.', hp: 300, cost: cost(6, 0, 1), line: true, joins: true, tall: 1.1, thorns: 3 },
   trap: { name: 'Ranjau sungga', short: 'Ranjau',  text: 'Bambu runcing. Tidak menahan musuh, tetapi melukai yang lewat.', hp: 4, cost: cost(5, 0, 1), line: true, passable: true, tall: 0.4 },
@@ -1053,9 +1086,9 @@ const DEFS = {
 };
 for (const kind in DEFS) Object.assign(DEFS[kind], { kind, w: DEFS[kind].w || 1, d: DEFS[kind].d || 1 });
 const BUILD_MENU = ['palisade', 'wall', 'gate', 'tower', 'bastion', 'moat', 'trap', 'stairs', 'bridge', 'stakes', 'watchtower', 'mangonel'];
-const VILLAGE_MENU = ['house', 'farm', 'logger', 'kiln', 'store', 'stage', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable'];
+const VILLAGE_MENU = ['house', 'farm', 'logger', 'kiln', 'store', 'stage', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable', 'dermaga'];
 /** Saved games store a kind as its position in this list, so only ever add to the end. */
-const SAVED_KINDS = ['palisade', 'wall', 'gate', 'tower', 'bastion', 'moat', 'trap', 'house', 'farm', 'logger', 'kiln', 'store', 'stage', 'barracks', 'stairs', 'bridge', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'watchtower', 'mangonel', 'stakes', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable'];
+const SAVED_KINDS = ['palisade', 'wall', 'gate', 'tower', 'bastion', 'moat', 'trap', 'house', 'farm', 'logger', 'kiln', 'store', 'stage', 'barracks', 'stairs', 'bridge', 'orchard', 'fishery', 'mine', 'tapper', 'inn', 'candi', 'market', 'armory', 'spears', 'bows', 'smithy', 'garden', 'pool', 'stocks', 'watchtower', 'mangonel', 'stakes', 'saltpan', 'cotton', 'weaver', 'duck', 'hunter', 'well', 'statue', 'pendopo', 'cage', 'shields', 'stable', 'dermaga'];
 const SPIKE_DAMAGE = 28;
 /** Differences from the Unity rules; the parity check switches them off. */
 /** ruler: a Raja or Ratu who fights and must survive. Switched off, with the rest, to check the old rules. */
@@ -1471,7 +1504,8 @@ class Siege extends Emitter {
     };
   }
   static reward(wave) { return scaleCost(cost(70 + wave * 15, 90 + wave * 20, 45 + wave * 12), RULES.reward); }
-  get remaining() { return this.attackers.filter(a => !a.guard).length + this.queue.length; }
+  /** Attackers still to come or still standing, with those at sea in landing boats (landing: set by the navy). */
+  get remaining() { return this.attackers.filter(a => !a.guard).length + this.queue.length + (this.landing || 0); }
 
   startWave() {
     // A side that land no longer joins to the keraton cannot send anyone; another one does.
@@ -2164,6 +2198,61 @@ function shapeWorld(seed, size, kind, rivals = 0) {
   return map;
 }
 
+// ---------- Maps drawn in the editor: a blank start, the sides enemies can come from, and a compact text form.
+/** A plain grass map for the editor; the keraton stands in the middle as on every map. */
+function blankWorld(size = 96) {
+  const map = new GridMap(size);
+  map.kind = 'custom'; map.elev = new Float32Array(size * size); map.shade = new Uint8Array(size * size); map.homes = [];
+  map.sides = findSides(map);
+  return map;
+}
+/** The edges of the map that land joins to the middle: where attackers can enter. */
+function findSides(map) {
+  const n = map.size, seen = new Uint8Array(n * n), mid = (n >> 1), list = [mid * n + mid];
+  seen[list[0]] = 1;
+  for (let q = 0; q < list.length; q++) {
+    const i = list[q], x = i % n, y = (i / n) | 0;
+    for (const [dx, dy] of CARDINALS) { const a = x + dx, b = y + dy; if (map.walkable(a, b) && !seen[b * n + a]) { seen[b * n + a] = 1; list.push(b * n + a); } }
+  }
+  return SIDES.filter(side => [...Array(n).keys()].some(k => {
+    const [x, y] = side === 'north' ? [k, n - 1] : side === 'south' ? [k, 0] : side === 'east' ? [n - 1, k] : [0, k];
+    return seen[y * n + x];
+  }));
+}
+/** Runs of equal values as [value, count, value, count, ...]. */
+const packRuns = a => { const out = []; for (let i = 0; i < a.length;) { let j = i; while (j < a.length && a[j] === a[i]) j++; out.push(a[i], j - i); i = j; } return out; };
+function unpackRuns(runs, size) {
+  const out = new Uint8Array(size);
+  for (let i = 0, at = 0; i + 1 < runs.length && at < size; i += 2) { const v = runs[i] & 255, n = Math.min(runs[i + 1] | 0, size - at); out.fill(v, at, at + n); at += n; }
+  return out;
+}
+/** The map as plain data for a file or a save. */
+function packMap(map) {
+  const elev = [];
+  map.elev.forEach((h, i) => { if (h) elev.push(i, Math.round(h * 100) / 100); });
+  return { size: map.size, terrain: packRuns(map.terrain), trees: packRuns(map.trees), elev };
+}
+/** Back from packMap; null when the data is not a map. */
+function unpackMap(d) {
+  const n = d?.size | 0;
+  if (n < 32 || n > 256 || !Array.isArray(d.terrain) || !Array.isArray(d.trees)) return null;
+  const map = blankWorld(n);
+  map.terrain.set(unpackRuns(d.terrain, n * n));
+  map.trees.set(unpackRuns(d.trees, n * n));
+  for (let i = 0; i + 1 < (d.elev || []).length; i += 2) { const k = d.elev[i] | 0; if (k >= 0 && k < n * n) map.elev[k] = Math.max(0, Math.min(6, +d.elev[i + 1] || 0)); }
+  map.sides = findSides(map);
+  return map;
+}
+/** The rules of a drawn map, cleaned: name, mode (waves or peace), days before the first attack, the goal, the starting stock. */
+function customRules(r = {}) {
+  const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : d);
+  return {
+    name: String(r.name || 'Peta tanpa nama').slice(0, 40), mode: r.mode === 'peace' ? 'peace' : 'waves',
+    wait: num(r.wait, 3, 60, 12), goal: num(r.goal, 1, 200, r.mode === 'peace' ? 40 : 5),
+    stock: { wood: num(r.stock?.wood, 0, 9999, 200), brick: num(r.stock?.brick, 0, 9999, 150), gold: num(r.stock?.gold, 0, 9999, 150) }
+  };
+}
+
 // ---------- The village: people, work, food, tax and how content everyone is. No DOM, no three.js.
 const DAY = 10;
 const PASARAN = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
@@ -2363,6 +2452,11 @@ class Village extends Emitter {
     if (def.kind === 'mine') { let ore = false; for (let j = -1; j <= def.d; j++) for (let i = -1; i <= def.w; i++) if (this.map.inside(x + i, y + j) && this.map.at(x + i, y + j) === ORE) ore = true; if (!ore) return 'Harus menempel pada bijih besi'; }
     if (def.kind === 'tapper' && !this.nearby(cx, cy, REACH.tapper, (a, b) => this.isPalm(a, b)).length) return 'Tidak ada pohon aren, kelapa, atau lontar di dekatnya';
     if (def.kind === 'fishery' && !this.nearby(cx, cy, REACH.fishery, (a, b) => this.isShore(a, b)).length) return 'Terlalu jauh dari air';
+    if (def.kind === 'dermaga') {
+      let water = 0;
+      for (let j = -1; j <= def.d; j++) for (let i = -1; i <= def.w; i++) if ((i < 0 || j < 0 || i >= def.w || j >= def.d) && this.map.inside(x + i, y + j) && [SEA, RIVER, FORD].includes(this.map.at(x + i, y + j))) water++;
+      if (water < 2) return 'Dermaga harus menempel pada laut atau sungai besar';
+    }
     if (def.kind === 'orchard') for (let j = 0; j < def.d; j++) for (let i = 0; i < def.w; i++) if (this.map.inside(x + i, y + j) && this.map.at(x + i, y + j) !== GRASS) return 'Kebun butuh tanah subur berumput hijau';
     if (def.kind === 'saltpan' && !this.nearby(cx, cy, REACH.saltpan, (a, b) => this.map.at(a, b) === SEA).length) return 'Tambak garam harus di pantai, dekat laut';
     if (def.kind === 'duck' && !this.nearby(cx, cy, REACH.duck, (a, b) => WATER(this.map.at(a, b)) || this.map.at(a, b) === MARSH || this.map.at(a, b) === PADDY).length) return 'Itik butuh air, rawa, atau sawah di dekatnya';
@@ -3852,6 +3946,7 @@ class Session {
     this.castle = new Castle(map, { ...stock });
     this.castle.found((map.size - 5) >> 1, (map.size - 5) >> 1);
     this.siege = new Siege(map, this.castle, seed);
+    this.navy = new Navy(this);
     this.village = new Village(map, this.castle, this.siege, seed);
     this.army = new Army(map, this.castle, this.siege, this.village);
     this.nature = new Nature(this);
@@ -3914,6 +4009,7 @@ class Session {
   }
   tick(dt) {
     this.village.tick(dt);
+    if (this.siege.phase !== 'defeat') this.navy.tick(dt);
     this.army.tick(dt);
     this.nature.tick(dt);
     if (this.war) {
@@ -3964,12 +4060,12 @@ class Session {
   save() {
     const { castle, siege } = this;
     return {
-      v: 2, seed: this.seed, war: this.war, rivals: this.rivals.map(r => r.save()), leader: this.leader, crowned: !!this.crowned, nature: this.nature.save(), wait: Math.round(siege.wait), village: this.village.save(), army: this.army.save(), stock: this.army.recruits.reduce((sum, p) => addCost(sum, TROOPS[p.recruit].cost), castle.stock), free: castle.unlimited, world: this.world, wave: siege.wave, side: siege.side, story: this.story || undefined, storyWon: this.storyWon || undefined, events: this.events?.length ? this.events : undefined,
+      v: 2, seed: this.seed, war: this.war, rivals: this.rivals.map(r => r.save()), leader: this.leader, crowned: !!this.crowned, nature: this.nature.save(), wait: Math.round(siege.wait), village: this.village.save(), army: this.army.save(), stock: this.army.recruits.reduce((sum, p) => addCost(sum, TROOPS[p.recruit].cost), castle.stock), free: castle.unlimited, world: this.world, wave: siege.wave, side: siege.side, story: this.story || undefined, storyWon: this.storyWon || undefined, events: this.events?.length ? this.events : undefined, map: this.map.kind === 'custom' ? packMap(this.map) : undefined, custom: this.custom || undefined,
       built: castle.structures.filter(s => s !== castle.keraton).map(s => [SAVED_KINDS.indexOf(s.kind), s.x, s.y, +s.rot, Math.round(s.hp)])
     };
   }
   static load(data) {
-    const w = data.world, world = w && WORLDS[w.kind] && WORLD_SIZES.some(([n]) => n === w.size) ? generateWorld(data.seed | 0, w.size, w.kind, Math.min(4, w.rivals | 0)) : undefined;
+    const w = data.world, world = data.map ? unpackMap(data.map) || undefined : w && WORLDS[w.kind] && WORLD_SIZES.some(([n]) => n === w.size) ? generateWorld(data.seed | 0, w.size, w.kind, Math.min(4, w.rivals | 0)) : undefined;
     const war = data.war && Array.isArray(data.war.lords) ? { lords: data.war.lords.filter(id => LORDS[id]), difficulty: DIFFICULTY[data.war.difficulty] ? data.war.difficulty : 'sedang', pace: +data.war.pace > 0 ? Math.min(2, Math.max(.5, +data.war.pace)) : 1, loading: true } : null;
     const leader = data.leader && typeof data.leader.name === 'string' ? { name: data.leader.name.slice(0, 40), title: String(data.leader.title || 'Raja').slice(0, 20), female: !!data.leader.female, loading: true } : { loading: true };
     const g = new Session(data.seed | 0, world, undefined, war, leader), { castle, siege } = g;
@@ -4004,7 +4100,185 @@ class Session {
     if (g.rivals.length) castle.emit('layout');
     // A chapter of the story: the app applies its rules again from the id.
     if (typeof data.story === 'string') { g.story = data.story.slice(0, 20); g.storyWon = !!data.storyWon; g.events = Array.isArray(data.events) ? data.events.filter(Number.isInteger).slice(0, 20) : []; }
+    if (data.custom && typeof data.custom === 'object') g.custom = customRules(data.custom);
     return g;
+  }
+}
+
+// ---------- Boats on coastal maps: trade at the dermaga, its war jong, and enemy landings. No DOM, no three.js.
+// Boats sail on sea, river and ford cells joined to the edge of the map. Landings carry part of a wave to the
+// beach nearest the keraton; the wave is not over while landing boats are still at sea (siege.landing).
+
+const BOATS = {
+  dagang: { name: 'Perahu dagang', speed: 2.2, hp: 200 },
+  jong: { name: 'Jong perang', speed: 2.4, hp: 500, range: 7.5, damage: 12, interval: 1.4 },
+  musuh: { name: 'Perahu musuh', speed: 2, hp: 240, carry: 4 }
+};
+/** Kepeng a trade boat brings to each dermaga it visits; days between visits. */
+const HARBOUR_TRADE = { gold: 25, every: 4 };
+const sailable = t => t === SEA || t === RIVER || t === FORD;
+
+class Navy extends Emitter {
+  constructor(session) {
+    super();
+    this.session = session; this.boats = []; this.ids = 0; this.field = null; this.trade = HARBOUR_TRADE.every * DAY;
+    this.random = new NetRandom(session.seed * 13 + 7);
+    session.siege.on('started', (wave, owner) => { if (!owner && !session.war) this.land(wave); });
+    session.castle.on('removed', s => { if (s.kind === 'dermaga') for (const b of this.boats) if (b.home === s && b.kind === 'jong') b.hp = 0; });
+  }
+  get map() { return this.session.map; }
+
+  /** Steps over water from the nearest map edge, for every water cell joined to an edge (-1 elsewhere). The terrain never changes in play. */
+  edge() {
+    if (this.field) return this.field;
+    const n = this.map.size, field = new Int32Array(n * n).fill(-1), queue = [];
+    for (let k = 0; k < n; k++) for (const [x, y] of [[k, 0], [k, n - 1], [0, k], [n - 1, k]]) {
+      const i = y * n + x;
+      if (field[i] < 0 && sailable(this.map.at(x, y))) { field[i] = 0; queue.push(i); }
+    }
+    for (let q = 0; q < queue.length; q++) {
+      const i = queue[q], x = i % n, y = (i / n) | 0;
+      for (const [dx, dy] of CARDINALS) {
+        const a = x + dx, b = y + dy, j = b * n + a;
+        if (this.map.inside(a, b) && field[j] < 0 && sailable(this.map.at(a, b))) { field[j] = field[i] + 1; queue.push(j); }
+      }
+    }
+    return (this.field = field);
+  }
+  /** Whether a cell is water a boat from the open sea can reach. */
+  reach(x, y) { return this.map.inside(x, y) && this.edge()[y * this.map.size + x] >= 0; }
+  /** The way from the map edge to a water cell, cell by cell (null when it cannot be reached). */
+  route(tx, ty) {
+    const field = this.edge(), n = this.map.size;
+    if (!this.reach(tx, ty)) return null;
+    const path = [[tx, ty]];
+    for (let [x, y] = [tx, ty], guard = 0; field[y * n + x] > 0 && guard < n * n; guard++) {
+      let best = null;
+      for (const [dx, dy] of CARDINALS) { const a = x + dx, b = y + dy; if (this.reach(a, b) && field[b * n + a] === field[y * n + x] - 1) { best = [a, b]; break; } }
+      if (!best) break;
+      [x, y] = best; path.push(best);
+    }
+    return path.reverse();
+  }
+  /** The water cell beside a dermaga where boats tie up. */
+  berth(s) {
+    let best = null;
+    for (let j = -1; j <= s.def.d; j++) for (let i = -1; i <= s.def.w; i++) {
+      const x = s.x + i, y = s.y + j;
+      if (this.reach(x, y) && (!best || this.edge()[y * this.map.size + x] < this.edge()[best[1] * this.map.size + best[0]])) best = [x, y];
+    }
+    return best;
+  }
+  /** The beach nearest the keraton that boats can reach: [water cell, land cell]. */
+  beach() {
+    const k = this.session.castle.keraton, n = this.map.size;
+    let best = null, bestD = Infinity;
+    for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
+      if (!this.reach(x, y)) continue;
+      for (const [dx, dy] of CARDINALS) {
+        const a = x + dx, b = y + dy;
+        if (!this.map.open(a, b)) continue;
+        const d = distance(a + .5, b + .5, k.cx, k.cy);
+        if (d < bestD && d > 7) { bestD = d; best = [[x, y], [a, b]]; }
+      }
+    }
+    return best;
+  }
+  get harbours() { return this.session.castle.structures.filter(s => s.kind === 'dermaga'); }
+
+  boat(kind, path, extra = {}) {
+    const [x, y] = path[0], def = BOATS[kind];
+    const b = { id: this.ids++, kind, def, x: x + .5, y: y + .5, yaw: 0, path, step: 1, hp: def.hp, pending: 0, wait: 0, ...extra };
+    this.boats.push(b);
+    return b;
+  }
+
+  /** Whether open sea joins the map edge (rivers alone carry trade, not landings). */
+  get coastal() {
+    if (this.sea === undefined) { const field = this.edge(); this.sea = this.map.terrain.some((t, i) => t === SEA && field[i] >= 0); }
+    return this.sea;
+  }
+  /** On coasts, part of a wave comes by sea, from the second wave on: up to two boats of four. */
+  land(wave) {
+    const siege = this.session.siege;
+    if (wave < 2 || !this.coastal || this.random.next() < .35) return;
+    const spot = this.beach();
+    if (!spot) return;
+    const path = this.route(...spot[0]);
+    if (!path || path.length < 4) return;
+    const boats = Math.min(2, 1 + (wave >= 5 ? 1 : 0)), crew = [];
+    for (let i = siege.queue.length - 1; i >= 0 && crew.length < boats * BOATS.musuh.carry; i--) {
+      if (['spear', 'bow', 'raider', 'shield'].includes(siege.queue[i])) crew.push(...siege.queue.splice(i, 1));
+    }
+    if (!crew.length) return;
+    for (let i = 0; i * BOATS.musuh.carry < crew.length; i++) {
+      // Each boat starts a little further out, so they do not sail as one.
+      this.boat('musuh', path.slice(0), { crew: crew.slice(i * BOATS.musuh.carry, (i + 1) * BOATS.musuh.carry), land: spot[1], delay: i * 2.5 });
+    }
+    siege.landing = (siege.landing || 0) + crew.length;
+    this.emit('landing', crew.length, spot[1]);
+  }
+
+  tick(dt) {
+    const { siege, castle } = this.session, harbours = this.harbours;
+    // A war jong for every dermaga that reaches the sea.
+    for (const s of harbours) {
+      if (this.boats.some(b => b.kind === 'jong' && b.home === s)) continue;
+      const berth = this.berth(s);
+      if (berth) this.boat('jong', [berth], { home: s, post: berth, timer: 0 });
+    }
+    // Trade boats come every few days while there is peace.
+    if (harbours.length && siege.phase === 'peace' && (this.trade -= dt) <= 0) {
+      this.trade = HARBOUR_TRADE.every * DAY;
+      const s = harbours[this.random.int(0, harbours.length)], berth = this.berth(s), path = berth && this.route(...berth);
+      if (path && path.length > 2) this.boat('dagang', path, { home: s });
+    }
+    for (let i = this.boats.length - 1; i >= 0; i--) {
+      const b = this.boats[i];
+      if (b.hp <= 0) {
+        if (!b.sunk) { b.sunk = 0; this.emit('sunk', b); if (b.crew) siege.landing = Math.max(0, (siege.landing || 0) - b.crew.length); }
+        if ((b.sunk += dt) > 2.5) this.boats.splice(i, 1);
+        continue;
+      }
+      if (b.delay > 0) { b.delay -= dt; continue; }
+      if (b.kind === 'jong') { this.guard(b, dt); continue; }
+      if (b.wait > 0) { b.wait -= dt; if (b.wait <= 0 && b.kind === 'dagang') { b.path = b.path.slice(0).reverse(); b.step = 1; b.leaving = true; } continue; }
+      if (this.sail(b, dt)) continue;
+      // At the end of the way.
+      if (b.kind === 'musuh') {
+        const [lx, ly] = b.land;
+        siege.landing = Math.max(0, (siege.landing || 0) - b.crew.length);
+        if (siege.phase === 'attack') siege.launch(b.crew, lx, ly, null);
+        this.emit('landed', b.crew.length, b.land);
+        this.boats.splice(i, 1);
+      } else if (b.leaving) this.boats.splice(i, 1);
+      else if (castle.structures.includes(b.home)) { castle.stock.gold += HARBOUR_TRADE.gold; b.wait = 3; this.emit('trade', HARBOUR_TRADE.gold, b.home); }
+      else { b.path = b.path.slice(0).reverse(); b.step = 1; b.leaving = true; }
+    }
+  }
+  /** Moves a boat along its way; false once it has arrived. */
+  sail(b, dt) {
+    if (b.step >= b.path.length) return false;
+    const [cx, cy] = b.path[b.step], tx = cx + .5, ty = cy + .5, dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy), go = b.def.speed * dt;
+    const want = yawOf(dx, dy), turn = ((want - b.yaw + 540) % 360) - 180;
+    b.yaw += turn * Math.min(1, dt * 3);
+    if (d <= go) { b.x = tx; b.y = ty; b.step++; }
+    else { b.x += dx / d * go; b.y += dy / d * go; }
+    return true;
+  }
+  /** The war jong holds its berth and shoots at enemy boats and at attackers in reach of the shore. */
+  guard(b, dt) {
+    const { siege } = this.session, def = b.def;
+    if ((b.timer -= dt) > 0) return;
+    let prey = null, best = def.range * def.range;
+    for (const e of this.boats) if (e.kind === 'musuh' && e.hp > 0 && !e.delay) { const d = (e.x - b.x) ** 2 + (e.y - b.y) ** 2; if (d < best) { best = d; prey = e; } }
+    if (!prey) for (const a of siege.attackers) if (a.hp > 0 && !a.guard && a.pending < a.hp) { const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2; if (d < best) { best = d; prey = a; } }
+    if (!prey) { b.timer = .3; return; }
+    b.timer = def.interval;
+    b.yaw = yawOf(prey.x - b.x, prey.y - b.y);
+    prey.pending += def.damage;
+    siege.projectiles.push({ x0: b.x, y0: b.y, h0: .9, x1: prey.x, y1: prey.y, time: 0, duration: Math.max(.1, Math.sqrt(best) / 14), damage: def.damage, splash: 0, target: prey });
+    siege.emit('effect', 'arrow', b.x, b.y);
   }
 }
 
@@ -4293,6 +4567,7 @@ function Structure(kind, mask, damageStage) {
     case 'smithy': Smithy(b); break;
     case 'garden': Garden(b); break;
     case 'pool': Pool(b); break;
+    case 'dermaga': Dermaga(b); break;
     case 'stocks': Stocks(b); break;
     case 'watchtower': Watchtower(b, damageStage); break;
     case 'mangonel': MangonelPlatform(b); break;
@@ -5675,7 +5950,61 @@ function Mortar() {
   return b.mesh;
 }
 
-return { JOB_CLOTH, Standard, Animal, Decor, FloraVariants, Stone, Ladder, CatapultArm, Soldier, Child, Hen, Mortar, Villager, Structure, Icon, DamageStage, Barrel, Attacker, Tree, Rock, Arrow, CannonBall, Chunk, MoatMarker, TreeVariants, RockVariants };
+/** A wooden pier on posts over the water, a little shed for the harbour master, and mooring posts. */
+function Dermaga(b) {
+  b.Box(C.StoneDark, 0, 0, 0, 1.9, 0.12, 1.9);
+  for (const x of [-0.75, -0.25, 0.25, 0.75]) for (const z of [-0.8, 0.8]) b.Round(C.WoodDark, x, -0.4, z, 0.06, 0.06, 0.66, 7);
+  b.Box(C.Wood, 0, 0.18, 0, 1.96, 0.08, 1.9);
+  for (let i = 0; i < 7; i++) b.Box(i % 2 ? C.Wood : C.BambooDark, -0.84 + i * 0.28, 0.26, 0, 0.24, 0.02, 1.86);
+  // The shed, with a thatched roof.
+  b.Box(C.Bamboo, -0.45, 0.28, -0.45, 0.8, 0.62, 0.7);
+  b.Box(C.WoodDark, -0.45, 0.28, -0.1, 0.24, 0.48, 0.03);
+  b.Taper(C.Thatch, -0.45, 0.88, -0.45, 1.06, 0.96, 0.12, 0.1, 0.46);
+  // Mooring posts and coiled rope on the open side.
+  for (const [x, z] of [[0.75, 0.75], [0.75, -0.2], [0.2, 0.8]]) { b.Round(C.WoodDark, x, 0.28, z, 0.07, 0.06, 0.32, 8); b.Round(C.Straw, x, 0.42, z, 0.1, 0.1, 0.04, 10); }
+  b.Round(C.Straw, 0.3, 0.28, 0.15, 0.16, 0.14, 0.06, 12);
+  // A lantern pole with a pennant.
+  b.Round(C.Bamboo, 0.8, 0.28, 0.35, 0.025, 0.02, 1.5, 6);
+  b.Box(C.Banner, 0.8, 1.55, 0.5, 0.02, 0.16, 0.28);
+  b.Round(C.Gold, 0.8, 1.32, 0.35, 0.06, 0.05, 0.1, 8);
+}
+
+/** Boats, facing +z: a trading jukung with outriggers, the war jong with two masts, and an enemy boat. */
+function Boat(kind) {
+  const b = new ModelBuilder();
+  if (kind === 'jong') {
+    // A broad hull narrowing to bow and stern, a deck house, two masts with slanted tanja sails, banners.
+    b.Taper(C.WoodDark, 0, -0.25, 0, 0.62, 2.1, 1.0, 2.9, 0.42);
+    b.Taper(C.WoodDark, 0, 0.17, 1.35, 0.9, 0.5, 0.3, 0.2, 0.32, 0, -20);
+    b.Taper(C.WoodDark, 0, 0.17, -1.35, 0.9, 0.5, 0.3, 0.2, 0.32, 0, 20);
+    b.Box(C.Wood, 0, 0.17, 0, 0.92, 0.06, 2.5);
+    b.Box(C.Bamboo, 0, 0.23, -0.7, 0.7, 0.36, 0.7);
+    b.Taper(C.Thatch, 0, 0.59, -0.7, 0.86, 0.86, 0.1, 0.1, 0.28);
+    for (const [z, h, yaw] of [[0.55, 2.1, 28], [-0.15, 1.7, -24]]) {
+      b.Round(C.WoodDark, 0, 0.23, z, 0.045, 0.035, h, 8);
+      b.Taper(C.ClothPale, 0, 0.55, z + 0.05, 0.04, 1.2, 0.04, 0.9, h * 0.7, yaw, 0);
+      b.Box(C.Banner, 0, 0.23 + h, z, 0.02, 0.14, 0.3);
+    }
+    for (const z of [-1.0, -0.3, 0.4, 1.0]) for (const s of [-1, 1]) b.Round(C.Banner, s * 0.47, 0.18, z, 0.13, 0.13, 0.04, 10, 90, 90);
+    return b.mesh;
+  }
+  const enemy = kind === 'musuh', hull = enemy ? C.Thatch : C.Wood, sail = enemy ? C.RaiderRed : C.ClothPale;
+  b.Taper(hull, 0, -0.2, 0, 0.36, 1.5, 0.56, 2.0, 0.32);
+  b.Taper(hull, 0, 0.12, 0.95, 0.5, 0.3, 0.16, 0.12, 0.26, 0, -24);
+  b.Taper(hull, 0, 0.12, -0.95, 0.5, 0.3, 0.16, 0.12, 0.26, 0, 24);
+  b.Box(C.BambooDark, 0, 0.12, 0, 0.5, 0.04, 1.7);
+  // Outriggers (cadik) on bamboo arms.
+  for (const z of [-0.45, 0.45]) b.Round(C.Bamboo, -1.05, 0.16, z, 0.025, 0.025, 2.1, 6, 90, 90);
+  for (const s of [-1, 1]) b.Round(C.Bamboo, s * 1.0, -0.02, -0.75, 0.05, 0.05, 1.5, 8, 0, 90);
+  b.Round(C.WoodDark, 0, 0.12, 0.15, 0.035, 0.03, 1.5, 8);
+  // A tanja sail, set at an angle to the wind.
+  b.Taper(sail, 0, 0.32, 0.18, 0.04, 1.1, 0.03, 0.3, 1.25, 32, 0);
+  if (enemy) for (let i = 0; i < 4; i++) { b.Round(C.ClothRaider, 0.12 * (i % 2 ? 1 : -1), 0.12, -0.6 + i * 0.3, 0.07, 0.06, 0.22, 8); b.Head(C.Skin, 0.12 * (i % 2 ? 1 : -1), 0.33, -0.6 + i * 0.3, 0.06, 0.11); }
+  else for (const z of [-0.5, -0.25]) b.Box(z < -0.3 ? C.Jar : C.Cloth2, 0, 0.16, z, 0.26, 0.16, 0.2);
+  return b.mesh;
+}
+
+return { Boat, JOB_CLOTH, Standard, Animal, Decor, FloraVariants, Stone, Ladder, CatapultArm, Soldier, Child, Hen, Mortar, Villager, Structure, Icon, DamageStage, Barrel, Attacker, Tree, Rock, Arrow, CannonBall, Chunk, MoatMarker, TreeVariants, RockVariants };
 })();
 
 // ---------- The model library: every model the game draws, as a glTF file that Blender can open, and back again.
@@ -5688,7 +6017,7 @@ const ModelLibrary = (() => {
   const STAGE = ['utuh', 'rusak ringan', 'rusak berat'];
   const GROUP_OF = {
     keraton: 'Keraton dan pertahanan', palisade: 'Tembok', wall: 'Tembok', stakes: 'Tembok',
-    logger: 'Industri', kiln: 'Industri', mine: 'Industri', store: 'Industri', market: 'Industri', saltpan: 'Industri', cotton: 'Industri', weaver: 'Industri',
+    logger: 'Industri', kiln: 'Industri', mine: 'Industri', store: 'Industri', market: 'Industri', saltpan: 'Industri', cotton: 'Industri', weaver: 'Industri', dermaga: 'Industri',
     farm: 'Pangan', orchard: 'Pangan', fishery: 'Pangan', duck: 'Pangan', hunter: 'Pangan', tapper: 'Pangan',
     house: 'Kota', well: 'Kota', inn: 'Kota', candi: 'Kota', stage: 'Kota', pendopo: 'Kota', garden: 'Kota', pool: 'Kota', statue: 'Kota', stocks: 'Kota', cage: 'Kota',
     armory: 'Senjata', spears: 'Senjata', bows: 'Senjata', shields: 'Senjata', smithy: 'Senjata', stable: 'Senjata', barracks: 'Senjata'
@@ -5701,7 +6030,7 @@ const ModelLibrary = (() => {
   const TOOLS = { axe: 'kapak penebang', pound: 'alu penumbuk', fish: 'pancing', sweep: 'sapu', mend: 'palu tukang' };
   const DECOR = ['ore', 'tuft', 'flower', 'bush', 'reed', 'dry', 'mound', 'pebble'];
   /** Node names that are models; other nodes (empties used for layout, cameras, lights) are passed through. */
-  const KEY = /^(s|soldier|attacker|villager|carry|tool|animal|tree|rock|decor|child|hen|barrel):[^:]|^(std|ladder|arm|stone|arrow|ball|mortar)$/;
+  const KEY = /^(s|soldier|attacker|villager|carry|tool|animal|tree|rock|decor|child|hen|barrel|boat):[^:]|^(std|ladder|arm|stone|arrow|ball|mortar)$/;
 
   const same = (a, b) => a.p.length === b.p.length && a.p.every((v, i) => v === b.p[i]) && a.m.every((v, i) => v === b.m[i]);
   /** Triangles of `whole` after the first ones it shares with `base`: what an extra part added. */
@@ -5721,6 +6050,7 @@ const ModelLibrary = (() => {
       case 'carry': return after(Models.Villager('none', a, '_'), Models.Villager('none', '', '_'));
       case 'tool': return a === 'axe' ? after(Models.Villager('logger', '', ''), Models.Villager('logger', '', '_')) : after(Models.Villager('none', '', a), Models.Villager('none', '', '_'));
       case 'animal': return Models.Animal(a);
+      case 'boat': return Models.Boat(a);
       case 'tree': return Models.Tree(+a);
       case 'rock': return Models.Rock(+a);
       case 'decor': return Models.Decor(a);
@@ -5768,6 +6098,7 @@ const ModelLibrary = (() => {
     for (let i = 0; i < Models.RockVariants; i++) add(`rock:${i}`, 'Alam', `Batu, ragam ${i}`);
     for (const kind of DECOR) add(`decor:${kind}`, 'Alam', `Hiasan alam: ${kind}`);
     add('std', 'Lain-lain', 'Panji kerajaan; Team_A dan Team_B diisi warna pemiliknya');
+    add('boat:dagang', 'Lain-lain', 'Perahu dagang'); add('boat:jong', 'Lain-lain', 'Jong perang'); add('boat:musuh', 'Lain-lain', 'Perahu penyerbu');
     add('barrel:0', 'Lain-lain', 'Cetbang, tanpa awak'); add('barrel:1', 'Lain-lain', 'Cetbang, dengan awak');
     add('ladder', 'Lain-lain', 'Tangga penyerbu'); add('arm', 'Lain-lain', 'Lengan pelontar batu'); add('mortar', 'Lain-lain', 'Lesung');
     add('stone', 'Lain-lain', 'Batu lontaran'); add('arrow', 'Lain-lain', 'Anak panah'); add('ball', 'Lain-lain', 'Peluru cetbang');
@@ -6244,6 +6575,7 @@ class View {
       case 'stone': return toGeometry(Models.Stone());
       case 'attacker': return toGeometry(Models.Attacker(a, b));
       case 'animal': return toGeometry(Models.Animal(a));
+      case 'boat': return toGeometry(Models.Boat(a));
       case 'villager': return toGeometry(Models.Villager(a, b, c));
       case 'soldier': return toGeometry(Models.Soldier(a));
       case 'child': return toGeometry(Models.Child(+a));
@@ -6434,6 +6766,7 @@ class View {
     this.drawStructures(dt);
     this.drawVillagers(dt);
     this.drawCritters(dt);
+    this.drawBoats();
     this.drawSoldiers(dt);
     this.drawAnimals(dt);
     this.drawAttackers(dt);
@@ -6561,6 +6894,17 @@ class View {
   }
 
   /** Children and hens around the houses. Pure decoration: they are indoors as soon as an attack begins. */
+  /** Boats ride the water, rocking a little; a sunk boat settles and tips over. */
+  drawBoats() {
+    const { map, navy } = this.session;
+    if (!navy) return;
+    for (const b of navy.boats) {
+      const cx = clampCell(b.x, map), cy = clampCell(b.y, map), sea = groundHeight(map, cx, cy);
+      const rock = Math.sin(this.time * 1.7 + b.id * 1.3), sink = b.sunk !== undefined ? Math.min(1, b.sunk / 2) : 0;
+      const s = b.kind === 'jong' ? .8 : .62;
+      this.put(this.actors, 'boat:' + b.kind, b.x, sea + .02 + rock * .025 - sink * .7, b.y, b.yaw, s, s, rock * 2.5 + sink * 35);
+    }
+  }
   drawCritters(dt) {
     const { castle, siege, village, map } = this.session;
     if (this.crittersDirty) {
@@ -7502,7 +7846,7 @@ function costNode(c, weapon) {
 
 /** The castle shown on the title screen, also offered as a starting point. */
 /** The building categories of the bottom panel, after the old castle-builders. */
-const CATEGORIES = { fort: BUILD_MENU, industry: ['logger', 'kiln', 'mine', 'store', 'market', 'saltpan', 'cotton', 'weaver'], farm: ['farm', 'orchard', 'fishery', 'duck', 'hunter', 'tapper'], village: ['house', 'well', 'inn', 'candi', 'stage', 'pendopo', 'garden', 'pool', 'statue', 'stocks', 'cage'], weapons: ['armory', 'spears', 'bows', 'shields', 'smithy', 'stable'], army: ['barracks'] };
+const CATEGORIES = { fort: BUILD_MENU, industry: ['logger', 'kiln', 'mine', 'store', 'market', 'saltpan', 'cotton', 'weaver', 'dermaga'], farm: ['farm', 'orchard', 'fishery', 'duck', 'hunter', 'tapper'], village: ['house', 'well', 'inn', 'candi', 'stage', 'pendopo', 'garden', 'pool', 'statue', 'stocks', 'cage'], weapons: ['armory', 'spears', 'bows', 'shields', 'smithy', 'stable'], army: ['barracks'] };
 const WEAPON_NAME = { tombak: 'tombak', busur: 'busur', keris: 'keris', tameng: 'tameng', kuda: 'kuda' };
 
 function buildSample(session) {
@@ -7572,6 +7916,7 @@ function start(hot) {
   function use(next, real) {
     session = next; playing = real; paused = false; clock = 0; tool = null; drag = null; peek = null; warned = false; plan = targets = null; previewKey = '';
     $('manage').hidden = $('report').hidden = $('market').hidden = $('event').hidden = true; $('rivals').replaceChildren(); rivalKey = '';
+    if (!next.editor && editing) { editing = null; $('editor').hidden = true; }
     view.show(next);
     if (real) for (const t of TABS) if (CATEGORIES[t].includes('farm') && !next.castle.structures.length) tab = tab; box.hidden = true;
     view.ghosts = []; view.preview.begin(); view.preview.end();
@@ -7599,6 +7944,10 @@ function start(hot) {
     siege.on('climbed', mine(() => { if (quiet()) warn('Musuh naik ke tembok!'); Sound.voice('seru-tembok', 60); }));
     next.nature.on('season', mine(season => { Sound.voice(season === 'hujan' ? 'seru-hujan' : 'seru-kemarau', 0); toast(season === 'hujan' ? 'Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.' : 'Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.', 5200); }));
     siege.on('defeated', mine(reason => { Sound.play('gong', 1); Sound.sting('gugur'); Sound.voice('seru-kalah', 0); Profile.count('losses'); saved = null; Store.set('save', null); const n = siege.wave - 1; const gap = next.log?.breach, beaten = next.rivals.filter(r => r.fallen).length; $('defeat-text').textContent = reason === 'ruler' ? `${next.leader.title} ${next.leader.name} gugur di medan laga. Tanpa pemimpinnya, Wilwatikta tercerai-berai.` : (next.war ? `Keraton Wilwatikta direbut ${next.log?.from ? 'pasukan ' + next.log.from : 'musuh'} pada hari ${next.village.day + 1}. ${beaten ? `Anda sempat menundukkan ${beaten} dari ${next.rivals.length} kerajaan.` : 'Belum satu kerajaan pun tertunduk.'}` : (n ? `Benteng Anda menahan ${n} gelombang.` : 'Benteng jebol pada gelombang pertama.')) + (gap ? ` Pertahanan pertama kali ditembus di sisi ${sideOf(gap)}.` : ''); const ch = chapterOf(next); setText($('defeat-again'), ch ? 'Ulangi babak' : 'Coba lagi di peta ini'); setText($('defeat-new'), ch ? 'Kembali ke Jejak' : 'Pertempuran baru'); open('defeat'); }));
+    next.navy.on('trade', mine(gold => { Sound.play('coin', .6); toast(`Perahu dagang singgah di dermaga: +${gold} kepeng.`, 2600); }));
+    next.navy.on('landing', mine(n => { Sound.play('horn', .5); toast(`Perahu musuh membawa ${n} orang menuju pantai!`, 4200, true); }));
+    next.navy.on('landed', mine(n => { if (quiet()) warn(`${n} penyerbu mendarat di pantai.`); }));
+    next.navy.on('sunk', mine(b => { if (b.kind === 'musuh') { Sound.play('collapse', .5); toast('Jong perang menenggelamkan perahu musuh!', 3000); } }));
     session.army.on('deserted', mine(() => { warn('Kepeng habis. Seorang prajurit pulang karena tidak diupah.'); Sound.voice('seru-kas', 240); }));
     session.army.on('fallen', mine(() => { if (quiet()) warn('Seorang prajurit gugur.'); }));
     session.army.on('enlisted', mine(() => Sound.play('place', .5)));
@@ -7625,7 +7974,7 @@ function start(hot) {
     $('report').hidden = false;
   }
   /** Remembers the last peaceful moment; a battle in progress restarts from there. */
-  function keep() { if (playing && !session.tutorial && session.siege.phase === 'peace') { saved = session.save(); Store.set('save', saved); } }
+  function keep() { if (playing && !session.tutorial && !session.editor && session.siege.phase === 'peace') { saved = session.save(); Store.set('save', saved); } }
 
   const freshSeed = () => 1 + Math.floor(Math.random() * 60000);
   const SAMPLE_WORLD = { size: 96, kind: 'lembah' };
@@ -7657,12 +8006,14 @@ function start(hot) {
     const ok = usable(saved);
     $('t-resume').hidden = !ok;
     if (ok) setText($('t-resume-note'), describe(saved));
-    const kept = SLOT_KEYS.filter(k => usable(Store.get(k)?.save)).length;
+    const kept = SLOT_KEYS.filter(k => valid(Store.get(k)?.save)).length;
     $('t-load').hidden = !kept;
     setText($('t-load-note'), `${kept} dari ${SLOT_KEYS.length} slot terisi`);
   }
   /** Whether a saved game can be loaded. */
-  const usable = s => (s?.v === 1 || s?.v === 2) && Array.isArray(s.built) && (s.built.length || s.wave);
+  const valid = s => (s?.v === 1 || s?.v === 2) && Array.isArray(s.built);
+  /** Whether the automatic save is worth offering (something built, a wave behind, or a drawn map). */
+  const usable = s => valid(s) && (s.built.length || s.wave || s.map);
   /** One line about a saved game: the chapter, or the war, or the waves held, and the map. */
   function describe(s) {
     const ch = CHAPTERS.find(x => x.id === s?.story);
@@ -7686,7 +8037,7 @@ function start(hot) {
       li.className = 'slot'; acts.className = 'slot-acts';
       const b = document.createElement('b'), span = document.createElement('span'), small = document.createElement('small');
       b.textContent = title;
-      const ok = usable(entry?.save);
+      const ok = valid(entry?.save);
       span.textContent = ok ? describe(entry.save) : 'Kosong';
       small.textContent = ok && entry.at ? new Date(entry.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
       info.append(b, span, small);
@@ -7948,7 +8299,9 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   }
 
   // ---------------------------------------------------------------- The story: trail, wayang screen, chapters
-  const chapterOf = s => CHAPTERS.find(ch => ch.id === s?.story) || null;
+  /** A drawn map plays like a chapter, with the goal its maker chose. */
+  const customChapter = s => s?.custom && { custom: true, id: 'custom', title: s.custom.name, year: 'peta buatan', leader: s.leader, mode: s.custom.mode, wait: s.custom.wait, goals: [s.custom.mode === 'peace' ? ['pop', s.custom.goal] : ['waves', s.custom.goal]], brief: 'Peta buatan sendiri, dari Penyunting Peta.', after: 'Tujuan peta ini tercapai.', names: {}, scene: [] };
+  const chapterOf = s => customChapter(s) || CHAPTERS.find(ch => ch.id === s?.story) || null;
   const unlocked = i => i === 0 || Profile.data.trail.done.includes(CHAPTERS[i - 1].id);
   /** Puts a chapter's rules on a session: no attacks in peaceful chapters, the enemy's colours on its waves. */
   function applyChapter(s, fresh) {
@@ -8067,6 +8420,104 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
   }
 
+  // ---------------------------------------------------------------- Map editor
+  /** Brushes: the terrain each paints (forest and clear change only the trees). */
+  const BRUSHES = { grass: [GRASS, 'Rumput'], dry: [DRY, 'Tanah kering'], sand: [SAND, 'Pasir'], marsh: [MARSH, 'Rawa'], ford: [FORD, 'Air dangkal'], river: [RIVER, 'Sungai'], sea: [SEA, 'Laut'], rock: [ROCK, 'Batu'], ore: [ORE, 'Bijih'], peak: [PEAK, 'Bukit'], forest: [null, 'Hutan'], clear: [null, 'Tebang'] };
+  let editing = null;
+  /** The map being drawn, kept in this browser so it survives a test game or a reload. */
+  const draft = () => { const d = Store.get('editor-draft'); return d && unpackMap(d.map) ? d : null; };
+  const builtOf = s => s.castle.structures.filter(t => t !== s.castle.keraton).map(t => [SAVED_KINDS.indexOf(t.kind), t.x, t.y, +t.rot]);
+  function placeBuilt(s, built = []) {
+    const { castle } = s, free = castle.unlimited;
+    castle.unlimited = true;
+    for (const [k, x, y, rot] of Array.isArray(built) ? built.slice(0, 4000) : []) { const kind = SAVED_KINDS[k]; if (kind && DEFS[kind]) { const plan = castle.planSingle(kind, x | 0, y | 0, !!rot); if (plan.count) castle.commit(plan); } }
+    castle.unlimited = free; castle.history = [];
+  }
+  function saveDraft() { if (editing && session.editor) Store.set('editor-draft', { map: packMap(session.map), rules: editing.rules, built: builtOf(session) }); }
+  /** Opens the editor on a map (the last draft, or a blank one). */
+  function openEditor(data = draft()) {
+    const map = (data && unpackMap(data.map)) || blankWorld(96);
+    const next = new Session(freshSeed(), map, cost(), null, LEADERS[Profile.data.leader]);
+    next.editor = true; next.peaceful = true; next.siege.wait = 1e9;
+    placeBuilt(next, data?.built);
+    next.castle.unlimited = true;
+    editing = { brush: null, size: 3, rules: customRules(data?.rules), stroke: null };
+    close(); use(next, true);
+    $('editor').hidden = false;
+    paintEditor();
+  }
+  function closeEditor() { saveDraft(); editing = null; $('editor').hidden = true; }
+  function paintEditor() {
+    if (!editing) return;
+    for (const b of $('ed-brushes').children) b.setAttribute('aria-pressed', b.dataset.t === editing.brush);
+    for (const b of $('ed-size').children) b.setAttribute('aria-pressed', +b.dataset.v === editing.size);
+    for (const b of $('ed-mode').children) b.setAttribute('aria-pressed', b.dataset.v === editing.rules.mode);
+    const r = editing.rules;
+    if (document.activeElement !== $('ed-name')) $('ed-name').value = r.name;
+    for (const [id, v] of [['ed-wait', r.wait], ['ed-goal', r.goal], ['ed-wood', r.stock.wood], ['ed-brick', r.stock.brick], ['ed-gold', r.stock.gold]]) if (document.activeElement !== $(id)) $(id).value = v;
+    setText($('ed-goal-label'), r.mode === 'peace' ? 'Menang saat warga mencapai' : 'Menang setelah gelombang ke-');
+    $('ed-wait-row').hidden = r.mode === 'peace';
+    const sides = session.map.sides.length;
+    setText($('ed-note'), r.mode === 'waves' && !sides ? 'Musuh tidak punya jalan darat ke keraton. Buka satu tepi peta.' : editing.brush ? `Kuas ${BRUSHES[editing.brush][1].toLowerCase()}: klik dan seret di peta. Klik kuas lagi untuk berhenti.` : 'Pilih kuas untuk menggambar medan. Bangunan awal dipasang gratis dari panel bawah.');
+  }
+  function readRules() {
+    const v = id => +$(id).value;
+    editing.rules = customRules({ ...editing.rules, name: $('ed-name').value, wait: v('ed-wait'), goal: v('ed-goal'), stock: { wood: v('ed-wood'), brick: v('ed-brick'), gold: v('ed-gold') } });
+  }
+  /** Paints the brush around a cell; the keraton's ground and built cells stay as they are. */
+  function paintCells(cell) {
+    if (!cell || !editing?.brush) return;
+    const map = session.map, n = map.size, k = session.castle.keraton, [t] = BRUSHES[editing.brush], r = editing.size >> 1;
+    for (let y = cell[1] - r; y <= cell[1] + r; y++) for (let x = cell[0] - r; x <= cell[0] + r; x++) {
+      const i = y * n + x;
+      if (!map.inside(x, y) || map.structure(x, y) || editing.stroke.has(i)) continue;
+      if (x >= k.x - 3 && x < k.x + 8 && y >= k.y - 3 && y < k.y + 8) continue;
+      editing.stroke.add(i);
+      if (editing.brush === 'forest') { if (map.buildable(x, y)) map.trees[i] = FLORA.forest; continue; }
+      if (editing.brush === 'clear') { map.trees[i] = 0; continue; }
+      // A hill grows a little with each stroke over it.
+      map.elev[i] = t === PEAK ? (map.terrain[i] === PEAK ? Math.min(5, map.elev[i] + .6) : 1.4) : 0;
+      map.terrain[i] = t;
+      if (!map.buildable(x, y)) map.trees[i] = 0;
+    }
+    view.terrainDirty = view.sceneryDirty = true;
+  }
+  function endStroke() {
+    if (!editing?.stroke) return;
+    editing.stroke = null;
+    session.map.sides = findSides(session.map);
+    session.navy.field = null;
+    session.castle.emit('layout');
+    saveDraft(); paintEditor();
+  }
+  /** Plays the drawn map, as a fresh game. */
+  function playDraft() {
+    if (editing) closeEditor();
+    const d = draft();
+    if (!d) { openEditor(); return; }
+    const rules = customRules(d.rules), next = new Session(freshSeed(), unpackMap(d.map), { ...rules.stock }, null, LEADERS[Profile.data.leader]);
+    placeBuilt(next, d.built);
+    next.custom = rules; next.story = 'custom';
+    applyChapter(next, true);
+    close(); use(next, true);
+    toast(`${rules.name}. Tujuan: ${rules.mode === 'peace' ? `${rules.goal} warga` : `tahan ${rules.goal} gelombang`}.`, 5000);
+  }
+  async function saveMapFile() {
+    readRules(); saveDraft();
+    const d = draft(), name = (editing.rules.name || 'peta').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'peta';
+    const blob = new Blob([JSON.stringify({ game: 'stronghold-nusantara', type: 'map', v: 1, ...d })], { type: 'application/json' });
+    try { await offerFile(`${name}.json`, blob); toast('Berkas peta disimpan.'); } catch { warn('Berkas tidak bisa disimpan di sini.'); }
+  }
+  async function openMapFile(file) {
+    try {
+      const d = JSON.parse(await file.text());
+      if (d?.game !== 'stronghold-nusantara' || d.type !== 'map' || !unpackMap(d.map)) throw 0;
+      Store.set('editor-draft', { map: d.map, rules: customRules(d.rules), built: d.built || [] });
+      openEditor();
+      toast(`Peta ${customRules(d.rules).name} dibuka.`);
+    } catch { warn('Berkas ini bukan peta Stronghold: Nusantara.'); }
+  }
+
   // ---------------------------------------------------------------- Chapter events
   /** Whether an event's moment has come. */
   function eventDue(when, s) {
@@ -8145,12 +8596,13 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     if (!ch || session.storyWon || dialog || session.siege.phase === 'defeat') return;
     if (!force && !chapterProgress(ch, session).done) return;
     session.storyWon = true;
-    Profile.finish(ch.id);
+    if (!ch.custom) Profile.finish(ch.id);
     Sound.play('chime', 1); Sound.sting('menang');
     const last = ch === CHAPTERS[CHAPTERS.length - 1];
     setText($('victory-title'), last ? 'Akhir Jejak Wilwatikta' : `Babak selesai: ${ch.title}`);
     setText($('victory-text'), ch.after + (last ? '' : ` Babak berikutnya terbuka di Jejak Wilwatikta: ${CHAPTERS[CHAPTERS.indexOf(ch) + 1].title}.`));
     setText($('victory-stay'), 'Tetap di sini'); setText($('victory-new'), last ? 'Kembali ke menu' : 'Lanjut ke Jejak');
+    if (ch.custom) { setText($('victory-title'), `Peta selesai: ${ch.title}`); setText($('victory-text'), ch.after); setText($('victory-new'), 'Kembali ke penyunting'); }
     keep(); open('victory');
   }
   function openGoalsSheet() {
@@ -8512,6 +8964,8 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
       return;
     }
     if (pointers.size > 2) return;
+    // In the editor, a brush paints the ground under a left drag.
+    if (editing?.brush && e.button === 0 && !tool) { editing.stroke = new Set(); paintCells(cellAt(x, y)); return; }
     // Right button: a click cancels or gives an order, a drag turns and tilts the camera.
     if (e.button === 2) { gesture = { turn: [x, y], yaw: view.yawTo, pitch: view.pitchTo, moved: false }; return; }
     if (tab === 'army' && !tool && e.button === 0) { gesture = { box: [x, y] }; return; }
@@ -8522,6 +8976,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   canvas.addEventListener('pointermove', e => {
     if (!playing || dialog) return;
     const [x, y] = spot(e);
+    if (editing?.stroke && pointers.has(e.pointerId)) { paintCells(cellAt(x, y)); return; }
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]);
     if (gesture?.pinch && pointers.size >= 2) {
       const [a, b] = [...pointers.values()], d = Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -8551,6 +9006,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   });
   const lift = e => {
     if (!pointers.delete(e.pointerId)) return;
+    if (editing?.stroke) { endStroke(); return; }
     const up = spot(e);
     const still = Math.hypot(up[0] - pressed[0], up[1] - pressed[1]) < 8;
     if (gesture?.turn) { if (!gesture.moved && e.type === 'pointerup') { if (tool || !view.selected.size) cancel(); else command(...up); } gesture = null; return; }
@@ -8670,6 +9126,21 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('mode-survival', () => { setup.mode = 'survival'; paintSetup(); });
   click('t-sample', () => play(4, true));
   click('t-tutorial', startTutorial);
+  click('t-editor', () => openEditor());
+  for (const [t, [, label]] of Object.entries(BRUSHES)) {
+    const b = document.createElement('button'); b.dataset.t = t; b.textContent = label; b.className = 'plain';
+    b.onclick = () => { editing.brush = editing.brush === t ? null : t; tool = null; paintEditor(); };
+    $('ed-brushes').append(b);
+  }
+  for (const b of $('ed-size').children) b.onclick = () => { editing.size = +b.dataset.v; paintEditor(); };
+  for (const b of $('ed-mode').children) b.onclick = () => { editing.rules.mode = b.dataset.v; editing.rules = customRules({ ...editing.rules, goal: b.dataset.v === 'peace' ? 40 : 5 }); saveDraft(); paintEditor(); };
+  for (const id of ['ed-name', 'ed-wait', 'ed-goal', 'ed-wood', 'ed-brick', 'ed-gold']) $(id).addEventListener('change', () => { readRules(); saveDraft(); paintEditor(); });
+  click('ed-play', () => { readRules(); saveDraft(); playDraft(); });
+  click('ed-save', saveMapFile);
+  click('ed-open', () => $('ed-file').click());
+  $('ed-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openMapFile(f); });
+  click('ed-blank', () => { const size = +$('ed-blank-size').value || 96; Store.set('editor-draft', { map: packMap(blankWorld(size)), rules: customRules({ name: editing?.rules.name }), built: [] }); openEditor(); });
+  click('ed-quit', () => { closeEditor(); toTitle(); });
   click('coach-next', () => tutorial && tutorialNext(true));
   click('coach-skip', () => endTutorial(true));
   click('coach-menu', () => { endTutorial(false); toTitle(); });
@@ -8720,10 +9191,10 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   $('story').addEventListener('click', e => { if (!e.target.closest('button')) nextLine(); });
   click('goals', openGoalsSheet); click('goals-sheet-close', close);
   $('status').addEventListener('click', e => { if (chapterOf(session) && !e.target.closest('#ruler') && (innerWidth <= 700 || innerHeight <= 520)) openGoalsSheet(); });
-  click('defeat-again', () => { const ch = chapterOf(session); close(); if (ch) startChapter(ch); else play(session.seed, false, session.world, session.war); });
-  click('defeat-new', () => { if (chapterOf(session)) { close(); openTrail(); } else openSetup(); });
+  click('defeat-again', () => { const ch = chapterOf(session); close(); if (ch?.custom) playDraft(); else if (ch) startChapter(ch); else play(session.seed, false, session.world, session.war); });
+  click('defeat-new', () => { const ch = chapterOf(session); if (ch?.custom) { close(); openEditor(); } else if (ch) { close(); openTrail(); } else openSetup(); });
   click('victory-stay', close);
-  click('victory-new', () => { if (chapterOf(session)) { close(); if (session.story === CHAPTERS[CHAPTERS.length - 1].id) toTitle(); else openTrail(); } else { setup.mode = 'war'; openSetup(); } });
+  click('victory-new', () => { if (chapterOf(session)?.custom) { close(); openEditor(); return; } if (chapterOf(session)) { close(); if (session.story === CHAPTERS[CHAPTERS.length - 1].id) toTitle(); else openTrail(); } else { setup.mode = 'war'; openSetup(); } });
 
   for (const t of SETTING_TABS) click('stab-' + t, () => showSettings(t));
   $('set-tabs').addEventListener('keydown', e => {
@@ -8929,7 +9400,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
       if (advice && advice !== before && !session.tutorial) Sound.voice(adviceVoice(advice), 240);
     }
     const verb = pointer.touch ? 'Sentuh' : 'Klik', orders2 = !tool && inArmy && (chosenUnits.size ? [`${chosenUnits.size} prajurit dipilih`, pointer.touch ? 'Sentuh tanah, atas tembok, atau musuh.' : 'Klik tanah, atas tembok, atau musuh untuk memberi perintah.'] : army.soldiers.length ? ['Perintah', `Seret kotak di peta atau ${verb.toLowerCase()} seorang prajurit untuk memilih.`] : army.barracks.length ? ['Latihan', village.idle ? 'Pilih jenis prajurit. Seorang warga yang menganggur akan berangkat ke barak.' : 'Semua warga bekerja. Bangun rumah supaya ada yang bisa dilatih.'] : ['Barak', 'Dirikan barak dulu untuk melatih prajurit.']);
-    const line = orders2 || (advice && !session.tutorial && ['Juru tulis:', advice]);
+    const line = orders2 || (advice && !session.tutorial && !session.editor && ['Juru tulis:', advice]);
     const panelOpen = !$('market').hidden || !$('manage').hidden;
     $('hud').classList.toggle('open', panelOpen);
     $('hint').hidden = (!tool && !line) || (panelOpen && !tool);
@@ -8943,7 +9414,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     }
     $('square').hidden = !def?.line; $('square').setAttribute('aria-pressed', square !== shift());
     $('rotate').hidden = !def || def.w === def.d;
-    $('attack').hidden = !peace || !!war || !!session.peaceful || (!!session.tutorial && session.siege.wait > 1e6);
+    $('attack').hidden = !peace || !!war || !!session.peaceful || (!!session.tutorial && session.siege.wait > 1e6) || !!session.editor;
     const days = Math.ceil(siege.wait / DAY);
     setText($('attack-name'), castle.unlimited ? 'Mulai serangan' : 'Hadapi sekarang');
     setText($('attack-note'), castle.unlimited ? 'tanpa batas waktu' : `${days} hari lagi, bonus ${session.bonus} kepeng`);
@@ -9013,7 +9484,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   const STEP = 1 / 30;
   let before = performance.now();
   /** Everything that walks, rides, flies or swims: drawn between its last two simulation steps. */
-  const movers = () => [session.village.people, session.army.soldiers, session.siege.attackers, session.nature?.animals || [], ...session.rivals.map(r => r.folk), session.boats || []];
+  const movers = () => [session.village.people, session.army.soldiers, session.siege.attackers, session.nature?.animals || [], ...session.rivals.map(r => r.folk), session.navy?.boats || []];
   function rememberPositions() {
     for (const list of movers()) for (const e of list) { e._px = e.x; e._py = e.y; }
   }

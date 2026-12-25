@@ -219,6 +219,7 @@ class View {
       case 'stone': return toGeometry(Models.Stone());
       case 'attacker': return toGeometry(Models.Attacker(a, b));
       case 'animal': return toGeometry(Models.Animal(a));
+      case 'boat': return toGeometry(Models.Boat(a));
       case 'villager': return toGeometry(Models.Villager(a, b, c));
       case 'soldier': return toGeometry(Models.Soldier(a));
       case 'child': return toGeometry(Models.Child(+a));
@@ -409,6 +410,7 @@ class View {
     this.drawStructures(dt);
     this.drawVillagers(dt);
     this.drawCritters(dt);
+    this.drawBoats();
     this.drawSoldiers(dt);
     this.drawAnimals(dt);
     this.drawAttackers(dt);
@@ -536,6 +538,17 @@ class View {
   }
 
   /** Children and hens around the houses. Pure decoration: they are indoors as soon as an attack begins. */
+  /** Boats ride the water, rocking a little; a sunk boat settles and tips over. */
+  drawBoats() {
+    const { map, navy } = this.session;
+    if (!navy) return;
+    for (const b of navy.boats) {
+      const cx = clampCell(b.x, map), cy = clampCell(b.y, map), sea = groundHeight(map, cx, cy);
+      const rock = Math.sin(this.time * 1.7 + b.id * 1.3), sink = b.sunk !== undefined ? Math.min(1, b.sunk / 2) : 0;
+      const s = b.kind === 'jong' ? .8 : .62;
+      this.put(this.actors, 'boat:' + b.kind, b.x, sea + .02 + rock * .025 - sink * .7, b.y, b.yaw, s, s, rock * 2.5 + sink * 35);
+    }
+  }
   drawCritters(dt) {
     const { castle, siege, village, map } = this.session;
     if (this.crittersDirty) {

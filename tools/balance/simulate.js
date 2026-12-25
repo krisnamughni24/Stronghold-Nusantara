@@ -11,7 +11,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const [dir = path.join(__dirname, '..', '..', 'src'), daysArg = '36', ...only] = process.argv.slice(2);
 const DAYS = +daysArg;
-const files = ['core.js', 'world.js', 'village.js', 'nature.js', 'army.js', 'rivals.js', 'campaign.js', 'session.js'];
+const files = ['core.js', 'world.js', 'village.js', 'nature.js', 'army.js', 'rivals.js', 'campaign.js', 'session.js', 'naval.js'];
 const code = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n').replace(/^if \(typeof module.*\n/gm, '');
 const sandbox = { console, Math, JSON };
 vm.createContext(sandbox);

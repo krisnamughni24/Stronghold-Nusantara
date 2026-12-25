@@ -13,6 +13,10 @@ The game is made for PC (mouse and keyboard). On a phone it shows a notice first
 - **Pertempuran Bebas**: survive waves of raiders on generated worlds (valley, coast, mountains, savanna, river delta, islands), up to 224×224 cells.
 - **Benteng Contoh**: a ready-made castle to explore.
 
+On coasts, a **Dermaga** (Industri tab) brings trade boats with kepeng every few days and keeps a war jong at its berth, which shoots enemy boats and attackers near the shore. From the second wave on, part of an attack may land by boat on the beach nearest the keraton.
+
+**Penyunting Peta** (map editor, on the main menu): paint terrain with brushes (grass, sand, marsh, river, sea, rock, ore, hills, forest), place starting buildings for free, set the rules (defend N waves or reach N people, first attack day, starting stock), then play it, save it as a `.json` file or open one. The draft is kept in the browser.
+
 New players can start with **Belajar Bermain**, a guided lesson: an advisor points at each button, from the first logger to beating a small attack. Every story chapter also has events during play (settlers arriving, allies, an earlier attack, tribute).
 
 Progress is kept in the browser: an automatic save behind *Lanjutkan*, plus three save slots (menu → *Simpan atau muat*, or *Muat simpanan* on the main menu).
@@ -72,7 +76,7 @@ This rewrites `public/index.html`. If Node.js is installed, the script is also s
 
 ## Edit the models in Blender
 
-Every model the game draws (buildings, wall pieces, troops, attackers, villagers, animals, trees, props) is in `public/models/stronghold-nusantara-models.blend`. It has 289 objects in 12 collections. It was saved with Blender 5.3. For an older Blender, use File → Import → glTF 2.0 on a `library.glb` instead (in-game: Pengaturan → Model 3D → Unduh paket Blender).
+Every model the game draws (buildings, wall pieces, troops, attackers, villagers, animals, trees, props) is in `public/models/stronghold-nusantara-models.blend`. It has 293 objects in 12 collections. It was saved with Blender 5.3. For an older Blender, use File → Import → glTF 2.0 on a `library.glb` instead (in-game: Pengaturan → Model 3D → Unduh paket Blender).
 
 Rules, also in the Text Editor of the .blend (text `PANDUAN`):
 

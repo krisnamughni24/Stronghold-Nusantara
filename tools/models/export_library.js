@@ -2,7 +2,7 @@
 // Usage: node tools/models/export_library.js out.glb [src-dir]
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const [out = 'library.glb', dir = path.join(__dirname, '..', '..', 'src')] = process.argv.slice(2);
-const files = ['core.js', 'world.js', 'village.js', 'nature.js', 'army.js', 'rivals.js', 'campaign.js', 'session.js', 'models.js', 'library.js'];
+const files = ['core.js', 'world.js', 'village.js', 'nature.js', 'army.js', 'rivals.js', 'campaign.js', 'session.js', 'naval.js', 'models.js', 'library.js'];
 const code = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n').replace(/^if \(typeof module.*\n/gm, '');
 const sandbox = { console, TextEncoder, TextDecoder, Math, JSON };
 vm.createContext(sandbox);

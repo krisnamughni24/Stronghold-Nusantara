@@ -56,3 +56,5 @@ Columns: `fell` is the day the keraton fell (`k`) or the ruler died (`r`); `firs
 | 12 | Sirna Ilang Kertaning Bumi | waves from 3 | day 9.9 | day 15.4 | 97% |
 
 Chapters 1 and 8 are peaceful and are not simulated. In the war chapters the player must also take the rival keraton, which grows stronger with the level; the table measures only the defence.
+
+Since boats arrived (phase C), part of a wave can land by sea on coastal maps. Rerun after that change: *Mengusir Tartar* is unchanged (modest castle falls on day 29.6); in *Puncak Wilwatikta* the modest castle now holds at 16% (it fell on day 30.1), because landing parties come in smaller groups.

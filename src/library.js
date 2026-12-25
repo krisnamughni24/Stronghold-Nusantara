@@ -8,7 +8,7 @@ const ModelLibrary = (() => {
   const STAGE = ['utuh', 'rusak ringan', 'rusak berat'];
   const GROUP_OF = {
     keraton: 'Keraton dan pertahanan', palisade: 'Tembok', wall: 'Tembok', stakes: 'Tembok',
-    logger: 'Industri', kiln: 'Industri', mine: 'Industri', store: 'Industri', market: 'Industri', saltpan: 'Industri', cotton: 'Industri', weaver: 'Industri',
+    logger: 'Industri', kiln: 'Industri', mine: 'Industri', store: 'Industri', market: 'Industri', saltpan: 'Industri', cotton: 'Industri', weaver: 'Industri', dermaga: 'Industri',
     farm: 'Pangan', orchard: 'Pangan', fishery: 'Pangan', duck: 'Pangan', hunter: 'Pangan', tapper: 'Pangan',
     house: 'Kota', well: 'Kota', inn: 'Kota', candi: 'Kota', stage: 'Kota', pendopo: 'Kota', garden: 'Kota', pool: 'Kota', statue: 'Kota', stocks: 'Kota', cage: 'Kota',
     armory: 'Senjata', spears: 'Senjata', bows: 'Senjata', shields: 'Senjata', smithy: 'Senjata', stable: 'Senjata', barracks: 'Senjata'
@@ -21,7 +21,7 @@ const ModelLibrary = (() => {
   const TOOLS = { axe: 'kapak penebang', pound: 'alu penumbuk', fish: 'pancing', sweep: 'sapu', mend: 'palu tukang' };
   const DECOR = ['ore', 'tuft', 'flower', 'bush', 'reed', 'dry', 'mound', 'pebble'];
   /** Node names that are models; other nodes (empties used for layout, cameras, lights) are passed through. */
-  const KEY = /^(s|soldier|attacker|villager|carry|tool|animal|tree|rock|decor|child|hen|barrel):[^:]|^(std|ladder|arm|stone|arrow|ball|mortar)$/;
+  const KEY = /^(s|soldier|attacker|villager|carry|tool|animal|tree|rock|decor|child|hen|barrel|boat):[^:]|^(std|ladder|arm|stone|arrow|ball|mortar)$/;
 
   const same = (a, b) => a.p.length === b.p.length && a.p.every((v, i) => v === b.p[i]) && a.m.every((v, i) => v === b.m[i]);
   /** Triangles of `whole` after the first ones it shares with `base`: what an extra part added. */
@@ -41,6 +41,7 @@ const ModelLibrary = (() => {
       case 'carry': return after(Models.Villager('none', a, '_'), Models.Villager('none', '', '_'));
       case 'tool': return a === 'axe' ? after(Models.Villager('logger', '', ''), Models.Villager('logger', '', '_')) : after(Models.Villager('none', '', a), Models.Villager('none', '', '_'));
       case 'animal': return Models.Animal(a);
+      case 'boat': return Models.Boat(a);
       case 'tree': return Models.Tree(+a);
       case 'rock': return Models.Rock(+a);
       case 'decor': return Models.Decor(a);
@@ -88,6 +89,7 @@ const ModelLibrary = (() => {
     for (let i = 0; i < Models.RockVariants; i++) add(`rock:${i}`, 'Alam', `Batu, ragam ${i}`);
     for (const kind of DECOR) add(`decor:${kind}`, 'Alam', `Hiasan alam: ${kind}`);
     add('std', 'Lain-lain', 'Panji kerajaan; Team_A dan Team_B diisi warna pemiliknya');
+    add('boat:dagang', 'Lain-lain', 'Perahu dagang'); add('boat:jong', 'Lain-lain', 'Jong perang'); add('boat:musuh', 'Lain-lain', 'Perahu penyerbu');
     add('barrel:0', 'Lain-lain', 'Cetbang, tanpa awak'); add('barrel:1', 'Lain-lain', 'Cetbang, dengan awak');
     add('ladder', 'Lain-lain', 'Tangga penyerbu'); add('arm', 'Lain-lain', 'Lengan pelontar batu'); add('mortar', 'Lain-lain', 'Lesung');
     add('stone', 'Lain-lain', 'Batu lontaran'); add('arrow', 'Lain-lain', 'Anak panah'); add('ball', 'Lain-lain', 'Peluru cetbang');

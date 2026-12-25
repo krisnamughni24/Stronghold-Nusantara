@@ -139,7 +139,7 @@ function costNode(c, weapon) {
 
 /** The castle shown on the title screen, also offered as a starting point. */
 /** The building categories of the bottom panel, after the old castle-builders. */
-const CATEGORIES = { fort: BUILD_MENU, industry: ['logger', 'kiln', 'mine', 'store', 'market', 'saltpan', 'cotton', 'weaver'], farm: ['farm', 'orchard', 'fishery', 'duck', 'hunter', 'tapper'], village: ['house', 'well', 'inn', 'candi', 'stage', 'pendopo', 'garden', 'pool', 'statue', 'stocks', 'cage'], weapons: ['armory', 'spears', 'bows', 'shields', 'smithy', 'stable'], army: ['barracks'] };
+const CATEGORIES = { fort: BUILD_MENU, industry: ['logger', 'kiln', 'mine', 'store', 'market', 'saltpan', 'cotton', 'weaver', 'dermaga'], farm: ['farm', 'orchard', 'fishery', 'duck', 'hunter', 'tapper'], village: ['house', 'well', 'inn', 'candi', 'stage', 'pendopo', 'garden', 'pool', 'statue', 'stocks', 'cage'], weapons: ['armory', 'spears', 'bows', 'shields', 'smithy', 'stable'], army: ['barracks'] };
 const WEAPON_NAME = { tombak: 'tombak', busur: 'busur', keris: 'keris', tameng: 'tameng', kuda: 'kuda' };
 
 function buildSample(session) {
@@ -209,6 +209,7 @@ function start(hot) {
   function use(next, real) {
     session = next; playing = real; paused = false; clock = 0; tool = null; drag = null; peek = null; warned = false; plan = targets = null; previewKey = '';
     $('manage').hidden = $('report').hidden = $('market').hidden = $('event').hidden = true; $('rivals').replaceChildren(); rivalKey = '';
+    if (!next.editor && editing) { editing = null; $('editor').hidden = true; }
     view.show(next);
     if (real) for (const t of TABS) if (CATEGORIES[t].includes('farm') && !next.castle.structures.length) tab = tab; box.hidden = true;
     view.ghosts = []; view.preview.begin(); view.preview.end();
@@ -236,6 +237,10 @@ function start(hot) {
     siege.on('climbed', mine(() => { if (quiet()) warn('Musuh naik ke tembok!'); Sound.voice('seru-tembok', 60); }));
     next.nature.on('season', mine(season => { Sound.voice(season === 'hujan' ? 'seru-hujan' : 'seru-kemarau', 0); toast(season === 'hujan' ? 'Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.' : 'Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.', 5200); }));
     siege.on('defeated', mine(reason => { Sound.play('gong', 1); Sound.sting('gugur'); Sound.voice('seru-kalah', 0); Profile.count('losses'); saved = null; Store.set('save', null); const n = siege.wave - 1; const gap = next.log?.breach, beaten = next.rivals.filter(r => r.fallen).length; $('defeat-text').textContent = reason === 'ruler' ? `${next.leader.title} ${next.leader.name} gugur di medan laga. Tanpa pemimpinnya, Wilwatikta tercerai-berai.` : (next.war ? `Keraton Wilwatikta direbut ${next.log?.from ? 'pasukan ' + next.log.from : 'musuh'} pada hari ${next.village.day + 1}. ${beaten ? `Anda sempat menundukkan ${beaten} dari ${next.rivals.length} kerajaan.` : 'Belum satu kerajaan pun tertunduk.'}` : (n ? `Benteng Anda menahan ${n} gelombang.` : 'Benteng jebol pada gelombang pertama.')) + (gap ? ` Pertahanan pertama kali ditembus di sisi ${sideOf(gap)}.` : ''); const ch = chapterOf(next); setText($('defeat-again'), ch ? 'Ulangi babak' : 'Coba lagi di peta ini'); setText($('defeat-new'), ch ? 'Kembali ke Jejak' : 'Pertempuran baru'); open('defeat'); }));
+    next.navy.on('trade', mine(gold => { Sound.play('coin', .6); toast(`Perahu dagang singgah di dermaga: +${gold} kepeng.`, 2600); }));
+    next.navy.on('landing', mine(n => { Sound.play('horn', .5); toast(`Perahu musuh membawa ${n} orang menuju pantai!`, 4200, true); }));
+    next.navy.on('landed', mine(n => { if (quiet()) warn(`${n} penyerbu mendarat di pantai.`); }));
+    next.navy.on('sunk', mine(b => { if (b.kind === 'musuh') { Sound.play('collapse', .5); toast('Jong perang menenggelamkan perahu musuh!', 3000); } }));
     session.army.on('deserted', mine(() => { warn('Kepeng habis. Seorang prajurit pulang karena tidak diupah.'); Sound.voice('seru-kas', 240); }));
     session.army.on('fallen', mine(() => { if (quiet()) warn('Seorang prajurit gugur.'); }));
     session.army.on('enlisted', mine(() => Sound.play('place', .5)));
@@ -262,7 +267,7 @@ function start(hot) {
     $('report').hidden = false;
   }
   /** Remembers the last peaceful moment; a battle in progress restarts from there. */
-  function keep() { if (playing && !session.tutorial && session.siege.phase === 'peace') { saved = session.save(); Store.set('save', saved); } }
+  function keep() { if (playing && !session.tutorial && !session.editor && session.siege.phase === 'peace') { saved = session.save(); Store.set('save', saved); } }
 
   const freshSeed = () => 1 + Math.floor(Math.random() * 60000);
   const SAMPLE_WORLD = { size: 96, kind: 'lembah' };
@@ -294,12 +299,14 @@ function start(hot) {
     const ok = usable(saved);
     $('t-resume').hidden = !ok;
     if (ok) setText($('t-resume-note'), describe(saved));
-    const kept = SLOT_KEYS.filter(k => usable(Store.get(k)?.save)).length;
+    const kept = SLOT_KEYS.filter(k => valid(Store.get(k)?.save)).length;
     $('t-load').hidden = !kept;
     setText($('t-load-note'), `${kept} dari ${SLOT_KEYS.length} slot terisi`);
   }
   /** Whether a saved game can be loaded. */
-  const usable = s => (s?.v === 1 || s?.v === 2) && Array.isArray(s.built) && (s.built.length || s.wave);
+  const valid = s => (s?.v === 1 || s?.v === 2) && Array.isArray(s.built);
+  /** Whether the automatic save is worth offering (something built, a wave behind, or a drawn map). */
+  const usable = s => valid(s) && (s.built.length || s.wave || s.map);
   /** One line about a saved game: the chapter, or the war, or the waves held, and the map. */
   function describe(s) {
     const ch = CHAPTERS.find(x => x.id === s?.story);
@@ -323,7 +330,7 @@ function start(hot) {
       li.className = 'slot'; acts.className = 'slot-acts';
       const b = document.createElement('b'), span = document.createElement('span'), small = document.createElement('small');
       b.textContent = title;
-      const ok = usable(entry?.save);
+      const ok = valid(entry?.save);
       span.textContent = ok ? describe(entry.save) : 'Kosong';
       small.textContent = ok && entry.at ? new Date(entry.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
       info.append(b, span, small);
@@ -585,7 +592,9 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   }
 
   // ---------------------------------------------------------------- The story: trail, wayang screen, chapters
-  const chapterOf = s => CHAPTERS.find(ch => ch.id === s?.story) || null;
+  /** A drawn map plays like a chapter, with the goal its maker chose. */
+  const customChapter = s => s?.custom && { custom: true, id: 'custom', title: s.custom.name, year: 'peta buatan', leader: s.leader, mode: s.custom.mode, wait: s.custom.wait, goals: [s.custom.mode === 'peace' ? ['pop', s.custom.goal] : ['waves', s.custom.goal]], brief: 'Peta buatan sendiri, dari Penyunting Peta.', after: 'Tujuan peta ini tercapai.', names: {}, scene: [] };
+  const chapterOf = s => customChapter(s) || CHAPTERS.find(ch => ch.id === s?.story) || null;
   const unlocked = i => i === 0 || Profile.data.trail.done.includes(CHAPTERS[i - 1].id);
   /** Puts a chapter's rules on a session: no attacks in peaceful chapters, the enemy's colours on its waves. */
   function applyChapter(s, fresh) {
@@ -704,6 +713,104 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
   }
 
+  // ---------------------------------------------------------------- Map editor
+  /** Brushes: the terrain each paints (forest and clear change only the trees). */
+  const BRUSHES = { grass: [GRASS, 'Rumput'], dry: [DRY, 'Tanah kering'], sand: [SAND, 'Pasir'], marsh: [MARSH, 'Rawa'], ford: [FORD, 'Air dangkal'], river: [RIVER, 'Sungai'], sea: [SEA, 'Laut'], rock: [ROCK, 'Batu'], ore: [ORE, 'Bijih'], peak: [PEAK, 'Bukit'], forest: [null, 'Hutan'], clear: [null, 'Tebang'] };
+  let editing = null;
+  /** The map being drawn, kept in this browser so it survives a test game or a reload. */
+  const draft = () => { const d = Store.get('editor-draft'); return d && unpackMap(d.map) ? d : null; };
+  const builtOf = s => s.castle.structures.filter(t => t !== s.castle.keraton).map(t => [SAVED_KINDS.indexOf(t.kind), t.x, t.y, +t.rot]);
+  function placeBuilt(s, built = []) {
+    const { castle } = s, free = castle.unlimited;
+    castle.unlimited = true;
+    for (const [k, x, y, rot] of Array.isArray(built) ? built.slice(0, 4000) : []) { const kind = SAVED_KINDS[k]; if (kind && DEFS[kind]) { const plan = castle.planSingle(kind, x | 0, y | 0, !!rot); if (plan.count) castle.commit(plan); } }
+    castle.unlimited = free; castle.history = [];
+  }
+  function saveDraft() { if (editing && session.editor) Store.set('editor-draft', { map: packMap(session.map), rules: editing.rules, built: builtOf(session) }); }
+  /** Opens the editor on a map (the last draft, or a blank one). */
+  function openEditor(data = draft()) {
+    const map = (data && unpackMap(data.map)) || blankWorld(96);
+    const next = new Session(freshSeed(), map, cost(), null, LEADERS[Profile.data.leader]);
+    next.editor = true; next.peaceful = true; next.siege.wait = 1e9;
+    placeBuilt(next, data?.built);
+    next.castle.unlimited = true;
+    editing = { brush: null, size: 3, rules: customRules(data?.rules), stroke: null };
+    close(); use(next, true);
+    $('editor').hidden = false;
+    paintEditor();
+  }
+  function closeEditor() { saveDraft(); editing = null; $('editor').hidden = true; }
+  function paintEditor() {
+    if (!editing) return;
+    for (const b of $('ed-brushes').children) b.setAttribute('aria-pressed', b.dataset.t === editing.brush);
+    for (const b of $('ed-size').children) b.setAttribute('aria-pressed', +b.dataset.v === editing.size);
+    for (const b of $('ed-mode').children) b.setAttribute('aria-pressed', b.dataset.v === editing.rules.mode);
+    const r = editing.rules;
+    if (document.activeElement !== $('ed-name')) $('ed-name').value = r.name;
+    for (const [id, v] of [['ed-wait', r.wait], ['ed-goal', r.goal], ['ed-wood', r.stock.wood], ['ed-brick', r.stock.brick], ['ed-gold', r.stock.gold]]) if (document.activeElement !== $(id)) $(id).value = v;
+    setText($('ed-goal-label'), r.mode === 'peace' ? 'Menang saat warga mencapai' : 'Menang setelah gelombang ke-');
+    $('ed-wait-row').hidden = r.mode === 'peace';
+    const sides = session.map.sides.length;
+    setText($('ed-note'), r.mode === 'waves' && !sides ? 'Musuh tidak punya jalan darat ke keraton. Buka satu tepi peta.' : editing.brush ? `Kuas ${BRUSHES[editing.brush][1].toLowerCase()}: klik dan seret di peta. Klik kuas lagi untuk berhenti.` : 'Pilih kuas untuk menggambar medan. Bangunan awal dipasang gratis dari panel bawah.');
+  }
+  function readRules() {
+    const v = id => +$(id).value;
+    editing.rules = customRules({ ...editing.rules, name: $('ed-name').value, wait: v('ed-wait'), goal: v('ed-goal'), stock: { wood: v('ed-wood'), brick: v('ed-brick'), gold: v('ed-gold') } });
+  }
+  /** Paints the brush around a cell; the keraton's ground and built cells stay as they are. */
+  function paintCells(cell) {
+    if (!cell || !editing?.brush) return;
+    const map = session.map, n = map.size, k = session.castle.keraton, [t] = BRUSHES[editing.brush], r = editing.size >> 1;
+    for (let y = cell[1] - r; y <= cell[1] + r; y++) for (let x = cell[0] - r; x <= cell[0] + r; x++) {
+      const i = y * n + x;
+      if (!map.inside(x, y) || map.structure(x, y) || editing.stroke.has(i)) continue;
+      if (x >= k.x - 3 && x < k.x + 8 && y >= k.y - 3 && y < k.y + 8) continue;
+      editing.stroke.add(i);
+      if (editing.brush === 'forest') { if (map.buildable(x, y)) map.trees[i] = FLORA.forest; continue; }
+      if (editing.brush === 'clear') { map.trees[i] = 0; continue; }
+      // A hill grows a little with each stroke over it.
+      map.elev[i] = t === PEAK ? (map.terrain[i] === PEAK ? Math.min(5, map.elev[i] + .6) : 1.4) : 0;
+      map.terrain[i] = t;
+      if (!map.buildable(x, y)) map.trees[i] = 0;
+    }
+    view.terrainDirty = view.sceneryDirty = true;
+  }
+  function endStroke() {
+    if (!editing?.stroke) return;
+    editing.stroke = null;
+    session.map.sides = findSides(session.map);
+    session.navy.field = null;
+    session.castle.emit('layout');
+    saveDraft(); paintEditor();
+  }
+  /** Plays the drawn map, as a fresh game. */
+  function playDraft() {
+    if (editing) closeEditor();
+    const d = draft();
+    if (!d) { openEditor(); return; }
+    const rules = customRules(d.rules), next = new Session(freshSeed(), unpackMap(d.map), { ...rules.stock }, null, LEADERS[Profile.data.leader]);
+    placeBuilt(next, d.built);
+    next.custom = rules; next.story = 'custom';
+    applyChapter(next, true);
+    close(); use(next, true);
+    toast(`${rules.name}. Tujuan: ${rules.mode === 'peace' ? `${rules.goal} warga` : `tahan ${rules.goal} gelombang`}.`, 5000);
+  }
+  async function saveMapFile() {
+    readRules(); saveDraft();
+    const d = draft(), name = (editing.rules.name || 'peta').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'peta';
+    const blob = new Blob([JSON.stringify({ game: 'stronghold-nusantara', type: 'map', v: 1, ...d })], { type: 'application/json' });
+    try { await offerFile(`${name}.json`, blob); toast('Berkas peta disimpan.'); } catch { warn('Berkas tidak bisa disimpan di sini.'); }
+  }
+  async function openMapFile(file) {
+    try {
+      const d = JSON.parse(await file.text());
+      if (d?.game !== 'stronghold-nusantara' || d.type !== 'map' || !unpackMap(d.map)) throw 0;
+      Store.set('editor-draft', { map: d.map, rules: customRules(d.rules), built: d.built || [] });
+      openEditor();
+      toast(`Peta ${customRules(d.rules).name} dibuka.`);
+    } catch { warn('Berkas ini bukan peta Stronghold: Nusantara.'); }
+  }
+
   // ---------------------------------------------------------------- Chapter events
   /** Whether an event's moment has come. */
   function eventDue(when, s) {
@@ -782,12 +889,13 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     if (!ch || session.storyWon || dialog || session.siege.phase === 'defeat') return;
     if (!force && !chapterProgress(ch, session).done) return;
     session.storyWon = true;
-    Profile.finish(ch.id);
+    if (!ch.custom) Profile.finish(ch.id);
     Sound.play('chime', 1); Sound.sting('menang');
     const last = ch === CHAPTERS[CHAPTERS.length - 1];
     setText($('victory-title'), last ? 'Akhir Jejak Wilwatikta' : `Babak selesai: ${ch.title}`);
     setText($('victory-text'), ch.after + (last ? '' : ` Babak berikutnya terbuka di Jejak Wilwatikta: ${CHAPTERS[CHAPTERS.indexOf(ch) + 1].title}.`));
     setText($('victory-stay'), 'Tetap di sini'); setText($('victory-new'), last ? 'Kembali ke menu' : 'Lanjut ke Jejak');
+    if (ch.custom) { setText($('victory-title'), `Peta selesai: ${ch.title}`); setText($('victory-text'), ch.after); setText($('victory-new'), 'Kembali ke penyunting'); }
     keep(); open('victory');
   }
   function openGoalsSheet() {
@@ -1149,6 +1257,8 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
       return;
     }
     if (pointers.size > 2) return;
+    // In the editor, a brush paints the ground under a left drag.
+    if (editing?.brush && e.button === 0 && !tool) { editing.stroke = new Set(); paintCells(cellAt(x, y)); return; }
     // Right button: a click cancels or gives an order, a drag turns and tilts the camera.
     if (e.button === 2) { gesture = { turn: [x, y], yaw: view.yawTo, pitch: view.pitchTo, moved: false }; return; }
     if (tab === 'army' && !tool && e.button === 0) { gesture = { box: [x, y] }; return; }
@@ -1159,6 +1269,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   canvas.addEventListener('pointermove', e => {
     if (!playing || dialog) return;
     const [x, y] = spot(e);
+    if (editing?.stroke && pointers.has(e.pointerId)) { paintCells(cellAt(x, y)); return; }
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [x, y]);
     if (gesture?.pinch && pointers.size >= 2) {
       const [a, b] = [...pointers.values()], d = Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -1188,6 +1299,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   });
   const lift = e => {
     if (!pointers.delete(e.pointerId)) return;
+    if (editing?.stroke) { endStroke(); return; }
     const up = spot(e);
     const still = Math.hypot(up[0] - pressed[0], up[1] - pressed[1]) < 8;
     if (gesture?.turn) { if (!gesture.moved && e.type === 'pointerup') { if (tool || !view.selected.size) cancel(); else command(...up); } gesture = null; return; }
@@ -1307,6 +1419,21 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('mode-survival', () => { setup.mode = 'survival'; paintSetup(); });
   click('t-sample', () => play(4, true));
   click('t-tutorial', startTutorial);
+  click('t-editor', () => openEditor());
+  for (const [t, [, label]] of Object.entries(BRUSHES)) {
+    const b = document.createElement('button'); b.dataset.t = t; b.textContent = label; b.className = 'plain';
+    b.onclick = () => { editing.brush = editing.brush === t ? null : t; tool = null; paintEditor(); };
+    $('ed-brushes').append(b);
+  }
+  for (const b of $('ed-size').children) b.onclick = () => { editing.size = +b.dataset.v; paintEditor(); };
+  for (const b of $('ed-mode').children) b.onclick = () => { editing.rules.mode = b.dataset.v; editing.rules = customRules({ ...editing.rules, goal: b.dataset.v === 'peace' ? 40 : 5 }); saveDraft(); paintEditor(); };
+  for (const id of ['ed-name', 'ed-wait', 'ed-goal', 'ed-wood', 'ed-brick', 'ed-gold']) $(id).addEventListener('change', () => { readRules(); saveDraft(); paintEditor(); });
+  click('ed-play', () => { readRules(); saveDraft(); playDraft(); });
+  click('ed-save', saveMapFile);
+  click('ed-open', () => $('ed-file').click());
+  $('ed-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openMapFile(f); });
+  click('ed-blank', () => { const size = +$('ed-blank-size').value || 96; Store.set('editor-draft', { map: packMap(blankWorld(size)), rules: customRules({ name: editing?.rules.name }), built: [] }); openEditor(); });
+  click('ed-quit', () => { closeEditor(); toTitle(); });
   click('coach-next', () => tutorial && tutorialNext(true));
   click('coach-skip', () => endTutorial(true));
   click('coach-menu', () => { endTutorial(false); toTitle(); });
@@ -1357,10 +1484,10 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   $('story').addEventListener('click', e => { if (!e.target.closest('button')) nextLine(); });
   click('goals', openGoalsSheet); click('goals-sheet-close', close);
   $('status').addEventListener('click', e => { if (chapterOf(session) && !e.target.closest('#ruler') && (innerWidth <= 700 || innerHeight <= 520)) openGoalsSheet(); });
-  click('defeat-again', () => { const ch = chapterOf(session); close(); if (ch) startChapter(ch); else play(session.seed, false, session.world, session.war); });
-  click('defeat-new', () => { if (chapterOf(session)) { close(); openTrail(); } else openSetup(); });
+  click('defeat-again', () => { const ch = chapterOf(session); close(); if (ch?.custom) playDraft(); else if (ch) startChapter(ch); else play(session.seed, false, session.world, session.war); });
+  click('defeat-new', () => { const ch = chapterOf(session); if (ch?.custom) { close(); openEditor(); } else if (ch) { close(); openTrail(); } else openSetup(); });
   click('victory-stay', close);
-  click('victory-new', () => { if (chapterOf(session)) { close(); if (session.story === CHAPTERS[CHAPTERS.length - 1].id) toTitle(); else openTrail(); } else { setup.mode = 'war'; openSetup(); } });
+  click('victory-new', () => { if (chapterOf(session)?.custom) { close(); openEditor(); return; } if (chapterOf(session)) { close(); if (session.story === CHAPTERS[CHAPTERS.length - 1].id) toTitle(); else openTrail(); } else { setup.mode = 'war'; openSetup(); } });
 
   for (const t of SETTING_TABS) click('stab-' + t, () => showSettings(t));
   $('set-tabs').addEventListener('keydown', e => {
@@ -1566,7 +1693,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
       if (advice && advice !== before && !session.tutorial) Sound.voice(adviceVoice(advice), 240);
     }
     const verb = pointer.touch ? 'Sentuh' : 'Klik', orders2 = !tool && inArmy && (chosenUnits.size ? [`${chosenUnits.size} prajurit dipilih`, pointer.touch ? 'Sentuh tanah, atas tembok, atau musuh.' : 'Klik tanah, atas tembok, atau musuh untuk memberi perintah.'] : army.soldiers.length ? ['Perintah', `Seret kotak di peta atau ${verb.toLowerCase()} seorang prajurit untuk memilih.`] : army.barracks.length ? ['Latihan', village.idle ? 'Pilih jenis prajurit. Seorang warga yang menganggur akan berangkat ke barak.' : 'Semua warga bekerja. Bangun rumah supaya ada yang bisa dilatih.'] : ['Barak', 'Dirikan barak dulu untuk melatih prajurit.']);
-    const line = orders2 || (advice && !session.tutorial && ['Juru tulis:', advice]);
+    const line = orders2 || (advice && !session.tutorial && !session.editor && ['Juru tulis:', advice]);
     const panelOpen = !$('market').hidden || !$('manage').hidden;
     $('hud').classList.toggle('open', panelOpen);
     $('hint').hidden = (!tool && !line) || (panelOpen && !tool);
@@ -1580,7 +1707,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     }
     $('square').hidden = !def?.line; $('square').setAttribute('aria-pressed', square !== shift());
     $('rotate').hidden = !def || def.w === def.d;
-    $('attack').hidden = !peace || !!war || !!session.peaceful || (!!session.tutorial && session.siege.wait > 1e6);
+    $('attack').hidden = !peace || !!war || !!session.peaceful || (!!session.tutorial && session.siege.wait > 1e6) || !!session.editor;
     const days = Math.ceil(siege.wait / DAY);
     setText($('attack-name'), castle.unlimited ? 'Mulai serangan' : 'Hadapi sekarang');
     setText($('attack-note'), castle.unlimited ? 'tanpa batas waktu' : `${days} hari lagi, bonus ${session.bonus} kepeng`);
@@ -1650,7 +1777,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   const STEP = 1 / 30;
   let before = performance.now();
   /** Everything that walks, rides, flies or swims: drawn between its last two simulation steps. */
-  const movers = () => [session.village.people, session.army.soldiers, session.siege.attackers, session.nature?.animals || [], ...session.rivals.map(r => r.folk), session.boats || []];
+  const movers = () => [session.village.people, session.army.soldiers, session.siege.attackers, session.nature?.animals || [], ...session.rivals.map(r => r.folk), session.navy?.boats || []];
   function rememberPositions() {
     for (const list of movers()) for (const e of list) { e._px = e.x; e._py = e.y; }
   }
