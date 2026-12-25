@@ -127,7 +127,7 @@ class Session {
   save() {
     const { castle, siege } = this;
     return {
-      v: 2, seed: this.seed, war: this.war, rivals: this.rivals.map(r => r.save()), leader: this.leader, crowned: !!this.crowned, nature: this.nature.save(), wait: Math.round(siege.wait), village: this.village.save(), army: this.army.save(), stock: this.army.recruits.reduce((sum, p) => addCost(sum, TROOPS[p.recruit].cost), castle.stock), free: castle.unlimited, world: this.world, wave: siege.wave, side: siege.side, story: this.story || undefined, storyWon: this.storyWon || undefined,
+      v: 2, seed: this.seed, war: this.war, rivals: this.rivals.map(r => r.save()), leader: this.leader, crowned: !!this.crowned, nature: this.nature.save(), wait: Math.round(siege.wait), village: this.village.save(), army: this.army.save(), stock: this.army.recruits.reduce((sum, p) => addCost(sum, TROOPS[p.recruit].cost), castle.stock), free: castle.unlimited, world: this.world, wave: siege.wave, side: siege.side, story: this.story || undefined, storyWon: this.storyWon || undefined, events: this.events?.length ? this.events : undefined,
       built: castle.structures.filter(s => s !== castle.keraton).map(s => [SAVED_KINDS.indexOf(s.kind), s.x, s.y, +s.rot, Math.round(s.hp)])
     };
   }
@@ -166,7 +166,7 @@ class Session {
     g.rivals.forEach((r, i) => r.load(data.rivals?.[i]));
     if (g.rivals.length) castle.emit('layout');
     // A chapter of the story: the app applies its rules again from the id.
-    if (typeof data.story === 'string') { g.story = data.story.slice(0, 20); g.storyWon = !!data.storyWon; }
+    if (typeof data.story === 'string') { g.story = data.story.slice(0, 20); g.storyWon = !!data.storyWon; g.events = Array.isArray(data.events) ? data.events.filter(Number.isInteger).slice(0, 20) : []; }
     return g;
   }
 }

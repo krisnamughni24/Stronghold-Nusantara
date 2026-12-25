@@ -29,7 +29,10 @@ const Sound = (() => {
   const FADE = 2.6;
 
   let context = null, master = null;
-  const bus = {}, volume = { master: .9, music: .7, ambience: .75, effects: .85 }, buffers = {}, files = {}, last = {};
+  const bus = {}, volume = { master: .9, music: .7, ambience: .75, effects: .85, voice: .9 }, buffers = {}, files = {}, last = {};
+  /** Recorded advisor lines: the ids listed in audio/voice/voices.json, each fetched the first time it is wanted. */
+  let voices = null, speaking = null;
+  const lines = {}, said = {};
   let mood = null, wanted = null, stinging = false, track = 0, music = null;
   const beds = {};
 
@@ -96,6 +99,14 @@ const Sound = (() => {
     bus.music.gain.setTargetAtTime(volume.music, now, .05);
     bus.ambience.gain.setTargetAtTime(volume.ambience, now, .05);
     bus.effects.gain.setTargetAtTime(volume.effects, now, .05);
+    bus.voice.gain.setTargetAtTime(volume.voice, now, .05);
+  }
+  /** Music steps back while someone speaks. */
+  function duck(on) {
+    if (!context) return;
+    const now = context.currentTime;
+    bus.music.gain.cancelScheduledValues(now);
+    bus.music.gain.setTargetAtTime(volume.music * (on ? .45 : 1), now, on ? .12 : .6);
   }
 
   return {
@@ -107,8 +118,10 @@ const Sound = (() => {
       if (context) { if (context.state === 'suspended') context.resume().catch(() => {}); return; }
       try { context = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; /* the game works without sound */ }
       master = context.createGain(); master.connect(context.destination);
-      for (const k of ['music', 'ambience', 'effects']) { bus[k] = context.createGain(); bus[k].connect(master); }
+      for (const k of ['music', 'ambience', 'effects', 'voice']) { bus[k] = context.createGain(); bus[k].connect(master); }
       apply();
+      // Which advisor lines have been recorded; with no list (or an empty one) the game stays silent and shows the text.
+      fetch(this.base + 'voice/voices.json').then(r => (r.ok ? r.json() : null)).then(j => { voices = new Set(Array.isArray(j?.lines) ? j.lines.filter(id => typeof id === 'string') : []); }).catch(() => { voices = new Set(); });
       // A hidden tab goes quiet, and picks up where it was when it comes back.
       document.addEventListener('visibilitychange', () => { if (document.hidden) context.suspend().catch(() => {}); else context.resume().catch(() => {}); });
       for (const takes of Object.values(TAKES)) for (const t of takes) load(t);
@@ -118,7 +131,32 @@ const Sound = (() => {
       if (wanted) this.music(wanted);
     },
     get ready() { return !!context && context.state === 'running'; },
-    /** Volume of one bus (master, music, ambience, effects), 0 to 1. */
+    /**
+     * Speaks a recorded line (audio/voice/<id>.mp3) if it has been recorded; returns whether it will be heard.
+     * One voice at a time; the same line is not repeated within `gap` seconds.
+     */
+    voice(id, gap = 90) {
+      if (this.muted || !context || context.state !== 'running' || !voices?.has(id)) return false;
+      const now = context.currentTime;
+      if (speaking || now - (said[id] ?? -1e9) < gap) return false;
+      said[id] = now;
+      const start = buffer => {
+        if (!buffer || speaking) return;
+        const source = context.createBufferSource();
+        source.buffer = buffer; source.connect(bus.voice);
+        speaking = source; duck(true);
+        source.onended = () => { if (speaking === source) { speaking = null; duck(false); } };
+        source.start();
+      };
+      if (lines[id]) start(lines[id]);
+      else if (lines[id] !== false) fetch(url('voice', id)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => context.decodeAudioData(b)).then(b => { lines[id] = b; start(b); }).catch(() => { lines[id] = false; });
+      return true;
+    },
+    /** Stops a line that is being spoken (when its text is dismissed). */
+    hush() { if (speaking) { try { speaking.stop(); } catch {} speaking = null; duck(false); } },
+    /** For checks: the recorded lines the game knows about. */
+    get voices() { return voices ? [...voices] : null; },
+    /** Volume of one bus (master, music, ambience, effects, voice), 0 to 1. */
     volume(kind, value) { if (value === undefined) return volume[kind]; volume[kind] = clamp(value, 0, 1); apply(); },
     setMuted(value) { this.muted = value; apply(); },
     play(name, level = .6) {

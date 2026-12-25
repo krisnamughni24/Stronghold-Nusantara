@@ -12,7 +12,7 @@ const Controls = {
 /** The player's own save slots, besides the automatic save behind Lanjutkan. Each holds { at, save }. */
 const SLOT_KEYS = ['slot-1', 'slot-2', 'slot-3'];
 /** Keys of the settings that travel with an exported progress file. */
-const SETTING_KEYS = ['muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
+const SETTING_KEYS = ['muted', 'vol-master', 'vol-music', 'vol-ambience', 'vol-effects', 'vol-voice', 'night', 'cycle', 'routes', 'mini', 'cursor', 'invert', 'edge', 'zoomSpeed', 'quality', 'seen', 'world'];
 
 /**
  * The player's profile: display name, the leader for new games, a tally of games, and the story trail.
@@ -208,7 +208,7 @@ function start(hot) {
   // ---------------------------------------------------------------- Session
   function use(next, real) {
     session = next; playing = real; paused = false; clock = 0; tool = null; drag = null; peek = null; warned = false; plan = targets = null; previewKey = '';
-    $('manage').hidden = $('report').hidden = $('market').hidden = true; $('rivals').replaceChildren(); rivalKey = '';
+    $('manage').hidden = $('report').hidden = $('market').hidden = $('event').hidden = true; $('rivals').replaceChildren(); rivalKey = '';
     view.show(next);
     if (real) for (const t of TABS) if (CATEGORIES[t].includes('farm') && !next.castle.structures.length) tab = tab; box.hidden = true;
     view.ghosts = []; view.preview.begin(); view.preview.end();
@@ -221,22 +221,22 @@ function start(hot) {
     const { village } = next;
     castle.on('layout', mine(keep));
     village.on('dawn', mine(keep));
-    village.on('left', mine(() => { if (quiet()) warn('Seorang warga pergi karena tidak puas.'); }));
+    village.on('left', mine(() => { if (quiet()) { warn('Seorang warga pergi karena tidak puas.'); Sound.voice('seru-pergi', 240); } }));
     village.on('killed', mine(() => { if (quiet()) warn('Seorang warga gugur di luar tembok.'); }));
-    village.on('looted', mine(n => warn(`Lumbung dijarah, ${n} bahan pangan hilang.`)));
+    village.on('looted', mine(n => { warn(`Lumbung dijarah, ${n} bahan pangan hilang.`); Sound.voice('seru-jarah'); }));
     village.on('delivered', mine(goods => { const el = $('s-' + (FOODS.some(([k]) => k === goods) ? 'rice' : goods)); if (!el) return; el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }));
     castle.on('removed', mine((s, destroyed) => { if (destroyed) Sound.play('collapse'); }));
-    siege.on('started', mine((wave, owner) => { $('report').hidden = true; Sound.play('gong', .9); Sound.play('horn', .55); if (!owner) toast(`${siege.skin ? SKINS[siege.skin].name[0].toUpperCase() + SKINS[siege.skin].name.slice(1) : 'Gelombang ' + siege.wave} datang dari ${SIDE_NAME[siege.side]}`); }));
+    siege.on('started', mine((wave, owner) => { $('report').hidden = true; Sound.play('gong', .9); Sound.play('horn', .55); if (!owner) Sound.voice('seru-gelombang', 30); if (!owner) toast(`${siege.skin ? SKINS[siege.skin].name[0].toUpperCase() + SKINS[siege.skin].name.slice(1) : 'Gelombang ' + siege.wave} datang dari ${SIDE_NAME[siege.side]}`); }));
     for (const r of next.rivals) {
-      r.on('warn', mine(days => { Sound.play('gong', .35); toast(`Paduka, ${r.name} menghimpun pasukan. Mereka bergerak ${days > 1 ? days + ' hari lagi' : 'besok'}.`, 4200, true); }));
-      r.on('march', mine(kinds => { const [hx, hy] = r.home; toast(`${r.lord.realm} menyerang! ${kinds.length} orang bergerak dari ${sideOf({ x: hx, y: hy })}.`, 4200, true); view.alerts.push({ x: hx, y: hy, t: 0 }); }));
-      r.on('fallen', mine(loot => { Sound.play('chime', .9); Profile.count('rivals'); toast(`Keraton ${r.lord.realm} jatuh! ${r.name} takluk. Rampasan ${loot.gold} kepeng, ${loot.wood} kayu, ${loot.brick} bata.`, 6000); keep(); if (next.won) setTimeout(mine(victory), 1400); }));
+      r.on('warn', mine(days => { Sound.play('gong', .35); Sound.voice('seru-kabar', 30); toast(`Paduka, ${r.name} menghimpun pasukan. Mereka bergerak ${days > 1 ? days + ' hari lagi' : 'besok'}.`, 4200, true); }));
+      r.on('march', mine(kinds => { const [hx, hy] = r.home; Sound.voice('seru-serang', 30); toast(`${r.lord.realm} menyerang! ${kinds.length} orang bergerak dari ${sideOf({ x: hx, y: hy })}.`, 4200, true); view.alerts.push({ x: hx, y: hy, t: 0 }); }));
+      r.on('fallen', mine(loot => { Sound.play('chime', .9); Sound.voice('seru-jatuh', 0); Profile.count('rivals'); toast(`Keraton ${r.lord.realm} jatuh! ${r.name} takluk. Rampasan ${loot.gold} kepeng, ${loot.wood} kayu, ${loot.brick} bata.`, 6000); keep(); if (next.won) setTimeout(mine(victory), 1400); }));
     }
-    siege.on('cleared', mine((wave, r) => { Sound.play('chime', .7); Sound.play('cheer', .45); if (!next.war && !next.castle.unlimited) Profile.best('best', wave); warned = false; report(wave, r); keep(); }));
-    siege.on('climbed', mine(() => { if (quiet()) warn('Musuh naik ke tembok!'); }));
-    next.nature.on('season', mine(season => toast(season === 'hujan' ? 'Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.' : 'Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.', 5200)));
-    siege.on('defeated', mine(reason => { Sound.play('gong', 1); Sound.sting('gugur'); Profile.count('losses'); saved = null; Store.set('save', null); const n = siege.wave - 1; const gap = next.log?.breach, beaten = next.rivals.filter(r => r.fallen).length; $('defeat-text').textContent = reason === 'ruler' ? `${next.leader.title} ${next.leader.name} gugur di medan laga. Tanpa pemimpinnya, Wilwatikta tercerai-berai.` : (next.war ? `Keraton Wilwatikta direbut ${next.log?.from ? 'pasukan ' + next.log.from : 'musuh'} pada hari ${next.village.day + 1}. ${beaten ? `Anda sempat menundukkan ${beaten} dari ${next.rivals.length} kerajaan.` : 'Belum satu kerajaan pun tertunduk.'}` : (n ? `Benteng Anda menahan ${n} gelombang.` : 'Benteng jebol pada gelombang pertama.')) + (gap ? ` Pertahanan pertama kali ditembus di sisi ${sideOf(gap)}.` : ''); const ch = chapterOf(next); setText($('defeat-again'), ch ? 'Ulangi babak' : 'Coba lagi di peta ini'); setText($('defeat-new'), ch ? 'Kembali ke Jejak' : 'Pertempuran baru'); open('defeat'); }));
-    session.army.on('deserted', mine(() => warn('Kepeng habis. Seorang prajurit pulang karena tidak diupah.')));
+    siege.on('cleared', mine((wave, r) => { Sound.play('chime', .7); Sound.play('cheer', .45); Sound.voice('seru-mundur', 30); if (!next.war && !next.castle.unlimited) Profile.best('best', wave); warned = false; report(wave, r); keep(); }));
+    siege.on('climbed', mine(() => { if (quiet()) warn('Musuh naik ke tembok!'); Sound.voice('seru-tembok', 60); }));
+    next.nature.on('season', mine(season => { Sound.voice(season === 'hujan' ? 'seru-hujan' : 'seru-kemarau', 0); toast(season === 'hujan' ? 'Musim hujan tiba. Sawah lebih subur, ikan cepat pulih, tetapi tambak garam berhenti saat hujan.' : 'Kemarau tiba. Garam mudah dijemur, tetapi panen padi berkurang.', 5200); }));
+    siege.on('defeated', mine(reason => { Sound.play('gong', 1); Sound.sting('gugur'); Sound.voice('seru-kalah', 0); Profile.count('losses'); saved = null; Store.set('save', null); const n = siege.wave - 1; const gap = next.log?.breach, beaten = next.rivals.filter(r => r.fallen).length; $('defeat-text').textContent = reason === 'ruler' ? `${next.leader.title} ${next.leader.name} gugur di medan laga. Tanpa pemimpinnya, Wilwatikta tercerai-berai.` : (next.war ? `Keraton Wilwatikta direbut ${next.log?.from ? 'pasukan ' + next.log.from : 'musuh'} pada hari ${next.village.day + 1}. ${beaten ? `Anda sempat menundukkan ${beaten} dari ${next.rivals.length} kerajaan.` : 'Belum satu kerajaan pun tertunduk.'}` : (n ? `Benteng Anda menahan ${n} gelombang.` : 'Benteng jebol pada gelombang pertama.')) + (gap ? ` Pertahanan pertama kali ditembus di sisi ${sideOf(gap)}.` : ''); const ch = chapterOf(next); setText($('defeat-again'), ch ? 'Ulangi babak' : 'Coba lagi di peta ini'); setText($('defeat-new'), ch ? 'Kembali ke Jejak' : 'Pertempuran baru'); open('defeat'); }));
+    session.army.on('deserted', mine(() => { warn('Kepeng habis. Seorang prajurit pulang karena tidak diupah.'); Sound.voice('seru-kas', 240); }));
     session.army.on('fallen', mine(() => { if (quiet()) warn('Seorang prajurit gugur.'); }));
     session.army.on('enlisted', mine(() => Sound.play('place', .5)));
     siege.on('effect', mine(kind => { if (kind === 'clash') Sound.play('clash', .22); else if (kind === 'arrow') Sound.play('arrow', .25); else if (kind === 'cannon') Sound.play('cannon', .6); else if (kind === 'hit') Sound.play('place', .2); else if (kind === 'impact') Sound.play('collapse', .25); else if (kind === 'throw') Sound.play('remove', .5); else if (kind === 'ladder') { Sound.play('place', .7); if (quiet()) warn('Musuh memasang tangga di tembok!'); } else if (kind === 'pushed') { Sound.play('remove', .7); if (quiet()) toast('Tangga musuh didorong jatuh.'); } }));
@@ -262,7 +262,7 @@ function start(hot) {
     $('report').hidden = false;
   }
   /** Remembers the last peaceful moment; a battle in progress restarts from there. */
-  function keep() { if (playing && session.siege.phase === 'peace') { saved = session.save(); Store.set('save', saved); } }
+  function keep() { if (playing && !session.tutorial && session.siege.phase === 'peace') { saved = session.save(); Store.set('save', saved); } }
 
   const freshSeed = () => 1 + Math.floor(Math.random() * 60000);
   const SAMPLE_WORLD = { size: 96, kind: 'lembah' };
@@ -443,7 +443,7 @@ function start(hot) {
   // ---------------------------------------------------------------- Settings
   let settingsTab = 'sound';
   const SETTING_TABS = ['sound', 'view', 'control', 'model', 'data'];
-  const VOLUMES = ['master', 'music', 'ambience', 'effects'];
+  const VOLUMES = ['master', 'music', 'ambience', 'effects', 'voice'];
   /** The chosen quality; until the player chooses, the level the game settled on by itself (high to begin with). */
   const quality = () => Store.get('quality') || Store.get('quality-auto') || 'high';
   function openSettings(tabName = settingsTab) { open('settings'); showSettings(tabName); }
@@ -611,6 +611,149 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     toast(`${ch.title}, ${ch.year}. Tujuan: ${chapterProgress(ch, next).list.map(g => g.label.toLowerCase()).join(', ')}.`, 6500);
   }
   let goalsKey = '', goalsClock = 0;
+  /** What each wayang figure is called in a chapter. */
+  function figureNames(ch) {
+    return { ...{ dalang: 'Ki Dalang', wijaya: 'Raden Wijaya', raja: `${ch.leader.title} ${ch.leader.name}`, ratu: `${ch.leader.title} ${ch.leader.name}`, patih: 'Gajah Mada', musuh: ch.mode === 'war' ? LORDS[ch.lords[0]].title + ' ' + LORDS[ch.lords[0]].name : ch.skin ? SKINS[ch.skin].name[0].toUpperCase() + SKINS[ch.skin].name.slice(1) : 'Musuh', tartar: 'Panglima Yuan', rakyat: 'Rakyat', pendeta: 'Mpu Prapanca' }, ...ch.names };
+  }
+
+  // ---------------------------------------------------------------- Tutorial
+  /** The tab whose panel holds a building. */
+  const tabOf = kind => Object.keys(CATEGORIES).find(t => CATEGORIES[t].includes(kind));
+  const countOf = kind => session.castle.structures.filter(s => s.kind === kind).length;
+  /** Points at a building: its tab first, then its button; nothing once it is in hand. */
+  const pointAt = kind => (tool === kind ? null : tab !== tabOf(kind) ? '#tab-' + tabOf(kind) : '#tool-' + kind);
+  const build = (voice, kind, n = 1) => ({ voice, target: () => pointAt(kind), done: () => countOf(kind) >= n, need: () => `${Math.min(countOf(kind), n)} dari ${n}` });
+  /** Each step: a line (VOICE id), what to point at, and when it is done (or a Lanjut button). */
+  const TUTORIAL = [
+    { voice: 'tutor-halo', manual: true },
+    { voice: 'tutor-kamera', enter: t => { t.from = { f: [...view.focusTo], yaw: view.yawTo, size: view.sizeTo }; }, done: t => Math.hypot(view.focusTo[0] - t.from.f[0], view.focusTo[1] - t.from.f[1]) > 3 || Math.abs(view.yawTo - t.from.yaw) > 15 || Math.abs(view.sizeTo / t.from.size - 1) > .15 },
+    { voice: 'tutor-industri', target: () => '#tab-industry', done: () => tab === 'industry' || countOf('logger') > 0 },
+    build('tutor-penebang', 'logger'),
+    build('tutor-tani', 'farm'),
+    build('tutor-rumah', 'house'),
+    build('tutor-lumbung', 'store'),
+    build('tutor-tembok', 'wall', 6),
+    build('tutor-gapura', 'gate'),
+    build('tutor-menara', 'tower'),
+    build('tutor-barak', 'barracks'),
+    { voice: 'tutor-latih', target: () => (tab !== 'army' ? '#tab-army' : '#train-tombak'), done: () => session.army.soldiers.length + session.army.recruits.length >= 2, need: () => `${Math.min(2, session.army.soldiers.length + session.army.recruits.length)} dari 2` },
+    { voice: 'tutor-serbu', enter: () => { session.siege.wait = Math.min(session.siege.wait, 45); }, target: () => '#attack', done: () => session.siege.phase !== 'peace' },
+    { voice: 'tutor-bertahan', done: () => session.siege.phase === 'peace' && session.siege.wave >= 1 },
+    { voice: 'tutor-selesai', manual: true, last: true }
+  ];
+  let tutorial = null;
+  function startTutorial() {
+    const next = made(77, { kind: 'lembah', size: 64, seed: 77 }, { wood: 400, brick: 320, gold: 320 }, null);
+    next.tutorial = true;
+    next.siege.wait = 1e9;   // no attack until the lesson calls for one
+    next.siege.on('started', () => { if (next.tutorial) next.siege.queue.length = Math.min(next.siege.queue.length, 3); });   // and then a small one
+    Object.assign(next.village.goods, { tombak: 6, busur: 4 });
+    for (let i = 0; i < 10; i++) next.village.arrive();
+    close();
+    use(next, true);
+    tutorial = { i: -1 };
+    $('coach').hidden = false;
+    tutorialNext();
+  }
+  /** Moves to the next step (or stays when a step with a button is not confirmed). */
+  function tutorialNext(confirmed = false) {
+    const step = TUTORIAL[tutorial.i];
+    if (step?.last) { endTutorial(); return; }
+    if (step?.manual && !confirmed) return;
+    tutorial.i++;
+    const now = TUTORIAL[tutorial.i], line = VOICE[now.voice];
+    now.enter?.(tutorial);
+    setText($('coach-text'), line.say);
+    setText($('coach-step'), `${tutorial.i + 1} / ${TUTORIAL.length}`);
+    $('coach-next').hidden = !now.manual;
+    setText($('coach-next'), now.last ? 'Lanjut bermain' : 'Lanjut');
+    $('coach-menu').hidden = !now.last;
+    $('coach-skip').hidden = !!now.last;
+    $('coach-need').hidden = true;
+    $('coach').classList.remove('show'); void $('coach').offsetWidth; $('coach').classList.add('show');
+    Sound.hush();
+    Sound.voice(now.voice, 0);
+    if (now.last) { Store.set('tutored', true); Sound.play('chime', .8); }
+    else if (tutorial.i) Sound.play('place', .4);
+  }
+  /** Closes the lesson. keep: the map stays as an ordinary game (Lanjut bermain, Lewati); not when leaving for the menu. */
+  function endTutorial(keepPlaying = true) {
+    tutorial = null;
+    $('coach').hidden = $('coach-ring').hidden = true;
+    Sound.hush();
+    // What was built stays: the lesson becomes an ordinary game, saved like any other.
+    if (keepPlaying && playing && session.tutorial) { session.tutorial = false; session.siege.wait = Math.min(session.siege.wait, 15 * DAY); keep(); }
+  }
+  /** Every frame of the tutorial: checks the step and keeps the ring on what to press. */
+  function coach() {
+    if (!tutorial) return;
+    if (!playing || !session.tutorial) { endTutorial(); return; }
+    const step = TUTORIAL[tutorial.i];
+    // A lesson cannot be lost: the keraton and the ruler hold on at a third of their strength.
+    const k = session.castle.keraton, ruler = session.army.soldiers.find(s => s.def.ruler);
+    if (k.hp < k.def.hp / 3) k.hp = k.def.hp / 3;
+    if (ruler && ruler.hp < ruler.def.hp / 3) ruler.hp = ruler.def.hp / 3;
+    if (!step.manual && step.done?.(tutorial)) { tutorialNext(); return; }
+    const need = step.need?.();
+    $('coach-need').hidden = !need;
+    if (need) setText($('coach-need'), need);
+    const target = step.target?.(), el = target && document.querySelector(target), ring = $('coach-ring');
+    const r = el?.getBoundingClientRect();
+    if (!r || !r.width || dialog) { ring.hidden = true; return; }
+    ring.hidden = false;
+    Object.assign(ring.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
+  }
+
+  // ---------------------------------------------------------------- Chapter events
+  /** Whether an event's moment has come. */
+  function eventDue(when, s) {
+    if (!when) return false;
+    if (when.day !== undefined) return s.village.day >= when.day;
+    if (when.wave !== undefined) return s.siege.wave >= when.wave && s.siege.phase === 'peace';
+    if (when.march !== undefined) return s.rivals.reduce((n, r) => n + r.attacks, 0) >= when.march;
+    if (when.pop !== undefined) return s.village.population >= when.pop;
+    if (when.army !== undefined) return s.army.soldiers.length >= when.army;
+    return false;
+  }
+  /** What an event brings: goods, people, troops, a change of mood, or an earlier attack. */
+  function applyEvent(effect, s) {
+    const { castle, village, army, siege } = s, k = castle.keraton;
+    for (const key of ['gold', 'wood', 'brick']) if (effect[key]) castle.stock[key] = Math.max(0, (castle.stock[key] || 0) + effect[key]);
+    if (effect.food) village.rice += effect.food;
+    for (let i = 0; i < (effect.people || 0); i++) village.arrive();
+    (effect.troops || []).forEach((kind, i) => army.add(kind, k.cx + (i % 4) - 1.5, k.cy + 3.5 + (i >> 2)));
+    if (effect.mood) village.mood = clamp(village.mood + effect.mood, 0, 100);
+    if (effect.hurry) {
+      if (s.war) for (const r of s.rivals) { if (!r.fallen) r.next = Math.min(r.next, r.clock + DAY); }
+      else if (siege.phase === 'peace') siege.wait = Math.min(siege.wait, DAY);
+    }
+  }
+  let eventsClock = 0, eventTimer = 0;
+  /** Fires the chapter's events whose moment has come, each once (kept in the save). */
+  function chapterEvents() {
+    const ch = playing && chapterOf(session);
+    if (!ch?.events || session.siege.phase === 'defeat' || performance.now() < eventsClock) return;
+    eventsClock = performance.now() + 500;
+    const fired = session.events || (session.events = []);
+    ch.events.forEach((e, i) => {
+      if (fired.includes(i) || !eventDue(e.when, session)) return;
+      fired.push(i);
+      applyEvent(e.do || {}, session);
+      showEvent(figureNames(ch)[e.who] || 'Ki Dalang', e.say, `babak-${ch.id}-${i + 1}`);
+      keep();
+    });
+  }
+  /** A line from a figure of the story, with its recording when there is one. */
+  function showEvent(who, text, voice) {
+    setText($('event-who'), who); setText($('event-text'), text);
+    $('event').hidden = false;
+    $('event').classList.remove('show'); void $('event').offsetWidth; $('event').classList.add('show');
+    if (!Sound.voice(voice, 0)) Sound.play('gong', .35);
+    clearTimeout(eventTimer);
+    eventTimer = setTimeout(hideEvent, Math.max(7000, text.length * 75));
+  }
+  function hideEvent() { clearTimeout(eventTimer); $('event').hidden = true; Sound.hush(); }
+
   function paintGoals() {
     const ch = playing && chapterOf(session);
     $('goals').hidden = !ch;
@@ -723,7 +866,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     story.i++;
     if (story.i >= ch.scene.length) { endStory(); return; }
     const [who, text] = ch.scene[story.i], [kind, side] = who.split(':');
-    const NAMES = { ...{ dalang: 'Ki Dalang', wijaya: 'Raden Wijaya', raja: `${ch.leader.title} ${ch.leader.name}`, ratu: `${ch.leader.title} ${ch.leader.name}`, patih: 'Gajah Mada', musuh: ch.mode === 'war' ? LORDS[ch.lords[0]].title + ' ' + LORDS[ch.lords[0]].name : ch.skin ? SKINS[ch.skin].name[0].toUpperCase() + SKINS[ch.skin].name.slice(1) : 'Musuh', tartar: 'Panglima Yuan', rakyat: 'Rakyat', pendeta: 'Mpu Prapanca' }, ...ch.names };
+    const NAMES = figureNames(ch);
     $('story').classList.toggle('dalang', kind === 'dalang');
     for (const s of ['L', 'R']) {
       const el = $('fig-' + s), mine = side === s && kind !== 'dalang';
@@ -748,6 +891,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   function openOptions() {
     open('options');
     for (const id of ['o-free', 'o-map', 'o-quit', 'o-routes', 'o-slots']) $(id).hidden = !playing;
+    if (playing && session.tutorial) $('o-slots').hidden = true;
     setText($('options-title'), playing ? 'Menu permainan' : 'Pengaturan'); setText($('o-close'), playing ? 'Lanjutkan permainan' : 'Kembali');
   }
   function close() { if (dialog) $(dialog).hidden = true; dialog = null; root.classList.remove('dialog'); if (!playing) paintHome(); }
@@ -1162,8 +1306,13 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   click('mode-war', () => { setup.mode = 'war'; paintSetup(); });
   click('mode-survival', () => { setup.mode = 'survival'; paintSetup(); });
   click('t-sample', () => play(4, true));
+  click('t-tutorial', startTutorial);
+  click('coach-next', () => tutorial && tutorialNext(true));
+  click('coach-skip', () => endTutorial(true));
+  click('coach-menu', () => { endTutorial(false); toTitle(); });
   click('t-help', commands.help); click('t-settings', () => openSettings('sound'));
   click('t-credits', () => open('credits')); click('credits-close', close);
+  click('event-close', hideEvent);
   click('t-load', openSlots); click('o-slots', openSlots); click('slots-close', () => (playing ? openOptions() : close()));
   click('t-story', openTrail);
   click('h-settings', () => openSettings('sound')); click('o-settings', () => openSettings('sound'));
@@ -1342,7 +1491,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
   function victory() {
     if (chapterOf(session)) { chapterCheck(true); return; }
     if (!session.won || dialog) return;
-    Sound.play('chime', 1); Sound.sting('menang'); Profile.count('wins'); saved = null; Store.set('save', null);
+    Sound.play('chime', 1); Sound.sting('menang'); Sound.voice('seru-menang', 0); Profile.count('wins'); saved = null; Store.set('save', null);
     setText($('victory-title'), 'Nusantara bersatu'); setText($('victory-stay'), 'Lihat kerajaan'); setText($('victory-new'), 'Perang baru');
     setText($('victory-text'), `Pada hari ${session.village.day + 1}, ${session.rivals.map(r => r.name).join(', ')} telah tunduk kepada Wilwatikta. Seperti cita-cita Sumpah Palapa, Nusantara bersatu di bawah gula kelapa.`);
     open('victory');
@@ -1358,6 +1507,8 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     if (ch && ch.mode !== 'war' && (innerWidth <= 700 || innerHeight <= 520) && peace) { const g = chapterProgress(ch, session).list.find(x => !x.done); if (g) setText($('phase-note'), g.need === 1 ? g.label : `${g.label} ${g.have}/${g.need}`); }
     if (war) paintRivals();
     paintGoals();
+    chapterEvents();
+    coach();
     $('status').classList.toggle('alarm', !peace);
     const hp = Math.ceil(castle.keraton.health * 100);
     setText($('hp'), `Keraton ${hp}%`);
@@ -1407,9 +1558,15 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
       for (const id of ['stance', 'disband']) orders[id].b.classList.toggle('poor', !chosenUnits.size);
     }
     canvas.style.cursor = inArmy && !tool && chosenUnits.size ? 'crosshair' : '';
-    if (performance.now() > adviceClock) { adviceClock = performance.now() + 400; advice = session.advice(); }
+    if (performance.now() > adviceClock) {
+      adviceClock = performance.now() + 400;
+      const before = advice;
+      advice = session.advice();
+      // The advisor says a new piece of advice aloud (each at most every four minutes), except in the tutorial.
+      if (advice && advice !== before && !session.tutorial) Sound.voice(adviceVoice(advice), 240);
+    }
     const verb = pointer.touch ? 'Sentuh' : 'Klik', orders2 = !tool && inArmy && (chosenUnits.size ? [`${chosenUnits.size} prajurit dipilih`, pointer.touch ? 'Sentuh tanah, atas tembok, atau musuh.' : 'Klik tanah, atas tembok, atau musuh untuk memberi perintah.'] : army.soldiers.length ? ['Perintah', `Seret kotak di peta atau ${verb.toLowerCase()} seorang prajurit untuk memilih.`] : army.barracks.length ? ['Latihan', village.idle ? 'Pilih jenis prajurit. Seorang warga yang menganggur akan berangkat ke barak.' : 'Semua warga bekerja. Bangun rumah supaya ada yang bisa dilatih.'] : ['Barak', 'Dirikan barak dulu untuk melatih prajurit.']);
-    const line = orders2 || (advice && ['Juru tulis:', advice]);
+    const line = orders2 || (advice && !session.tutorial && ['Juru tulis:', advice]);
     const panelOpen = !$('market').hidden || !$('manage').hidden;
     $('hud').classList.toggle('open', panelOpen);
     $('hint').hidden = (!tool && !line) || (panelOpen && !tool);
@@ -1423,7 +1580,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     }
     $('square').hidden = !def?.line; $('square').setAttribute('aria-pressed', square !== shift());
     $('rotate').hidden = !def || def.w === def.d;
-    $('attack').hidden = !peace || !!war || !!session.peaceful;
+    $('attack').hidden = !peace || !!war || !!session.peaceful || (!!session.tutorial && session.siege.wait > 1e6);
     const days = Math.ceil(siege.wait / DAY);
     setText($('attack-name'), castle.unlimited ? 'Mulai serangan' : 'Hadapi sekarang');
     setText($('attack-note'), castle.unlimited ? 'tanpa batas waktu' : `${days} hari lagi, bonus ${session.bonus} kepeng`);
@@ -1550,7 +1707,7 @@ library.glb di paket ini berisi model yang sedang dipakai saat paket diunduh.
     }
   }
   Sound.muted = Store.get('muted') === true;
-  for (const k of ['master', 'music', 'ambience', 'effects']) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
+  for (const k of VOLUMES) { const v = Store.get('vol-' + k); if (typeof v === 'number') Sound.volume(k, v); }
   applyLight();
   view.setQuality(quality());
   loadModels();

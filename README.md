@@ -13,6 +13,8 @@ The game is made for PC (mouse and keyboard). On a phone it shows a notice first
 - **Pertempuran Bebas**: survive waves of raiders on generated worlds (valley, coast, mountains, savanna, river delta, islands), up to 224×224 cells.
 - **Benteng Contoh**: a ready-made castle to explore.
 
+New players can start with **Belajar Bermain**, a guided lesson: an advisor points at each button, from the first logger to beating a small attack. Every story chapter also has events during play (settlers arriving, allies, an earlier attack, tribute).
+
 Progress is kept in the browser: an automatic save behind *Lanjutkan*, plus three save slots (menu → *Simpan atau muat*, or *Muat simpanan* on the main menu).
 
 ## Graphics quality
@@ -35,6 +37,8 @@ build.py           Joins src/ into public/index.html
 tools/audio/       How the audio was made (optional; see below)
 tools/models/      Exports the built-in models for Blender and builds the .blend
 tools/balance/     Plays the story chapters without a browser to check difficulty (see its README)
+tools/voice/       Writes the recording script and the list of recorded voice lines
+docs/naskah-suara.md  The recording script for the advisor and story voices
 vercel.json        Static hosting settings for Vercel
 ```
 
@@ -118,3 +122,7 @@ The game never shows a password field and never stores credentials or service ke
 - Recordings (CC0, OpenGameArt): Thimras (park, river, wind), Kresiek The Furry (morning, rain), WuxiaScrub (thunder), Wolfgang_ (crickets), Jasinski via qubodup (beach waves), StarNinjas (crowd, sword clashes and swings), MedicineStorm (weapon impacts), qubodup (grunts), EZduzziteh (horse), AntumDeluge (fire), VishwaJai (axe), rubberduck (80 CC0 RPG SFX).
 - three.js (MIT). Fonts: Rakkas and Mukta (SIL Open Font License).
 - History follows the Majapahit period (Pararaton, Nagarakretagama and later scholarship), simplified for play.
+
+## Record the voices
+
+The advisor and the story figures can speak. Every line is listed, with its file name, speaker and direction, in `docs/naskah-suara.md`. Put each recording in `public/audio/voice/` under its file name, run `python3 tools/voice/manifest.py`, then commit and push. Lines without a recording show as text only. After changing lines in `src/voice.js` or the chapter events, run `node tools/voice/naskah.js` to write the script again.

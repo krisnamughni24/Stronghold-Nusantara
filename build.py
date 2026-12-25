@@ -10,7 +10,7 @@ here = pathlib.Path(__file__).parent
 src, out = here / "src", here / "public"
 # Order matters: later files use what earlier ones define.
 FILES = ["core.js", "world.js", "village.js", "nature.js", "army.js", "rivals.js", "campaign.js", "session.js",
-         "models.js", "library.js", "gfx.js", "minimap.js", "sound.js", "story.js", "app.js"]
+         "models.js", "library.js", "gfx.js", "minimap.js", "sound.js", "story.js", "voice.js", "app.js"]
 
 code = "\n".join((src / f).read_text(encoding="utf-8") for f in FILES)
 # The sources export for Node tests; the browser page does not need those lines.
