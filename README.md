@@ -27,8 +27,9 @@ Progress is kept in the browser: an automatic save behind *Lanjutkan*, plus thre
 
 ## Graphics quality
 
-- **Tinggi** and **Sedang**: rounded shapes (bevelled edges, smooth curves, round tree crowns, faceted boulders) and soft ground colours. Moving units are drawn between simulation steps, so motion stays smooth at any frame rate.
-- **Hemat**: the original blocky shapes and no shadows, for slow computers.
+- **Tinggi**: close-up models near the camera (shaped arms, legs, hands and faces on people; animals with jointed legs and long heads; tree crowns of leaf clumps; leafy palm fronds; grass clumps on open ground; rounder corners and curves). They are built a few at a time while you play, so zooming never stalls, and nothing outside the view is drawn.
+- **Tinggi** and **Sedang**: surface detail drawn per pixel with no textures: bricks in running bond, andesite blocks, wood grain, bamboo nodes, ijuk thatch, roof tiles, leaves, bark, cloth folds, hammered gold and bronze, grass, soil and sand, and water with drifting ripples, sky reflections and foam along the bank. The detail fades out as you zoom out, so the overview stays calm. River and coast banks are smoothed into diagonals instead of steps.
+- **Hemat**: the original blocky shapes, flat colours and no shadows, for slow computers.
 
 Until a player picks a level, the game starts on Tinggi and steps down by itself if frames stay slow.
 
@@ -40,7 +41,7 @@ public/            The deployable site (static files only)
   audio/           Music, ambience beds and sound effects (MP3)
   models/          The Blender file of all models; put library.glb here to replace models
 src/               Game source: rules (core, world, village, nature, army, rivals, campaign, session, naval),
-                   rendering (models, gfx, minimap), sound, story art, voice lines, English (lang.js), UI (app.js, page.html)
+                   rendering (models, surface shading, gfx, minimap), sound, story art, voice lines, English (lang.js), UI (app.js, page.html)
 build.py           Joins src/ into public/index.html
 tools/audio/       How the audio was made (optional; see below)
 tools/models/      Exports the built-in models for Blender and builds the .blend
@@ -91,6 +92,7 @@ Rules, also in the Text Editor of the .blend (text `PANDUAN`):
 - **Colour:** comes from the material name. A palette name (`Brick`, `Wood`, `Gold`, …) uses the game's palette colour. A new name uses its Base Color.
 - **Owner colours:** `Team_A` and `Team_B` (keraton pennants, standards) and `ClothRaider` and `RaiderRed` (attackers) are replaced by the owner's colours.
 - **Partial libraries are fine:** a model missing from the export keeps its built-in version.
+- **Surface detail and close-ups:** the palette name also picks the surface the game draws on it (bricks for `Brick`, grain for `Wood`, tiles for `RoofTile`, leaves for `Leaf`, metal for `Gold`, …). A model from the library is used at every distance in place of the built-in close-up version.
 
 Export with File → Export → glTF 2.0, format **glTF Binary (.glb)**, default settings. Then do one of these:
 

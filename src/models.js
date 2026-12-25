@@ -12,6 +12,7 @@ const PALETTE = {
   Flower: 0xe2618e, FlowerYellow: 0xf2c94c, Shrub: 0x8f8a45,
   Ore: 0x8e4f30, OreLight: 0xb0673a, Nira: 0xe6dcc0, Jar: 0x9a5a3a, Water2: 0x4f93ad, Frangipani: 0xf6efe0, BannerWhite: 0xf2ede2,
   Horse: 0x6b4426, HorseDark: 0x3a2516, Deer: 0x8a5d34, DeerLight: 0xc9a576, Banteng: 0x3b2a22, Monkey: 0x7d7468, Cotton: 0xf4f1ea, Salt: 0xf2f4f2, Egg: 0xefe6cf, Duck: 0xb79a6a, Meat: 0x9a3b2e, Cloth2: 0x2e4f8c,
+  Eye: 0x1c1410, Hair: 0x201a16, FurPale: 0xe4dccb,
   Straw: 0xdcc26a, Clay: 0xa0694a, Ember: 0xff8a2b, ClothFarm: 0x3f7d55, ClothIdle: 0x47688c, RaiderRed: 0x8e2430
 };
 
@@ -29,28 +30,61 @@ const RAD = Math.PI / 180;
  * detail 0 is the original blocky look, kept for the low quality setting.
  */
 class ModelBuilder {
-  /** mesh: p positions, n normals, c colours (three numbers per corner), m the palette name of each triangle. */
-  constructor() { this.mesh = { p: [], n: [], c: [], m: [] }; this.offset = [0, 0, 0]; this.yaw = 0; this.soft = 1; }
+  /**
+   * mesh: p positions, n normals, c colours (three numbers per corner), m the palette name of each triangle,
+   * g the long axis of the part each corner belongs to (wood grain, bamboo, cloth folds; zero for lumps).
+   */
+  constructor() { this.mesh = { p: [], n: [], c: [], m: [], g: [] }; this.offset = [0, 0, 0]; this.yaw = 0; this.soft = 1; }
   At(x, y, z, yaw = 0) { this.offset = [x, y, z]; this.yaw = yaw; return this; }
   Append(other, dx) {
-    for (let i = 0; i < other.p.length; i++) { this.mesh.p.push(other.p[i] + (i % 3 ? 0 : dx)); this.mesh.n.push(other.n[i]); this.mesh.c.push(other.c[i]); }
+    for (let i = 0; i < other.p.length; i++) { this.mesh.p.push(other.p[i] + (i % 3 ? 0 : dx)); this.mesh.n.push(other.n[i]); this.mesh.c.push(other.c[i]); this.mesh.g.push(other.g?.[i] || 0); }
     if (other.m) this.mesh.m.push(...other.m);
     return this;
   }
   Box(color, x, y, z, sx, height, sz, yaw = 0, tilt = 0) { return this.Taper(color, x, y, z, sx, sz, sx, sz, height, yaw, tilt); }
   Taper(color, x, y, z, bx, bz, tx, tz, height, yaw = 0, tilt = 0) {
+    const wx = Math.max(bx, tx), wz = Math.max(bz, tz);
+    // Close up, the bare legs and arms of people are shaped limbs with feet and hands instead of blocks.
+    if (ModelBuilder.detail >= 2 && this.soft > 1 && color === 'Skin' && !tilt && !this.limb) {
+      if (y === 0 && height <= 0.3) return this.Leg(x, z, Math.min(bx, tx), Math.min(bz, tz), height, yaw);
+      if (y > 0.2 && height > 1.8 * Math.max(wx, wz) && Math.max(wx, wz) < 0.09) return this.Arm(x, y, z, height);
+    }
+    // And the legs of animals taper from the body down to the foot.
+    if (ModelBuilder.detail >= 2 && this.soft > 1 && color !== 'Skin' && !tilt && !this.limb && y === 0 && height > 2.5 * Math.max(wx, wz) && Math.max(wx, wz) <= 0.1) {
+      this.limb = true; this.Round(color, x, 0, z, Math.min(wx, wz) * 0.4, Math.max(wx, wz) * 0.55, height, 12, yaw); this.limb = false;
+      return this;
+    }
+    GRAIN = this.axis(height >= wx && height >= wz ? [0, 1, 0] : wx >= wz ? [1, 0, 0] : [0, 0, 1], yaw, tilt);
+    const out = this.taper(color, x, y, z, bx, bz, tx, tz, height, yaw, tilt);
+    GRAIN = null;
+    return out;
+  }
+  taper(color, x, y, z, bx, bz, tx, tz, height, yaw, tilt) {
     const ring = (w, d, h) => [[-w / 2, h, -d / 2], [w / 2, h, -d / 2], [w / 2, h, d / 2], [-w / 2, h, d / 2]];
     const small = Math.min(Math.max(bx, tx), Math.max(bz, tz));
     if (!ModelBuilder.detail || this.lite || Math.min(small, height) < 0.03) return this.convex(color, ring(bx, bz, 0), ring(tx, tz, height), [x, y, z], yaw, tilt);
+    // Close up, the torsos, skirts, caps and bodies of people and animals are oval and a little full in the middle.
+    if (ModelBuilder.detail >= 2 && this.soft > 1 && !this.limb && Math.min(bx, bz, tx, tz) >= 0.1 && height >= 0.05) {
+      const oval = (w, d, h) => Array.from({ length: 20 }, (_, i) => { const a = Math.PI * 2 * (i + .5) / 20; return [Math.cos(a) * w / 2, h, Math.sin(a) * d / 2]; });
+      const size = h => [bx + (tx - bx) * h / height, bz + (tz - bz) * h / height], b = Math.min(0.06, height * 0.3, Math.min(tx, tz) * 0.3);
+      const rings = [oval(bx, bz, 0)];
+      for (const t of [0.3, 0.6]) { const [w, d] = size(height * t); rings.push(oval(w * 1.04, d * 1.05, height * t)); }
+      const [w, d] = size(height - b);
+      rings.push(oval(w, d, height - b), oval(Math.max(0.01, tx - 2 * b), Math.max(0.01, tz - 2 * b), height));
+      return this.rings(color, rings, [x, y, z], yaw, tilt, true, [false, true]);
+    }
     // Corners cut and the top edge rounded over; the normals blend across the cuts, so they read as soft edges.
     // soft > 1 (people and animals): much rounder corners, nearly oval.
     const s = this.soft, cap = s > 1 ? 0.42 : 0.3, c = Math.min(0.045 * s, small * 0.16 * s);
     const cut = (w, d, h, inset = 0) => {
       w = Math.max(0, w - 2 * inset); d = Math.max(0, d - 2 * inset);
-      const k = Math.min(c, Math.min(w, d) * cap), P = ring(w, d, h), out = [];
+      const k = Math.min(c, Math.min(w, d) * cap), P = ring(w, d, h), out = [], arc = ModelBuilder.detail >= 2;
       for (let i = 0; i < 4; i++) {
-        const p = P[i];
-        for (const o of [P[(i + 3) % 4], P[(i + 1) % 4]]) { const dx = o[0] - p[0], dz = o[2] - p[2], l = Math.hypot(dx, dz) || 1; out.push([p[0] + dx / l * k, h, p[2] + dz / l * k]); }
+        const p = P[i], dirs = [P[(i + 3) % 4], P[(i + 1) % 4]].map(o => { const dx = o[0] - p[0], dz = o[2] - p[2], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; });
+        out.push([p[0] + dirs[0][0] * k, h, p[2] + dirs[0][1] * k]);
+        // Close up, each corner is a quarter circle rather than a single cut.
+        if (arc) { const m = k * (1 - Math.SQRT1_2); out.push([p[0] + (dirs[0][0] + dirs[1][0]) * m, h, p[2] + (dirs[0][1] + dirs[1][1]) * m]); }
+        out.push([p[0] + dirs[1][0] * k, h, p[2] + dirs[1][1] * k]);
       }
       return out;
     };
@@ -62,9 +96,16 @@ class ModelBuilder {
     return this.rings(color, rings, [x, y, z], yaw, tilt, true, ends, s > 1 ? 1 : 4);
   }
   Round(color, x, y, z, r0, r1, height, sides = 8, yaw = 0, tilt = 0) {
+    GRAIN = this.axis([0, 1, 0], yaw, tilt);
+    const out = this.round(color, x, y, z, r0, r1, height, sides, yaw, tilt);
+    GRAIN = null;
+    return out;
+  }
+  round(color, x, y, z, r0, r1, height, sides, yaw, tilt) {
     const ring = (r, h, n) => Array.from({ length: n }, (_, i) => { const a = Math.PI * 2 * (i + .5) / n; return [Math.cos(a) * r, h, Math.sin(a) * r]; });
     if (!ModelBuilder.detail || this.lite || sides <= 4) return this.convex(color, ring(r0, 0, sides), ring(r1, height, sides), [x, y, z], yaw, tilt);
-    const big = Math.max(r0, r1), n = Math.max(sides, big < .05 ? 7 : big < .12 ? 10 : big < .3 ? 14 : big < .6 ? 18 : 24);
+    const big = Math.max(r0, r1), n0 = Math.max(sides, big < .05 ? 7 : big < .12 ? 10 : big < .3 ? 14 : big < .6 ? 18 : 24);
+    const n = ModelBuilder.detail >= 2 ? (big < .05 ? Math.min(n0, 12) : Math.round(n0 * 1.6)) : n0;
     const at = h => r0 + (r1 - r0) * h / height;
     const s = this.soft, b = Math.min(0.04 * s, r1 * (s > 1 ? 0.42 : 0.3), height * 0.25 * Math.min(s, 1.4)), b0 = Math.min(0.04 * s, r0 * (s > 1 ? 0.42 : 0.3), height * 0.25 * Math.min(s, 1.4));
     const ends = [!!tilt && b0 > 0.006, b > 0.006], rings = [];
@@ -77,9 +118,28 @@ class ModelBuilder {
    * y is its lowest point, like the other parts; rough is how far the surface wanders (0 is an even ellipsoid).
    */
   Blob(color, x, y, z, rx, ry, rz, seed = 0, rough = 0.14, faceted = false, yaw = 0) {
-    const { v, f } = icosphere(ModelBuilder.detail ? 1 : 0);
+    const fine = ModelBuilder.detail >= 2 && !this.lite, big = Math.max(rx, ry, rz);
+    const crown = fine && !faceted && FOLIAGE.test(color) && Math.min(rx, rz) > 0.18;
+    // Close up, finer spheres for larger parts; eyes, noses and hands stay small and light. A crown is mostly hidden by its clumps.
+    this.blob(color, x, y, z, rx, ry, rz, seed, rough, faceted, yaw, !fine ? (ModelBuilder.detail ? 1 : 0) : crown ? 1 : big < 0.035 ? 0 : big < 0.07 ? 1 : 2);
+    // Close up, a crown of leaves is a cloud of smaller clumps instead of one smooth lump.
+    if (crown) {
+      const count = Math.min(12, Math.round(6 + 18 * rx * rz)), rnd = i => noise3(seed * 7.3 + i * 1.91, i * 0.37, seed);
+      for (let i = 0; i < count; i++) {
+        const a = (i * 137.5 + seed * 40) * RAD, up = 0.15 + 0.85 * ((i + 0.5) / count) ** 0.8, ring = Math.sqrt(1 - up * up);
+        const d = [Math.cos(a) * ring, up * 0.9 + 0.05, Math.sin(a) * ring], size = (0.2 + 0.12 * rnd(i)) * Math.min(rx, rz);
+        const cx = d[0] * rx * 0.9, cz = d[2] * rz * 0.9, cy = ry + d[1] * ry * 0.92 - size * 0.8;
+        this.blob(i % 3 ? color : (color === 'Leaf' ? 'LeafLight' : color), x + cx, y + cy, z + cz, size, size * 0.8, size, seed * 13 + i, 0.2, false, yaw, 1);
+      }
+    }
+    return this;
+  }
+  blob(color, x, y, z, rx, ry, rz, seed, rough, faceted, yaw, level) {
+    const { v, f } = icosphere(level);
     const P = v.map(([a, b, c]) => {
-      const k = rough ? 1 + rough * (noise3(a * 1.6 + seed * 3.1, b * 1.6 + seed * 1.7, c * 1.6 - seed * 2.3) * 2 - 1) : 1;
+      let k = rough ? 1 + rough * (noise3(a * 1.6 + seed * 3.1, b * 1.6 + seed * 1.7, c * 1.6 - seed * 2.3) * 2 - 1) : 1;
+      // Finer shapes get a second, smaller wobble: chipped stone, uneven lumps.
+      if (level >= 2 && rough) k += rough * 0.45 * (noise3(a * 4.3 - seed, b * 4.3 + seed * 2.1, c * 4.3 + 5) * 2 - 1);
       return this.place([a * rx * k, ry + b * ry * k, c * rz * k], [x, y, z], yaw, 0);
     });
     const center = this.place([0, ry, 0], [x, y, z], yaw, 0);
@@ -97,7 +157,33 @@ class ModelBuilder {
   /** A head: an even ellipsoid filling the same space as the old six-sided one. */
   Head(color, x, y, z, r, height) {
     if (!ModelBuilder.detail) return this.Round(color, x, y, z, r, r * 0.95, height, 6);
-    return this.Blob(color, x, y, z, r * 1.04, height / 2, r * 1.08, 0, 0);
+    this.Blob(color, x, y, z, r * 1.04, height / 2, r * 1.08, 0, 0);
+    if (ModelBuilder.detail < 2 || color !== 'Skin') return this;
+    // Close up: eyes, nose, ears and hair. People face north (+z).
+    for (const s of [-1, 1]) {
+      this.Blob('Eye', x + s * r * 0.36, y + height * 0.5, z + r * 0.93, r * 0.13, r * 0.1, r * 0.08, 0, 0);
+      this.Blob('Skin', x + s * r * 1.0, y + height * 0.36, z - r * 0.05, r * 0.13, r * 0.19, r * 0.1, 0, 0);
+    }
+    this.Blob('Skin', x, y + height * 0.3, z + r * 0.98, r * 0.12, r * 0.13, r * 0.13, 0, 0);
+    this.Blob('Hair', x, y + height * 0.48, z - r * 0.1, r * 1.1, height * 0.29, r * 1.08, 5, 0.05);
+    return this;
+  }
+  /** A leg with its foot, standing at x, z: a close-up stand-in for a block w wide, d deep and h tall. */
+  Leg(x, z, w, d, h, yaw) {
+    this.limb = true;
+    this.Round('Skin', x, 0.03, z, w * 0.36, w * 0.5, h - 0.03, 12, yaw);
+    this.Blob('Skin', x, 0, z + d * 0.14, w * 0.46, 0.02, d * 0.62, 0, 0, false, yaw);
+    this.limb = false;
+    return this;
+  }
+  /** A bare arm hanging from the shoulder, with its hand: a close-up stand-in for a thin block. */
+  Arm(x, y, z, h) {
+    this.limb = true;
+    this.Round('Skin', x, y + h * 0.48, z, 0.025, 0.031, h * 0.52, 12);
+    this.Round('Skin', x, y + 0.02, z + 0.006, 0.021, 0.026, h * 0.5, 12);
+    this.Blob('Skin', x, y - 0.035, z + 0.01, 0.027, 0.028, 0.024, 0, 0.05);
+    this.limb = false;
+    return this;
   }
   convex(color, bottom, top, at, yaw, tilt) {
     const n = bottom.length, place = v => this.place(v, at, yaw, tilt), B = bottom.map(place), T = top.map(place);
@@ -165,6 +251,8 @@ class ModelBuilder {
     if (n[0] * (a[0] - center[0]) + n[1] * (a[1] - center[1]) + n[2] * (a[2] - center[2]) < 0) pushTriangle(this.mesh, a, c, b, color);
     else pushTriangle(this.mesh, a, b, c, color);
   }
+  /** A direction in the part's own axes turned into the model's (unit length). */
+  axis(dir, yaw, tilt) { const o = this.place([0, 0, 0], [0, 0, 0], yaw, tilt), d = this.place(dir, [0, 0, 0], yaw, tilt); return unit(sub(d, o), [0, 1, 0]); }
   place([x, y, z], at, yaw, tilt) {
     const ct = Math.cos(tilt * RAD), st = Math.sin(tilt * RAD);
     const turn = (x, z, deg) => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return [x * c + z * s, z * c - x * s]; };
@@ -174,8 +262,13 @@ class ModelBuilder {
     return [x + this.offset[0], y + at[1] + this.offset[1], z + this.offset[2]];
   }
 }
-/** 0: the original blocky shapes. 1: rounded edges, smoother curves, organic foliage. */
+/**
+ * 0: the original blocky shapes. 1: rounded edges, smoother curves, organic foliage.
+ * 2: close-up detail (used only near the camera): rounder corners and curves, clouds of leaf clumps, faces, hands and feet.
+ */
 ModelBuilder.detail = 1;
+/** Leaf colours: crowns of these get leaf clumps close up. */
+const FOLIAGE = /^(Leaf|LeafLight|Pine|PineLight|Mangrove|Shrub)$/;
 function cross(a, b, c) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
   return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
@@ -215,12 +308,16 @@ function noise3(x, y, z) {
   const plane = k => mix(mix(hash(xi, yi, k), hash(xi + 1, yi, k), u), mix(hash(xi, yi + 1, k), hash(xi + 1, yi + 1, k), u), w);
   return mix(plane(zi), plane(zi + 1), q);
 }
+/** The long axis of the part being built, recorded with each corner; null for parts without one. */
+let GRAIN = null;
+const pushGrain = mesh => { if (mesh.g) { const g = GRAIN || [0, 0, 0]; for (let i = 0; i < 3; i++) mesh.g.push(g[0], g[1], -g[2]); } };
 /** Corners clockwise from the front in Unity's axes. Mirroring z flips that, so two corners are swapped. */
 function pushTriangle(mesh, a, b, c, color) {
   const n = cross(a, b, c), l = Math.hypot(...n);
   if (l < 1e-7) return;
   const hex = PALETTE[color], r = (hex >> 16) / 255, g = (hex >> 8 & 255) / 255, bl = (hex & 255) / 255;
   mesh.m?.push(color);
+  pushGrain(mesh);
   for (const v of [a, c, b]) {
     mesh.p.push(v[0], v[1], -v[2]);
     mesh.n.push(n[0] / l, n[1] / l, -n[2] / l);
@@ -233,6 +330,7 @@ function pushTriangleN(mesh, a, b, c, na, nb, nc, color) {
   if (Math.hypot(...n) < 1e-7) return;
   const hex = PALETTE[color], r = (hex >> 16) / 255, g = (hex >> 8 & 255) / 255, bl = (hex & 255) / 255;
   mesh.m?.push(color);
+  pushGrain(mesh);
   for (const [v, w] of [[a, na], [c, nc], [b, nb]]) {
     mesh.p.push(v[0], v[1], -v[2]);
     mesh.n.push(w[0], w[1], -w[2]);
@@ -249,6 +347,7 @@ const figure = () => { const b = new ModelBuilder(); b.soft = FIGURE; return b; 
 /** Two bare arms hanging at the sides of a torso: x is the shoulder offset, y where the arms end. */
 function Arms(b, x, y) {
   if (!ModelBuilder.detail) return;
+  if (ModelBuilder.detail >= 2) { for (const s of [-1, 1]) b.Arm(s * x, y, 0.01, 0.25); return; }
   for (const s of [-1, 1]) b.Round(C.Skin, s * x, y, 0.01, 0.03, 0.037, 0.25, 8, 0, 0);
 }
 const K = { Keraton: 'keraton', Palisade: 'palisade', BrickWall: 'wall', Gate: 'gate', ArcherTower: 'tower', CetbangBastion: 'bastion', Moat: 'moat', SpikeTrap: 'trap', House: 'house', Farm: 'farm', Logger: 'logger', Kiln: 'kiln', Store: 'store', Stage: 'stage', Barracks: 'barracks' };
@@ -866,7 +965,10 @@ function Tree(variant) {
       // Lontar palm: a straight trunk and a round crown of fans.
       b.Round(C.Trunk, 0, 0, 0, 0.11, 0.09, 2.3, 6);
       b.Round(C.Trunk, 0, 2.2, 0, 0.14, 0.12, 0.16, 6);
-      for (let i = 0; i < 9; i++) b.Taper(i % 2 ? C.PalmLeaf : C.Shrub, 0, 2.3, 0, 0.06, 0.04, 0.5, 0.06, 0.55, i * 40, 40 + (i % 3) * 22);
+      for (let i = 0; i < 9; i++) {
+        if (ModelBuilder.detail >= 2) Fan(b, i % 2 ? C.PalmLeaf : C.Shrub, 0, 2.3, 0, i * 40, 40 + (i % 3) * 22, 0.3, 0.3);
+        else b.Taper(i % 2 ? C.PalmLeaf : C.Shrub, 0, 2.3, 0, 0.06, 0.04, 0.5, 0.06, 0.55, i * 40, 40 + (i % 3) * 22);
+      }
       break;
     case 8:
       // Bakau: arching roots above the water and a low dark crown.
@@ -902,6 +1004,8 @@ function CoconutPalm(b, height, lean) {
     const yaw = i * 45 + (i % 2) * 8;
     const h = yaw * Math.PI / 180;
     const color = i % 2 === 0 ? C.PalmLeaf : C.LeafLight;
+    // Close up, each frond is a drooping midrib lined with leaflets.
+    if (ModelBuilder.detail >= 2) { Frond(b, color, 0, topY, topZ, yaw + (i % 3) * 5, 1.15, 26 - (i % 3) * 8, i); continue; }
     // Each frond rises, then droops.
     b.Taper(color, 0, topY, topZ, 0.1, 0.03, 0.24, 0.03, 0.5, yaw, 72);
     const outX = (Math.sin(h) * Math.sin(72 * Math.PI / 180) * 0.5);
@@ -913,13 +1017,56 @@ function CoconutPalm(b, height, lean) {
   b.Round(C.Wood, -0.07, topY - 0.18, topZ - 0.03, 0.07, 0.07, 0.13, 6);
 }
 
+/**
+ * A palm frond: a midrib leaving x, y, z toward yaw, rising at `rise` degrees and drooping as it goes,
+ * with a row of leaflets on each side, longest in the middle. Leaflets are thin, so both of their faces are drawn.
+ */
+function Frond(b, color, x, y, z, yaw, length, rise, seed) {
+  const steps = 14, seg = length / steps, s = Math.sin(yaw * RAD), c = Math.cos(yaw * RAD), mid = [];
+  let f = 0, u = 0, angle = rise * RAD;
+  for (let i = 0; i <= steps; i++) { mid.push([f, u]); f += Math.cos(angle) * seg; u += Math.sin(angle) * seg; angle -= 0.075; }
+  const at = (along, up, side) => b.place([x + s * along + c * side, y + up, z + c * along - s * side], [0, 0, 0], 0, 0);
+  const both = (p, q, r) => { pushTriangle(b.mesh, p, q, r, color); pushTriangle(b.mesh, p, r, q, color); };
+  for (let i = 0; i < steps; i++) {
+    const [f0, u0] = mid[i], [f1, u1] = mid[i + 1];
+    GRAIN = unit(sub(at(f1, u1, 0), at(f0, u0, 0)), [0, 1, 0]);
+    both(at(f0, u0 + 0.012, -0.014), at(f1, u1 + 0.01, -0.01), at(f1, u1 + 0.01, 0.01));
+    both(at(f0, u0 + 0.012, -0.014), at(f1, u1 + 0.01, 0.01), at(f0, u0 + 0.012, 0.014));
+    if (i < 1) continue;
+    const t = i / steps, len = 0.34 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 0.05, wob = noise3(seed * 3.1, i * 0.7, 1) - 0.5;
+    for (const side of [-1, 1]) {
+      const tipF = f0 + len * 0.45, tipU = u0 - len * (0.35 + 0.25 * t) + wob * 0.05, tipS = side * len * 0.9;
+      GRAIN = unit(sub(at(tipF, tipU, tipS), at(f0, u0, 0)), [0, 1, 0]);
+      both(at(f0, u0, side * 0.01), at(f0 + seg * 0.9, u0 + (u1 - u0) * 0.9, side * 0.01), at(tipF, tipU, tipS));
+    }
+  }
+  GRAIN = null;
+}
+
+/** A lontar leaf: a stalk from x, y, z along yaw and tilt (as a part's axis), ending in a pleated fan. */
+function Fan(b, color, x, y, z, yaw, tilt, stalk, radius) {
+  const st = Math.sin(tilt * RAD), d = [st * Math.sin(yaw * RAD), Math.cos(tilt * RAD), st * Math.cos(yaw * RAD)], side = [Math.cos(yaw * RAD), 0, -Math.sin(yaw * RAD)];
+  b.Round(C.Trunk, x, y, z, 0.012, 0.01, stalk, 8, yaw, tilt);
+  const end = [x + d[0] * stalk, y + d[1] * stalk, z + d[2] * stalk], up = unit(cross([0, 0, 0], side, d), [0, 1, 0]);
+  const at = (a, r, lift) => b.place([end[0] + (d[0] * Math.cos(a) + side[0] * Math.sin(a)) * r + up[0] * lift, end[1] + (d[1] * Math.cos(a) + side[1] * Math.sin(a)) * r + up[1] * lift, end[2] + (d[2] * Math.cos(a) + side[2] * Math.sin(a)) * r + up[2] * lift], [0, 0, 0], 0, 0);
+  const o = b.place(end, [0, 0, 0], 0, 0), n = 14;
+  for (let i = 0; i < n; i++) {
+    const a0 = (-1.4 + 2.8 * i / n), a1 = (-1.4 + 2.8 * (i + 1) / n), am = (a0 + a1) / 2;
+    // Each pleat folds up along its middle.
+    const p0 = at(a0, radius, 0), pm = at(am, radius * 1.04, 0.03), p1 = at(a1, radius, 0);
+    GRAIN = unit(sub(pm, o), [0, 1, 0]);
+    for (const [p, q] of [[p0, pm], [pm, p1]]) { pushTriangle(b.mesh, o, p, q, color); pushTriangle(b.mesh, o, q, p, color); }
+  }
+  GRAIN = null;
+}
+
 const RockVariants = 3;
 
 /** Small things on the ground that are only for the eye. */
 function Decor(kind) {
   const b = new ModelBuilder();
   // Grass, flowers and reeds are too small for rounded edges to show; they stay light.
-  b.lite = kind === 'tuft' || kind === 'flower' || kind === 'reed' || kind === 'dry';
+  b.lite = kind === 'tuft' || kind === 'flower' || kind === 'reed' || kind === 'dry' || kind.startsWith('blades');
   switch (kind) {
     case 'ore': for (const [x, z, r] of [[0, 0, 0.2], [0.18, 0.1, 0.12], [-0.12, 0.14, 0.1]]) { b.Round(C.Ore, x, 0, z, r, r * 0.4, r * 0.9, 6); b.Round(C.OreLight, x, r * 0.7, z, r * 0.5, 0.03, r * 0.3, 5); } break;
     case 'tuft': for (let i = 0; i < 5; i++) b.Taper(i % 2 ? C.LeafLight : C.PaddyGreen, (i - 2) * 0.05, 0, 0, 0.05, 0.03, 0.01, 0.01, 0.2 + i % 3 * 0.05, i * 70, (i - 2) * 16); break;
@@ -927,6 +1074,22 @@ function Decor(kind) {
     case 'bush': b.Blob(C.Leaf, 0, -0.02, 0, 0.27, 0.17, 0.26, 31); b.Blob(C.LeafLight, 0.08, 0.16, 0.03, 0.17, 0.1, 0.16, 32); break;
     case 'reed': for (let i = 0; i < 6; i++) { const x = (i % 3 - 1) * 0.1, z = (i >> 1) * 0.06 - 0.08; b.Round(C.Reed, x, -0.05, z, 0.015, 0.01, 0.5 + i % 2 * 0.15, 4, i * 40, (i % 3 - 1) * 10); b.Round(C.Trunk, x * 1.1, 0.42 + i % 2 * 0.15, z, 0.03, 0.03, 0.1, 5); } break;
     case 'dry': for (let i = 0; i < 6; i++) b.Taper(C.Shrub, 0, 0, 0, 0.06, 0.04, 0.01, 0.01, 0.26, i * 60, 32); b.Round(C.DryC, 0, 0, 0, 0.12, 0.06, 0.08, 6); break;
+    case 'blades': case 'bladesPale': case 'bladesDry': {
+      // A clump of grass blades for the ground near the camera: thin bent blades, lit like the ground they grow from.
+      const colors = kind === 'bladesDry' ? [C.DryB, C.DryC, C.Shrub] : kind === 'bladesPale' ? [C.GrassA, C.GrassB, C.GrassLush] : [C.GrassLush, C.GrassB, C.GrassAsh];
+      const up = [0, 1, 0];
+      for (let i = 0; i < 16; i++) {
+        const a = i * 2.39996, r = 0.015 + 0.11 * ((i * 7) % 16) / 16, x = Math.cos(a) * r, z = Math.sin(a) * r;
+        const h = 0.07 + 0.12 * noise3(i * 1.7, 3, 5), lean = (noise3(i, 9, 1) - 0.3) * 0.8, dir = a + 1.3 * noise3(i, 2, 7), w = 0.013;
+        const sx = Math.cos(dir + Math.PI / 2) * w, sz = Math.sin(dir + Math.PI / 2) * w;
+        const p0 = b.place([x - sx, 0, z - sz], [0, 0, 0], 0, 0), p1 = b.place([x + sx, 0, z + sz], [0, 0, 0], 0, 0), tip = b.place([x + Math.cos(dir) * h * lean, h, z + Math.sin(dir) * h * lean], [0, 0, 0], 0, 0);
+        GRAIN = unit(sub(tip, p0), up);
+        const color = colors[i % 3];
+        pushTriangleN(b.mesh, p0, p1, tip, up, up, up, color); pushTriangleN(b.mesh, p0, tip, p1, up, up, up, color);
+      }
+      GRAIN = null;
+      break;
+    }
     case 'mound': b.Round(C.Clay, 0, 0, 0, 0.22, 0.04, 0.7, 7); b.Round(C.Clay, 0.12, 0, 0.06, 0.1, 0.02, 0.4, 6); break;
     case 'pebble':
       if (!ModelBuilder.detail) { b.Round(C.RockLight, 0, -0.02, 0, 0.14, 0.08, 0.1, 6); b.Round(C.Rock, 0.16, -0.02, 0.1, 0.09, 0.05, 0.07, 5); break; }
@@ -1472,12 +1635,15 @@ function Royal(b, queen, cloth, sash) {
 /** A horseman of Wilwatikta with a long spear. Faces +z like every unit. */
 function Rider(b) {
   // The horse.
-  for (const [x, z] of [[-0.11, 0.3], [0.11, 0.3], [-0.11, -0.3], [0.11, -0.3]]) b.Box(C.HorseDark, x, 0, z, 0.07, 0.42, 0.08);
-  b.Box(C.Horse, 0, 0.4, 0, 0.27, 0.27, 0.8);
-  b.Box(C.Horse, 0, 0.5, 0.36, 0.14, 0.34, 0.16, 0, 35);
-  b.Box(C.Horse, 0, 0.75, 0.56, 0.12, 0.13, 0.3);
-  b.Box(C.HorseDark, 0, 0.52, 0.3, 0.04, 0.3, 0.12, 0, 35);
-  b.Box(C.HorseDark, 0, 0.2, -0.42, 0.05, 0.32, 0.06, 0, -25);
+  if (ModelBuilder.detail >= 2) Quadruped(b, { coat: C.Horse, leg: C.HorseDark, hoof: C.Thatch, k: 1, X: 0.11, Z: 0.3, H: 0.4, W: 0.27, D: 0.27, L: 0.8, mane: C.HorseDark, horse: true });
+  else {
+    for (const [x, z] of [[-0.11, 0.3], [0.11, 0.3], [-0.11, -0.3], [0.11, -0.3]]) b.Box(C.HorseDark, x, 0, z, 0.07, 0.42, 0.08);
+    b.Box(C.Horse, 0, 0.4, 0, 0.27, 0.27, 0.8);
+    b.Box(C.Horse, 0, 0.5, 0.36, 0.14, 0.34, 0.16, 0, 35);
+    b.Box(C.Horse, 0, 0.75, 0.56, 0.12, 0.13, 0.3);
+    b.Box(C.HorseDark, 0, 0.52, 0.3, 0.04, 0.3, 0.12, 0, 35);
+    b.Box(C.HorseDark, 0, 0.2, -0.42, 0.05, 0.32, 0.06, 0, -25);
+  }
   b.Box(C.Banner, 0, 0.66, 0, 0.3, 0.04, 0.34);
   // The rider.
   for (const x of [-0.16, 0.16]) b.Box(C.ClothPale, x, 0.5, 0.02, 0.07, 0.22, 0.1);
@@ -1485,6 +1651,50 @@ function Rider(b) {
   b.Head(C.Skin, 0, 0.97, 0, 0.085, 0.16); b.Box(C.Banner, 0, 1.08, 0, 0.2, 0.06, 0.2);
   Arms(b, 0.152, 0.7);
   b.Round(C.Bamboo, 0.18, 0.55, -0.1, 0.02, 0.02, 1.25, 5, 0, 30); b.Round(C.Iron, 0.18, 1.62, 0.52, 0.045, 0, 0.18, 4, 0, 30);
+}
+
+/**
+ * A close-up four-legged animal facing +z: a barrel body with chest and haunches, jointed legs with hooves,
+ * a neck and a long head with eyes and ears. Sizes as in the blocky recipes: legs X, Z from the middle and
+ * H tall; the body W wide, D deep and L long; all times k.
+ */
+function Quadruped(b, o) {
+  const { coat, leg = coat, sock = null, hoof, k, mane = null } = o, X = o.X * k, Z = o.Z * k, H = o.H * k, W = o.W * k, D = o.D * k, L = o.L * k;
+  b.limb = true;
+  for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    const x = sx * X * 0.85, z = sz * Z, r = 0.026 * k;
+    b.Round(hoof, x, 0, z, r * 1.15, r * 1.05, 0.045 * k, 10);
+    b.Round(sock || leg, x, 0.04 * k, z, r * 0.9, r * 1.05, H * 0.5, 12);
+    // The upper leg reaches well into the body, which is round and so rises toward its sides.
+    b.Round(leg, x, H * 0.5, z + (sz > 0 ? 0.008 : -0.01), r * 1.05, r * (sz > 0 ? 1.9 : 2.3), H * 0.5 + D * 0.5, 12);
+  }
+  b.limb = false;
+  b.Blob(coat, 0, H - D * 0.08, 0, W * 0.5, D * 0.56, L * 0.5, 3, 0.03);
+  b.Blob(coat, 0, H, L * 0.26, W * 0.5, D * 0.54, L * 0.24, 4, 0.03);
+  b.Blob(coat, 0, H + D * 0.04, -L * 0.28, W * 0.52, D * 0.52, L * 0.24, 5, 0.03);
+  if (o.hump) b.Blob(coat, 0, H + D * 0.62, L * 0.2, W * 0.32, D * 0.28, L * 0.16, 6, 0.03);
+  if (o.rump) b.Blob(o.rump, 0, H + D * 0.2, -L * 0.47, W * 0.36, D * 0.3, L * 0.05, 7, 0);
+  // Neck and head.
+  const tilt = o.horse ? 35 : 30, neck = (o.horse ? 0.36 : 0.28) * k, nz = L * 0.38, ny = H + D * 0.5;
+  b.Round(coat, 0, ny, nz, W * 0.3, W * 0.22, neck, 14, 0, tilt);
+  if (mane) b.Box(mane, 0, ny + 0.06 * k, nz - 0.05 * k, 0.03 * k, neck * 0.95, 0.06 * k, 0, tilt);
+  const hy = ny + Math.cos(tilt * RAD) * neck - 0.04 * k, hz = nz + Math.sin(tilt * RAD) * neck, len = (o.horse ? 0.3 : 0.22) * k;
+  b.Blob(coat, 0, hy - 0.03 * k, hz + len * 0.2, 0.06 * k, 0.065 * k, len * 0.5, 8, 0.02);
+  b.Blob(o.horse ? C.HorseDark : coat, 0, hy - 0.045 * k, hz + len * 0.62, 0.045 * k, 0.045 * k, len * 0.2, 9, 0);
+  for (const s of [-1, 1]) {
+    b.Blob('Eye', s * 0.05 * k, hy + 0.02 * k, hz + len * 0.25, 0.012 * k, 0.012 * k, 0.012 * k, 0, 0);
+    b.Round(coat, s * 0.04 * k, hy + 0.05 * k, hz + len * 0.02, 0.012 * k, 0.004, 0.07 * k, 8, s * 80, 35);
+  }
+  if (o.horns === 'banteng') for (const s of [-1, 1]) {
+    b.Round(C.StoneDark, s * 0.05 * k, hy + 0.06 * k, hz + 0.02, 0.018 * k, 0.014 * k, 0.11 * k, 10, s * 90, 75);
+    b.Round(C.StoneDark, s * 0.15 * k, hy + 0.085 * k, hz + 0.02, 0.014 * k, 0.003, 0.1 * k, 10, s * 90, 20);
+  } else if (o.horns === 'antler') for (const s of [-1, 1]) {
+    b.Round(C.Trunk, s * 0.04, hy + 0.06, hz, 0.012, 0.009, 0.26, 8, s * 90, 18);
+    b.Round(C.Trunk, s * 0.08, hy + 0.2, hz, 0.009, 0.004, 0.13, 8, s * 90, 50);
+    b.Round(C.Trunk, s * 0.06, hy + 0.14, hz + 0.01, 0.008, 0.003, 0.1, 8, 0, 35);
+  }
+  // Tail.
+  b.Round(o.horse ? C.HorseDark : coat, 0, H + D * 0.55, -L * 0.48, 0.022 * k, 0.012 * k, (o.horse ? 0.34 : 0.14) * k, 10, 180, o.horse ? 155 : 160);
 }
 
 /** Wild animals; they face +z. */
@@ -1498,6 +1708,10 @@ function Animal(kind) {
     return b.mesh;
   }
   const big = kind === 'banteng', coat = big ? C.Banteng : C.Deer, k = big ? 1.25 : 1;
+  if (ModelBuilder.detail >= 2) {
+    Quadruped(b, { coat, sock: big ? C.FurPale : null, hoof: C.HorseDark, k, X: 0.1, Z: 0.24, H: 0.38, W: 0.22, D: 0.22, L: 0.62, hump: big, rump: big ? C.ClothPale : C.DeerLight, horns: big ? 'banteng' : 'antler' });
+    return b.mesh;
+  }
   for (const [x, z] of [[-0.1, 0.24], [0.1, 0.24], [-0.1, -0.24], [0.1, -0.24]]) { b.Box(coat, x * k, 0, z * k, 0.06 * k, 0.4 * k, 0.07 * k); if (big) b.Box(C.ClothPale, x * k, 0, z * k, 0.065 * k, 0.12, 0.075 * k); }
   b.Box(coat, 0, 0.38 * k, 0, 0.22 * k, 0.22 * k, 0.62 * k);
   if (big) b.Box(C.ClothPale, 0, 0.38 * k, -0.27 * k, 0.2 * k, 0.16 * k, 0.08);

@@ -27,7 +27,7 @@ const ModelLibrary = (() => {
   /** Triangles of `whole` after the first ones it shares with `base`: what an extra part added. */
   function after(whole, base) {
     const t = base.p.length;
-    return { p: whole.p.slice(t), n: whole.n.slice(t), c: whole.c.slice(t), m: whole.m.slice(t / 9) };
+    return { p: whole.p.slice(t), n: whole.n.slice(t), c: whole.c.slice(t), m: whole.m.slice(t / 9), g: whole.g?.slice(t) };
   }
 
   /** The built-in model for a library key. */
