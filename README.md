@@ -96,7 +96,7 @@ The game never shows a password field and never stores credentials or service ke
 
 `public/audio` already holds the finished files. `tools/audio` shows how they were made, in case you want to change them:
 
-- `compose.py`: the seven music pieces, written as code and rendered with real orchestral samples (VSCO‑2 Community Edition, CC0) plus synthesised gamelan. Run `./fetch_vsco.sh` first.
+- `score.py` (with `orchestra.py`): the seven music pieces, written as code for a full orchestra plus synthesised gamelan. The orchestra has strings in five parts with tremolo, spiccato and pizzicato, a solo violin, harp, piccolo, flutes, oboes, clarinets, bassoons, horns, trumpets, trombones, tuba, timpani with rolls, bass and ethnic drums, snare, cymbals, tam-tam and triangle. It is rendered from real recorded samples (VSCO‑2 Community Edition, CC0) in a hall with early reflections, then mastered. Run `./fetch_vsco.sh` first, then `python3 score.py`.
 - `ambience.py`: ambience beds and effects from CC0 recordings on OpenGameArt, plus synthesis (kentongan, tokek, frogs, conch). Run `./fetch_oga.sh` first.
 - Requirements: Python 3 with numpy, scipy and soundfile, plus ffmpeg.
 
